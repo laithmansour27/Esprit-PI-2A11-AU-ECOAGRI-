@@ -250,3 +250,50 @@ html[data-theme="dark"] .hero-sun,html[data-theme="dark"] .auth-sun{background:#
 .map-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .d-ok{background:var(--green)}
 .d-alert{background:var(--alert)}
+/* Boutons Modifier / Supprimer (proprio) */
+.fb-owner{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 14px 54px;
+}
+.fb-owner form{margin:0}
+
+.fb-owner .fb-link-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid rgba(31,122,67,.35);
+  background:rgba(31,122,67,.08);
+  color:#1f7a43;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s, transform .1s;
+}
+.fb-owner .fb-link-btn:hover{
+  background:#1f7a43;
+  color:#fff;
+  border-color:#1f7a43;
+  text-decoration:none;
+  transform:translateY(-1px);
+}
+
+/* Icônes */
+.fb-owner a.fb-link-btn::before{content:"✎"}
+.fb-owner button.fb-link-btn::before{content:"🗑"}
+
+/* Supprimer en rouge */
+.fb-owner button.fb-link-btn{
+  border-color:rgba(200,50,50,.35);
+  background:rgba(200,50,50,.08);
+  color:#c0392b;
+}
+.fb-owner button.fb-link-btn:hover{
+  background:#c0392b;
+  color:#fff;
+  border-color:#c0392b;
+}

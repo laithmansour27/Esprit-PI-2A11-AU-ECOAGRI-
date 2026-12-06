@@ -191,3 +191,12 @@
 .mod-item-text{flex:1;min-width:240px;font-size:14px}
 .mod-item-text p{margin:6px 0 4px;color:var(--dark);line-height:1.5}
 .mod-item-text small{color:#8a6414;font-size:12px}
+.admin-feed{max-width:760px}
+.admin-feed .fb-post.fb-conseil{border-left:6px solid var(--green)}
+.admin-feed .fb-post.fb-alerte{border-left:6px solid #d9534f}
+.admin-feed .fb-head{flex-wrap:wrap}
+/* Feed style Facebook - liste conseiller */
+.admin-feed{max-width:760px}
+.admin-feed .fb-post.fb-conseil{border-left:6px solid var(--green)}
+.admin-feed .fb-post.fb-alerte{border-left:6px solid #d9534f}
+.admin-feed .fb-head{flex-wrap:wrap}
