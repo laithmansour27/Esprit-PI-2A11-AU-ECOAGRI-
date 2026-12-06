@@ -1,4 +1,6 @@
 <?php
+include_once __DIR__ . '/../controller/auth.php';
+exigerConnexion();
 include_once __DIR__ . '/../controller/publicationC.php';
 include_once __DIR__ . '/../controller/reponseC.php';
 $nbAttente = (new PublicationC())->compterEnAttente() + (new ReponseC())->compterEnAttente();
