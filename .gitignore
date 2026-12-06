@@ -1,0 +1,14 @@
+﻿# Local configuration and secrets
+/config.php
+/app/config/config.php
+.env
+.env.*
+
+# User uploads
+/public/uploads/
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
