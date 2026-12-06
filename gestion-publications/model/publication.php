@@ -42,16 +42,40 @@ class Publication
         $this->motif = $motif;
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getType(): string { return $this->type; }
-    public function getTitre(): string { return $this->titre; }
-    public function getContenu(): string { return $this->contenu; }
-    public function getNiveau(): string { return $this->niveau; }
-    public function getRegion(): string { return $this->region; }
-    public function getDatePublication(): string { return $this->datePublication; }
-    public function getEtat(): string { return $this->etat; }
-    public function getIdUser(): int { return $this->idUser; }
-    public function getAuteur(): string { return $this->auteur; }
-    public function getStatut(): string { return $this->statut; }
-    public function getMotif(): ?string { return $this->motif; }
+    public function getId(): ?int {
+         return $this->id;
+          }
+    public function getType(): string { 
+        return $this->type; 
+        }
+    public function getTitre(): string {
+         return $this->titre; 
+         }
+    public function getContenu(): string { 
+        return $this->contenu; 
+        }
+    public function getNiveau(): string { 
+        return $this->niveau; 
+        }
+    public function getRegion(): string { 
+        return $this->region;
+         }
+    public function getDatePublication(): string { 
+        return $this->datePublication;
+         }
+    public function getEtat(): string { 
+        return $this->etat; 
+        }
+    public function getIdUser(): int {
+         return $this->idUser;
+          }
+    public function getAuteur(): string {
+         return $this->auteur;
+          }
+    public function getStatut(): string {
+         return $this->statut; 
+         }
+    public function getMotif(): ?string {
+         return $this->motif; 
+         }
 }

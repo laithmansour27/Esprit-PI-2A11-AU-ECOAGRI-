@@ -4,6 +4,45 @@ include_once __DIR__ . '/../model/publication.php';
 
 class PublicationC
 {
+    public function listePublication($search = '', $tri = 'recent', $filtre = 'tous')
+{
+    $db = config::getConnexion();
+
+   $sql = "SELECT p.*
+        FROM publication p
+        WHERE 1=1";
+    $params = [];
+
+    if ($filtre === 'conseil' || $filtre === 'alerte') {
+        $sql .= " AND p.type = :type";
+        $params[':type'] = $filtre;
+    } elseif ($filtre === 'urgent') {
+        $sql .= " AND p.niveau = 'urgent'";
+    } elseif ($filtre === 'brouillon') {
+        $sql .= " AND p.etat = 'brouillon'";
+    }
+
+    if ($search !== '') {
+        $sql .= " AND (p.titre LIKE :s OR p.contenu LIKE :s OR p.auteur LIKE :s)";
+        $params[':s'] = '%' . $search . '%';
+    }
+
+    $ordres = [
+        'recent' => 'p.id_publication DESC',
+        'date'   => 'p.date_publication DESC',
+        'titre'  => 'p.titre ASC',
+        'type'   => 'p.type ASC',
+        'region' => 'p.region ASC',
+        'niveau' => 'p.niveau ASC',
+        'etat'   => 'p.etat ASC',
+    ];
+    $sql .= " ORDER BY " . ($ordres[$tri] ?? $ordres['recent']);
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute($params);
+    return $stmt;
+}
+    /*
     public function listePublication($search = '', $tri = '', $filtre = '')
     {
         $db = config::getConnexion();
@@ -40,7 +79,7 @@ class PublicationC
         } catch (Exception $e) {
             die('Error: ' . $e->getMessage());
         }
-    }
+    }*/
 
     public function getPublication($id)
     {

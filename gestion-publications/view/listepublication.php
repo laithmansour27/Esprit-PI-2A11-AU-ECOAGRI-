@@ -93,60 +93,44 @@ include 'header.php';
         <button class="button small" type="submit">Rechercher</button>
     </form>
 
-    <div class="table-scroll">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Publication</th>
-                    <th>Catégorie</th>
-                    <th>Région</th>
-                    <th>Niveau</th>
-                    <th>Date</th>
-                    <th>État</th>
-                    <th class="no-print">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($affiche as $p) { ?>
-                <tr>
-                    <td><?= $p['id_publication']; ?></td>
-                    <td><?= htmlspecialchars($p['titre']); ?></td>
-                    <td>
-                        <span class="badge badge-<?= htmlspecialchars($p['type']); ?>">
-                            <?= htmlspecialchars(ucfirst($p['type'])); ?>
-                        </span>
-                        <?php if ($p['statut'] !== 'approuve') { ?>
-    <span class="badge badge-<?= htmlspecialchars($p['statut']); ?>">
-        <?= $p['statut'] === 'refuse' ? 'Refusé' : 'En attente'; ?>
-    </span>
-<?php } ?>
-                    </td>
-                    <td><?= htmlspecialchars($p['region']); ?></td>
-                    <td>
-                        <span class="badge badge-<?= htmlspecialchars($p['niveau']); ?>">
-                            <?= htmlspecialchars($p['niveau']); ?>
-                        </span>
-                    </td>
-                    <td><?= date('d/m/Y', strtotime($p['date_publication'])); ?></td>
-                    <td>
-                        <span class="badge badge-<?= htmlspecialchars($p['etat']); ?>">
-                            <?= $p['etat'] === 'publie' ? 'Publié' : 'Brouillon'; ?>
-                        </span>
-                    </td>
-                    <td class="no-print">
-                        <a class="button small" href="listereponse.php?id=<?= $p['id_publication']; ?>">Réponses</a>
-                        <a class="button small" href="Modifierpublication.php?id=<?= $p['id_publication']; ?>">Modifier</a>
-                        <a class="button small" href="deletpublication.php?id=<?= $p['id_publication']; ?>"
-                           onclick="return confirm('Voulez-vous vraiment supprimer ?')">Supprimer</a>
-                    </td>
-                </tr>
-                <?php } ?>
-                <?php if ($total === 0) { ?>
-                <tr><td colspan="8">Aucun résultat.</td></tr>
-                <?php } ?>
-            </tbody>
-        </table>
+    <div class="fb-feed admin-feed">
+    <?php foreach ($affiche as $p) {
+        $nom = $p['auteur'] ?? 'Conseiller'; ?>
+      
+        <article class="fb-card fb-post fb-<?= htmlspecialchars($p['type']); ?>">
+
+            <div class="fb-head">
+                <span class="fb-avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($nom, 0, 1))); ?></span>
+                <div class="fb-head-info">
+                    <strong><?= htmlspecialchars($nom); ?></strong>
+                    <small><?= date('d/m/Y', strtotime($p['date_publication'])); ?> · 📍 <?= htmlspecialchars($p['region']); ?></small>
+                </div>
+                <div class="fb-badges">
+                    <span class="badge badge-<?= htmlspecialchars($p['type']); ?>"><?= htmlspecialchars(ucfirst($p['type'])); ?></span>
+                    <span class="badge badge-<?= htmlspecialchars($p['niveau']); ?>"><?= htmlspecialchars($p['niveau']); ?></span>
+                    <span class="badge badge-<?= htmlspecialchars($p['etat']); ?>"><?= $p['etat'] === 'publie' ? 'Publié' : 'Brouillon'; ?></span>
+                    <?php if ($p['statut'] !== 'approuve') { ?>
+                        <span class="badge badge-<?= htmlspecialchars($p['statut']); ?>"><?= $p['statut'] === 'refuse' ? 'Refusé' : 'En attente'; ?></span>
+                    <?php } ?>
+                </div>
+            </div>
+
+            <h3 class="fb-title"><?= htmlspecialchars($p['titre']); ?></h3>
+            <p class="fb-text"><?= nl2br(htmlspecialchars(mb_strimwidth($p['contenu'], 0, 220, '…'))); ?></p>
+
+            <div class="fb-actions no-print">
+                <a href="listereponse.php?id=<?= $p['id_publication']; ?>">💬 Réponses</a>
+                <a href="Modifierpublication.php?id=<?= $p['id_publication']; ?>">✏️ Modifier</a>
+                <a href="deletpublication.php?id=<?= $p['id_publication']; ?>"
+                   onclick="return confirm('Voulez-vous vraiment supprimer ?')">🗑 Supprimer</a>
+            </div>
+
+        </article>
+    <?php } ?>
+
+    <?php if ($total === 0) { ?>
+        <article class="fb-card"><p class="muted">Aucun résultat.</p></article>
+    <?php } ?>
     </div>
 
     <?php if ($nbPages > 1) { ?>
