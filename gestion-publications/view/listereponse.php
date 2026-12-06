@@ -38,7 +38,7 @@ include 'header.php';
         <div class="actions">
             <input class="btn" type="submit" value="Répondre">
         </div>
-        <p id="erreur"></p>
+       <p id="erreur"><?= htmlspecialchars($_GET['erreur'] ?? ''); ?></p>
     </form>
 </div>
 
