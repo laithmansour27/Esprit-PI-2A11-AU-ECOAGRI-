@@ -1,0 +1,292 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+body {
+  background: #f0f7ea; /* Charte ECOAGRI */
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+  color: #1f2f1f;
+}
+
+.container {
+  max-width: 1200px;
+  width: 100%;
+}
+
+header {
+  margin-bottom: 2rem;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: #1e3a1e;
+}
+
+h1 i {
+  color: #4c8b4c;
+}
+
+.subhead {
+  color: #3a5e3a;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+}
+
+/* --- Statistiques --- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: #ffffff;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #d4e6c8;
+}
+
+.stat-card .number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #2e6b2e;
+}
+
+.stat-card .label {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  color: #4d6b4d;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+/* --- Layout Modules --- */
+.modules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 900px) {
+  .modules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Cartes --- */
+.card {
+  background: #ffffff;
+  border-radius: 1.5rem;
+  padding: 1.8rem;
+  box-shadow: 0 8px 20px -8px rgba(30, 58, 30, 0.1);
+  border: 1px solid #d4e6c8;
+}
+
+.table-card {
+  margin-top: 1rem;
+}
+
+.card-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c4a2c;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 2px solid #f0f7ea;
+  padding-bottom: 0.8rem;
+}
+
+.card-title i {
+  color: #4c8b4c;
+}
+
+/* --- Formulaires --- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2f4f2f;
+}
+
+.field input, .field select {
+  padding: 0.75rem;
+  border-radius: 0.8rem;
+  border: 1.5px solid #cfdec5;
+  background: #f9fdf7;
+  font-size: 0.95rem;
+  outline: none;
+  transition: 0.2s;
+}
+
+.field input:focus, .field select:focus {
+  border-color: #4c8b4c;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(76, 139, 76, 0.15);
+}
+
+.btn-primary {
+  width: 100%;
+  background: #2e6b2e;
+  color: white;
+  border: none;
+  padding: 0.9rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.btn-primary:hover {
+  background: #1f4f1f;
+}
+
+/* --- Liste des parcelles (Style Cartes) --- */
+.parcelles-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.parcelle-item {
+  background: #f9fdf7;
+  border: 1px solid #d4e6c8;
+  border-radius: 1.2rem;
+  padding: 1.5rem;
+  position: relative;
+}
+
+.parcelle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed #bcd0ae;
+  padding-bottom: 0.8rem;
+}
+
+.parcelle-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1e3a1e;
+}
+
+.parcelle-meta {
+  font-size: 0.85rem;
+  color: #6b8f6b;
+  margin-top: 0.2rem;
+}
+
+.parcelle-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.detail-badge {
+  background: #e8f3e0;
+  color: #2c4a2c;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cultures-list {
+  margin-top: 1rem;
+}
+
+.cultures-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4c8b4c;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.culture-tag {
+  background: #fff;
+  border: 1px solid #e2eed9;
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.culture-status {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  font-weight: 600;
+}
+
+.status-croissance { background: #fff3cd; color: #856404; }
+.status-pret { background: #d1e7dd; color: #0f5132; }
+.status-recolte { background: #e2e3e5; color: #41464b; }
+
+.btn-delete-sm {
+  background: transparent;
+  border: none;
+  color: #b02a37;
+  cursor: pointer;
+  padding: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.btn-delete-sm:hover {
+  color: #ff0000;
+}
+
+/* --- Message vide --- */
+.empty-message {
+  text-align: center;
+  padding: 3rem;
+  color: #6b8f6b;
+  font-style: italic;
+}
+
+.empty-message i {
+  font-size: 2.5rem;
+  margin-bottom: 0.8rem;
+  color: #a6c4a6;
+}
