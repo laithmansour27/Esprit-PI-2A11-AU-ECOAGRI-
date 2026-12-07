@@ -5,7 +5,7 @@ declare(strict_types=1);
 class MaintenanceController extends GeneralController
 {
     /**
-     * VÃ©rifier que l'utilisateur est agriculteur ou administrateur.
+     * Vérifier que l'utilisateur est agriculteur ou administrateur.
      */
     private function authorizedUser(): array
     {
@@ -16,10 +16,10 @@ class MaintenanceController extends GeneralController
      * CREATE : ajouter une maintenance.
      *
      * L'agriculteur peut ajouter une maintenance uniquement
-     * sur ses propres Ã©quipements.
+     * sur ses propres équipements.
      *
      * L'administrateur peut ajouter une maintenance
-     * sur n'importe quel Ã©quipement existant.
+     * sur n'importe quel équipement existant.
      */
     public function create(): void
     {
@@ -33,7 +33,7 @@ class MaintenanceController extends GeneralController
         if (!$this->validMaintenance($data)) {
             GeneralController::flash(
                 'error',
-                'VÃ©rifiez les informations de maintenance.'
+                'Vérifiez les informations de maintenance.'
             );
 
             redirect('/espace/equipements');
@@ -42,8 +42,8 @@ class MaintenanceController extends GeneralController
         try {
             $pdo = GeneralController::connection();
 
-            // VÃ©rifier que l'Ã©quipement existe et que l'agriculteur
-            // connectÃ© en est bien propriÃ©taire.
+            // Vérifier que l' équipement existe et que l'agriculteur
+            // connecté en est bien propriétaire.
             if ($isAdmin) {
                 $stmt = $pdo->prepare(
                     'SELECT id_equipement
@@ -70,7 +70,7 @@ class MaintenanceController extends GeneralController
             if (!$stmt->fetch()) {
                 GeneralController::flash(
                     'error',
-                    'Ã‰quipement introuvable ou accÃ¨s non autorisÃ©.'
+                    'Équipement introuvable ou accès non autorisé.'
                 );
 
                 redirect('/espace/equipements');
@@ -96,14 +96,14 @@ class MaintenanceController extends GeneralController
                 $data['id_equipement'],
             ]);
 
-            GeneralController::flash('success', 'Maintenance enregistrÃ©e.');
+            GeneralController::flash('success', 'Maintenance enregistrée.');
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
 
             GeneralController::flash(
                 'error',
-                'Impossible dâ€™enregistrer cette maintenance.'
+                'Impossible d’enregistrer cette maintenance.'
             );
         }
 
@@ -133,7 +133,7 @@ class MaintenanceController extends GeneralController
         if (!$id || !$this->validMaintenance($data, false)) {
             GeneralController::flash(
                 'error',
-                'VÃ©rifiez les informations de modification de la maintenance.'
+                'Vérifiez les informations de modification de la maintenance.'
             );
 
             redirect('/espace/equipements');
@@ -188,8 +188,8 @@ class MaintenanceController extends GeneralController
             GeneralController::flash(
                 $updated ? 'success' : 'error',
                 $updated
-                    ? 'Maintenance modifiÃ©e avec succÃ¨s.'
-                    : 'Maintenance introuvable ou inchangÃ©e.'
+                    ? 'Maintenance modifiée avec succès.'
+                    : 'Maintenance introuvable ou inchangée.'
             );
 
         } catch (PDOException $exception) {
@@ -259,7 +259,7 @@ class MaintenanceController extends GeneralController
             GeneralController::flash(
                 $deleted ? 'success' : 'error',
                 $deleted
-                    ? 'Maintenance supprimÃ©e.'
+                    ? 'Maintenance supprimée.'
                     : 'Maintenance introuvable.'
             );
 
@@ -276,7 +276,7 @@ class MaintenanceController extends GeneralController
     }
 
     /**
-     * RÃ©cupÃ©rer les donnÃ©es du formulaire.
+     * Récupérer les données du formulaire.
      */
     private function maintenanceInput(bool $includeEquipment = true): array
     {
@@ -344,7 +344,7 @@ class MaintenanceController extends GeneralController
     }
 
     /**
-     * VÃ©rifier qu'une date est au format YYYY-MM-DD.
+     * Vérifier qu'une date est au format YYYY-MM-DD.
      */
     private function validDate(string $date): bool
     {

@@ -256,69 +256,110 @@ class EquipementController extends GeneralController
         redirect('/espace/equipements');
     }
 
-    /**
-     * DELETE : supprimer un équipement.
-     * Agriculteur : uniquement ses équipements.
-     * Administrateur : tous les équipements.
-     */
-    public function delete(): void
-    {
-        $user = $this->authorizedUser();
-        GeneralController::csrf();
+    
+        /**
+         * DELETE : supprimer un équipement et ses maintenances associées.
+         * Agriculteur : uniquement ses équipements.
+         * Administrateur : tous les équipements.
+         */
+        public function delete(): void
+        {
+            $user = $this->authorizedUser();
+            GeneralController::csrf();
 
-        $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
+            $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
-        $id = filter_var(
-            $_POST['id_equipement'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+            $id = filter_var(
+                $_POST['id_equipement'] ?? null,
+                FILTER_VALIDATE_INT
+            );
 
-        if (!$id) {
-            GeneralController::flash('error', 'Équipement invalide.');
-            redirect('/espace/equipements');
-        }
+            if (!$id || $id < 1) {
+                GeneralController::flash('error', 'Équipement invalide.');
+                redirect('/espace/equipements');
+            }
 
-        try {
-            if ($isAdmin) {
-                $stmt = GeneralController::connection()->prepare(
-                    'DELETE FROM equipements
-                     WHERE id_equipement = ?'
+            $pdo = GeneralController::connection();
+
+            try {
+                // Démarrer une transaction pour garantir la cohérence des données.
+                $pdo->beginTransaction();
+
+                // Vérifier que l'équipement existe et que l'agriculteur en est propriétaire.
+                if ($isAdmin) {
+                    $stmt = $pdo->prepare(
+                        'SELECT id_equipement
+                        FROM equipements
+                        WHERE id_equipement = ?'
+                    );
+
+                    $stmt->execute([(int) $id]);
+
+                } else {
+                    $stmt = $pdo->prepare(
+                        'SELECT id_equipement
+                        FROM equipements
+                        WHERE id_equipement = ?
+                        AND id_agriculteur = ?'
+                    );
+
+                    $stmt->execute([
+                        (int) $id,
+                        (int) $user['id_user'],
+                    ]);
+                }
+
+                if (!$stmt->fetch()) {
+                    $pdo->rollBack();
+
+                    GeneralController::flash(
+                        'error',
+                        'Équipement introuvable ou accès non autorisé.'
+                    );
+
+                    redirect('/espace/equipements');
+                }
+
+                // Supprimer toutes les maintenances associées à cet équipement.
+                $stmt = $pdo->prepare(
+                    'DELETE FROM maintenances
+                    WHERE id_equipement = ?'
                 );
 
                 $stmt->execute([(int) $id]);
 
-            } else {
-                $stmt = GeneralController::connection()->prepare(
+                // Supprimer ensuite l'équipement.
+                $stmt = $pdo->prepare(
                     'DELETE FROM equipements
-                     WHERE id_equipement = ?
-                       AND id_agriculteur = ?'
+                    WHERE id_equipement = ?'
                 );
 
-                $stmt->execute([
-                    (int) $id,
-                    (int) $user['id_user'],
-                ]);
+                $stmt->execute([(int) $id]);
+
+                // Valider les deux suppressions.
+                $pdo->commit();
+
+                GeneralController::flash(
+                    'success',
+                    'Équipement et maintenances associées supprimés avec succès.'
+                );
+
+            } catch (PDOException $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+
+                error_log($exception->getMessage());
+
+                GeneralController::flash(
+                    'error',
+                    'Impossible de supprimer cet équipement et ses maintenances.'
+                );
             }
 
-            $deleted = $stmt->rowCount() > 0;
-
-            GeneralController::flash(
-                $deleted ? 'success' : 'error',
-                $deleted
-                    ? 'Équipement supprimé.'
-                    : 'Équipement introuvable.'
-            );
-
-        } catch (PDOException $exception) {
-            error_log($exception->getMessage());
-            GeneralController::flash(
-                'error',
-                'Suppression impossible : vérifiez les données associées.'
-            );
+            redirect('/espace/equipements');
         }
 
-        redirect('/espace/equipements');
-    }
 
     /**
      * Récupérer les données du formulaire équipement.
