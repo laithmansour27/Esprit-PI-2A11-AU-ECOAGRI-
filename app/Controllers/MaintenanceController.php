@@ -2,48 +2,48 @@
 
 declare(strict_types=1);
 
-class MaintenanceController extends Controller
+class MaintenanceController extends GeneralController
 {
     /**
-     * Vérifier que l'utilisateur est agriculteur ou administrateur.
+     * VÃ©rifier que l'utilisateur est agriculteur ou administrateur.
      */
     private function authorizedUser(): array
     {
-        return Auth::requireRole(['agriculteur', 'administrateur']);
+        return GeneralController::requireRole(['agriculteur', 'administrateur']);
     }
 
     /**
      * CREATE : ajouter une maintenance.
      *
      * L'agriculteur peut ajouter une maintenance uniquement
-     * sur ses propres équipements.
+     * sur ses propres Ã©quipements.
      *
      * L'administrateur peut ajouter une maintenance
-     * sur n'importe quel équipement existant.
+     * sur n'importe quel Ã©quipement existant.
      */
     public function create(): void
     {
         $user = $this->authorizedUser();
-        Auth::csrf();
+        GeneralController::csrf();
 
         $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
         $data = $this->maintenanceInput();
 
         if (!$this->validMaintenance($data)) {
-            Session::flash(
+            GeneralController::flash(
                 'error',
-                'Vérifiez les informations de maintenance.'
+                'VÃ©rifiez les informations de maintenance.'
             );
 
             redirect('/espace/equipements');
         }
 
         try {
-            $pdo = Database::connection();
+            $pdo = GeneralController::connection();
 
-            // Vérifier que l'équipement existe et que l'agriculteur
-            // connecté en est bien propriétaire.
+            // VÃ©rifier que l'Ã©quipement existe et que l'agriculteur
+            // connectÃ© en est bien propriÃ©taire.
             if ($isAdmin) {
                 $stmt = $pdo->prepare(
                     'SELECT id_equipement
@@ -68,9 +68,9 @@ class MaintenanceController extends Controller
             }
 
             if (!$stmt->fetch()) {
-                Session::flash(
+                GeneralController::flash(
                     'error',
-                    'Équipement introuvable ou accès non autorisé.'
+                    'Ã‰quipement introuvable ou accÃ¨s non autorisÃ©.'
                 );
 
                 redirect('/espace/equipements');
@@ -96,14 +96,14 @@ class MaintenanceController extends Controller
                 $data['id_equipement'],
             ]);
 
-            Session::flash('success', 'Maintenance enregistrée.');
+            GeneralController::flash('success', 'Maintenance enregistrÃ©e.');
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
 
-            Session::flash(
+            GeneralController::flash(
                 'error',
-                'Impossible d’enregistrer cette maintenance.'
+                'Impossible dâ€™enregistrer cette maintenance.'
             );
         }
 
@@ -119,7 +119,7 @@ class MaintenanceController extends Controller
     public function update(): void
     {
         $user = $this->authorizedUser();
-        Auth::csrf();
+        GeneralController::csrf();
 
         $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
@@ -131,16 +131,16 @@ class MaintenanceController extends Controller
         $data = $this->maintenanceInput(false);
 
         if (!$id || !$this->validMaintenance($data, false)) {
-            Session::flash(
+            GeneralController::flash(
                 'error',
-                'Vérifiez les informations de modification de la maintenance.'
+                'VÃ©rifiez les informations de modification de la maintenance.'
             );
 
             redirect('/espace/equipements');
         }
 
         try {
-            $pdo = Database::connection();
+            $pdo = GeneralController::connection();
 
             if ($isAdmin) {
                 $stmt = $pdo->prepare(
@@ -185,17 +185,17 @@ class MaintenanceController extends Controller
 
             $updated = $stmt->rowCount() > 0;
 
-            Session::flash(
+            GeneralController::flash(
                 $updated ? 'success' : 'error',
                 $updated
-                    ? 'Maintenance modifiée avec succès.'
-                    : 'Maintenance introuvable ou inchangée.'
+                    ? 'Maintenance modifiÃ©e avec succÃ¨s.'
+                    : 'Maintenance introuvable ou inchangÃ©e.'
             );
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
 
-            Session::flash(
+            GeneralController::flash(
                 'error',
                 'Impossible de modifier cette maintenance.'
             );
@@ -213,7 +213,7 @@ class MaintenanceController extends Controller
     public function delete(): void
     {
         $user = $this->authorizedUser();
-        Auth::csrf();
+        GeneralController::csrf();
 
         $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
@@ -223,12 +223,12 @@ class MaintenanceController extends Controller
         );
 
         if (!$id) {
-            Session::flash('error', 'Maintenance invalide.');
+            GeneralController::flash('error', 'Maintenance invalide.');
             redirect('/espace/equipements');
         }
 
         try {
-            $pdo = Database::connection();
+            $pdo = GeneralController::connection();
 
             if ($isAdmin) {
                 $stmt = $pdo->prepare(
@@ -256,17 +256,17 @@ class MaintenanceController extends Controller
 
             $deleted = $stmt->rowCount() > 0;
 
-            Session::flash(
+            GeneralController::flash(
                 $deleted ? 'success' : 'error',
                 $deleted
-                    ? 'Maintenance supprimée.'
+                    ? 'Maintenance supprimÃ©e.'
                     : 'Maintenance introuvable.'
             );
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
 
-            Session::flash(
+            GeneralController::flash(
                 'error',
                 'Impossible de supprimer cette maintenance.'
             );
@@ -276,7 +276,7 @@ class MaintenanceController extends Controller
     }
 
     /**
-     * Récupérer les données du formulaire.
+     * RÃ©cupÃ©rer les donnÃ©es du formulaire.
      */
     private function maintenanceInput(bool $includeEquipment = true): array
     {
@@ -344,7 +344,7 @@ class MaintenanceController extends Controller
     }
 
     /**
-     * Vérifier qu'une date est au format YYYY-MM-DD.
+     * VÃ©rifier qu'une date est au format YYYY-MM-DD.
      */
     private function validDate(string $date): bool
     {

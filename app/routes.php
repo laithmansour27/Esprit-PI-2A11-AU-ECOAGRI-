@@ -7,11 +7,11 @@ return [
     'GET /services' => ['HomeController', 'services'],
 
     // AUTHENTIFICATION
-    'GET /connexion' => ['AuthController', 'login'],
-    'POST /connexion' => ['AuthController', 'login'],
-    'GET /inscription' => ['AuthController', 'register'],
-    'POST /inscription' => ['AuthController', 'register'],
-    'POST /deconnexion' => ['AuthController', 'logout'],
+'GET /connexion' => ['UserController', 'login'],
+'POST /connexion' => ['UserController', 'login'],
+'GET /inscription' => ['UserController', 'register'],
+'POST /inscription' => ['UserController', 'register'],
+'POST /deconnexion' => ['UserController', 'logout'],
 
     // ESPACE PRIVÉ COMMUN : le rôle est contrôlé dans chaque contrôleur.
     'GET /espace/dashboard' => ['DashboardController', 'index'],

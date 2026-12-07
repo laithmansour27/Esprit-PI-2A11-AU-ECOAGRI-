@@ -1,15 +1,14 @@
 <?php
-
 declare(strict_types=1);
 
-class EquipementController extends Controller
+class EquipementController extends GeneralController
 {
     /**
      * Vérifier que l'utilisateur est agriculteur ou administrateur.
      */
     private function authorizedUser(): array
     {
-        return Auth::requireRole(['agriculteur', 'administrateur']);
+        return GeneralController::requireRole(['agriculteur', 'administrateur']);
     }
 
     /**
@@ -21,7 +20,7 @@ class EquipementController extends Controller
         $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
         try {
-            $pdo = Database::connection();
+            $pdo = GeneralController::connection();
 
             if ($isAdmin) {
                 $stmt = $pdo->query(
@@ -131,7 +130,7 @@ class EquipementController extends Controller
             ) + [
                 'title' => 'Équipements & maintenances',
                 'currentPage' => 'equipements',
-                'modules' => Module::available($user),
+                'modules' => GeneralController::availableModules($user),
             ],
             'private'
         );
@@ -143,13 +142,13 @@ class EquipementController extends Controller
      */
     public function create(): void
     {
-        $user = Auth::requireRole(['agriculteur']);
-        Auth::csrf();
+        $user = GeneralController::requireRole(['agriculteur']);
+        GeneralController::csrf();
 
         $data = $this->equipmentInput();
 
         if (!$this->validEquipment($data)) {
-            Session::flash(
+            GeneralController::flash(
                 'error',
                 'Vérifiez le nom, le type, l’état et la date d’achat.'
             );
@@ -158,7 +157,7 @@ class EquipementController extends Controller
         }
 
         try {
-            $stmt = Database::connection()->prepare(
+            $stmt = GeneralController::connection()->prepare(
                 'INSERT INTO equipements
                     (nom, type, date_achat, etat, id_agriculteur)
                  VALUES (?, ?, ?, ?, ?)'
@@ -172,11 +171,11 @@ class EquipementController extends Controller
                 (int) $user['id_user'],
             ]);
 
-            Session::flash('success', 'Équipement ajouté.');
+            GeneralController::flash('success', 'Équipement ajouté avec succès.');
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            Session::flash('error', 'Impossible d’ajouter cet équipement.');
+            GeneralController::flash('error', 'Impossible d’ajouter cet équipement.');
         }
 
         redirect('/espace/equipements');
@@ -190,7 +189,7 @@ class EquipementController extends Controller
     public function update(): void
     {
         $user = $this->authorizedUser();
-        Auth::csrf();
+        GeneralController::csrf();
 
         $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
@@ -202,13 +201,13 @@ class EquipementController extends Controller
         $data = $this->equipmentInput();
 
         if (!$id || !$this->validEquipment($data, false)) {
-            Session::flash('error', 'Données invalides pour la modification.');
+            GeneralController::flash('error', 'Données invalides pour la modification.');
             redirect('/espace/equipements');
         }
 
         try {
             if ($isAdmin) {
-                $stmt = Database::connection()->prepare(
+                $stmt = GeneralController::connection()->prepare(
                     'UPDATE equipements
                      SET nom = ?, type = ?, date_achat = ?, etat = ?
                      WHERE id_equipement = ?'
@@ -223,7 +222,7 @@ class EquipementController extends Controller
                 ]);
 
             } else {
-                $stmt = Database::connection()->prepare(
+                $stmt = GeneralController::connection()->prepare(
                     'UPDATE equipements
                      SET nom = ?, type = ?, date_achat = ?, etat = ?
                      WHERE id_equipement = ?
@@ -242,7 +241,7 @@ class EquipementController extends Controller
 
             $updated = $stmt->rowCount() > 0;
 
-            Session::flash(
+            GeneralController::flash(
                 $updated ? 'success' : 'error',
                 $updated
                     ? 'Équipement modifié.'
@@ -251,7 +250,7 @@ class EquipementController extends Controller
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            Session::flash('error', 'Impossible de modifier cet équipement.');
+            GeneralController::flash('error', 'Impossible de modifier cet équipement.');
         }
 
         redirect('/espace/equipements');
@@ -265,7 +264,7 @@ class EquipementController extends Controller
     public function delete(): void
     {
         $user = $this->authorizedUser();
-        Auth::csrf();
+        GeneralController::csrf();
 
         $isAdmin = ($user['nom_role'] ?? '') === 'administrateur';
 
@@ -275,13 +274,13 @@ class EquipementController extends Controller
         );
 
         if (!$id) {
-            Session::flash('error', 'Équipement invalide.');
+            GeneralController::flash('error', 'Équipement invalide.');
             redirect('/espace/equipements');
         }
 
         try {
             if ($isAdmin) {
-                $stmt = Database::connection()->prepare(
+                $stmt = GeneralController::connection()->prepare(
                     'DELETE FROM equipements
                      WHERE id_equipement = ?'
                 );
@@ -289,7 +288,7 @@ class EquipementController extends Controller
                 $stmt->execute([(int) $id]);
 
             } else {
-                $stmt = Database::connection()->prepare(
+                $stmt = GeneralController::connection()->prepare(
                     'DELETE FROM equipements
                      WHERE id_equipement = ?
                        AND id_agriculteur = ?'
@@ -303,7 +302,7 @@ class EquipementController extends Controller
 
             $deleted = $stmt->rowCount() > 0;
 
-            Session::flash(
+            GeneralController::flash(
                 $deleted ? 'success' : 'error',
                 $deleted
                     ? 'Équipement supprimé.'
@@ -312,7 +311,7 @@ class EquipementController extends Controller
 
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            Session::flash(
+            GeneralController::flash(
                 'error',
                 'Suppression impossible : vérifiez les données associées.'
             );

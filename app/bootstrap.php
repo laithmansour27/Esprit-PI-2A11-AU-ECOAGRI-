@@ -4,7 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/helpers.php';
 
 spl_autoload_register(static function (string $class): void {
-    foreach (['Core', 'Controllers', 'Models'] as $folder) {
+    foreach (['Controllers', 'Models'] as $folder) {
         $file = __DIR__ . '/' . $folder . '/' . $class . '.php';
         if (is_file($file)) {
             require_once $file;
@@ -23,4 +23,4 @@ $GLOBALS['config'] = require $configFile;
 ini_set('display_errors', config('debug', false) ? '1' : '0');
 error_reporting(E_ALL);
 
-Session::start();
+GeneralController::startSession();

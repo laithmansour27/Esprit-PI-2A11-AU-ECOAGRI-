@@ -1,326 +1,114 @@
-
 <?php
+declare(strict_types=1);
 
 class User
 {
-    // Recherche d'un utilisateur pour la connexion
-    public static function byEmail(string $email): ?array
+    private ?int $id_user;
+    private string $nom;
+    private string $email;
+    private ?string $mot_de_passe;
+    private ?string $telephone;
+    private ?int $id_role;
+    private ?string $nom_role;
+    private ?string $date_creation;
+
+    public function __construct(
+        ?int $id_user = null,
+        string $nom = '',
+        string $email = '',
+        ?string $mot_de_passe = null,
+        ?string $telephone = null,
+        ?int $id_role = null,
+        ?string $nom_role = null,
+        ?string $date_creation = null
+    ) {
+        $this->id_user = $id_user;
+        $this->nom = $nom;
+        $this->email = $email;
+        $this->mot_de_passe = $mot_de_passe;
+        $this->telephone = $telephone;
+        $this->id_role = $id_role;
+        $this->nom_role = $nom_role;
+        $this->date_creation = $date_creation;
+    }
+
+    public function getIdUser(): ?int
     {
-        $query = Database::connection()->prepare(
-            'SELECT u.*, r.nom_role
-             FROM utilisateurs u
-             JOIN roles r ON r.id_role = u.id_role
-             WHERE u.email = ?'
-        );
-
-        $query->execute([$email]);
-
-        return $query->fetch() ?: null;
+        return $this->id_user;
     }
 
-    // Inscription publique : le rôle est toujours agriculteur
-    public static function register(
-        string $name,
-        string $email,
-        string $password
-    ): void {
-        $pdo = Database::connection();
-        $pdo->beginTransaction();
-
-        try {
-            $role = $pdo->query(
-                "SELECT id_role FROM roles
-                 WHERE nom_role = 'agriculteur'"
-            )->fetchColumn();
-
-            if (!$role) {
-                throw new RuntimeException(
-                    'Rôle agriculteur manquant.'
-                );
-            }
-
-            $stmt = $pdo->prepare(
-                'INSERT INTO utilisateurs
-                 (nom, email, mot_de_passe, id_role)
-                 VALUES (?, ?, ?, ?)'
-            );
-
-            $stmt->execute([
-                $name,
-                $email,
-                password_hash($password, PASSWORD_DEFAULT),
-                $role
-            ]);
-
-            $id = $pdo->lastInsertId();
-
-            $stmt = $pdo->prepare(
-                'INSERT INTO agriculteurs (id_user) VALUES (?)'
-            );
-
-            $stmt->execute([$id]);
-
-            $pdo->commit();
-
-        } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-
-            throw $exception;
-        }
-    }
-
-    // Afficher tous les utilisateurs
-    public static function allForAdmin(): array
+    public function setIdUser(?int $id_user): void
     {
-        $sql = '
-            SELECT
-                u.id_user,
-                u.nom,
-                u.email,
-                u.telephone,
-                u.id_role,
-                r.nom_role,
-                u.date_creation
-            FROM utilisateurs u
-            INNER JOIN roles r ON r.id_role = u.id_role
-            ORDER BY u.id_user DESC
-        ';
-
-        return Database::connection()
-            ->query($sql)
-            ->fetchAll();
+        $this->id_user = $id_user;
     }
 
-    // Rechercher un utilisateur par son identifiant
-    public static function findById(int $id): ?array
+    public function getNom(): string
     {
-        $stmt = Database::connection()->prepare(
-            'SELECT
-                u.id_user,
-                u.nom,
-                u.email,
-                u.telephone,
-                u.id_role,
-                r.nom_role
-             FROM utilisateurs u
-             INNER JOIN roles r ON r.id_role = u.id_role
-             WHERE u.id_user = ?'
-        );
-
-        $stmt->execute([$id]);
-
-        return $stmt->fetch() ?: null;
+        return $this->nom;
     }
 
-    // Récupérer les rôles disponibles
-    public static function allRoles(): array
+    public function setNom(string $nom): void
     {
-        return Database::connection()
-            ->query(
-                'SELECT id_role, nom_role
-                 FROM roles
-                 ORDER BY id_role'
-            )
-            ->fetchAll();
+        $this->nom = $nom;
     }
 
-    // Ajouter un utilisateur depuis l'administration
-    public static function createByAdmin(
-        string $name,
-        string $email,
-        string $password,
-        string $telephone,
-        int $roleId
-    ): void {
-        $pdo = Database::connection();
-        $pdo->beginTransaction();
-
-        try {
-            $stmt = $pdo->prepare(
-                'SELECT nom_role FROM roles WHERE id_role = ?'
-            );
-            $stmt->execute([$roleId]);
-
-            $roleName = $stmt->fetchColumn();
-
-            if (!$roleName) {
-                throw new RuntimeException('Rôle invalide.');
-            }
-
-            $stmt = $pdo->prepare(
-                'INSERT INTO utilisateurs
-                 (nom, email, mot_de_passe, telephone, id_role)
-                 VALUES (?, ?, ?, ?, ?)'
-            );
-
-            $stmt->execute([
-                $name,
-                $email,
-                password_hash($password, PASSWORD_DEFAULT),
-                $telephone ?: null,
-                $roleId
-            ]);
-
-            $id = $pdo->lastInsertId();
-
-            if ($roleName === 'agriculteur') {
-                $stmt = $pdo->prepare(
-                    'INSERT INTO agriculteurs (id_user) VALUES (?)'
-                );
-                $stmt->execute([$id]);
-            }
-
-            $pdo->commit();
-
-        } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-
-            throw $exception;
-        }
-    }
-
-    // Modifier un utilisateur
-    public static function updateByAdmin(
-        int $id,
-        string $name,
-        string $email,
-        string $telephone,
-        int $roleId,
-        string $password = ''
-    ): void {
-        $pdo = Database::connection();
-        $pdo->beginTransaction();
-
-        try {
-            $stmt = $pdo->prepare(
-                'SELECT nom_role FROM roles WHERE id_role = ?'
-            );
-            $stmt->execute([$roleId]);
-
-            $roleName = $stmt->fetchColumn();
-
-            if (!$roleName) {
-                throw new RuntimeException('Rôle invalide.');
-            }
-
-            if ($password !== '') {
-                $stmt = $pdo->prepare(
-                    'UPDATE utilisateurs
-                     SET nom = ?, email = ?, telephone = ?,
-                         id_role = ?, mot_de_passe = ?
-                     WHERE id_user = ?'
-                );
-
-                $stmt->execute([
-                    $name,
-                    $email,
-                    $telephone ?: null,
-                    $roleId,
-                    password_hash($password, PASSWORD_DEFAULT),
-                    $id
-                ]);
-            } else {
-                $stmt = $pdo->prepare(
-                    'UPDATE utilisateurs
-                     SET nom = ?, email = ?, telephone = ?, id_role = ?
-                     WHERE id_user = ?'
-                );
-
-                $stmt->execute([
-                    $name,
-                    $email,
-                    $telephone ?: null,
-                    $roleId,
-                    $id
-                ]);
-            }
-
-            // Un utilisateur promu agriculteur doit avoir son profil.
-            if ($roleName === 'agriculteur') {
-                $stmt = $pdo->prepare(
-                    'INSERT INTO agriculteurs (id_user)
-                     VALUES (?)
-                     ON DUPLICATE KEY UPDATE id_user = id_user'
-                );
-
-                $stmt->execute([$id]);
-            }
-
-            $pdo->commit();
-
-        } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-
-            throw $exception;
-        }
-    }
-
-    // Supprimer un utilisateur
-    public static function deleteByAdmin(int $id): void
+    public function getEmail(): string
     {
-        $pdo = Database::connection();
-        $pdo->beginTransaction();
+        return $this->email;
+    }
 
-        try {
-            $stmt = $pdo->prepare(
-                'SELECT u.id_role, r.nom_role
-                 FROM utilisateurs u
-                 JOIN roles r ON r.id_role = u.id_role
-                 WHERE u.id_user = ?'
-            );
+    public function setEmail(string $email): void
+    {
+        $this->email = $email;
+    }
 
-            $stmt->execute([$id]);
-            $target = $stmt->fetch();
+    public function getMotDePasse(): ?string
+    {
+        return $this->mot_de_passe;
+    }
 
-            if (!$target) {
-                throw new RuntimeException(
-                    'Utilisateur introuvable.'
-                );
-            }
+    public function setMotDePasse(?string $mot_de_passe): void
+    {
+        $this->mot_de_passe = $mot_de_passe;
+    }
 
-            // Ne jamais supprimer le dernier administrateur.
-            if ($target['nom_role'] === 'administrateur') {
-                $count = $pdo->query(
-                    "SELECT COUNT(*)
-                     FROM utilisateurs u
-                     JOIN roles r ON r.id_role = u.id_role
-                     WHERE r.nom_role = 'administrateur'"
-                )->fetchColumn();
+    public function getTelephone(): ?string
+    {
+        return $this->telephone;
+    }
 
-                if ((int)$count <= 1) {
-                    throw new RuntimeException(
-                        'Impossible de supprimer le dernier administrateur.'
-                    );
-                }
-            }
+    public function setTelephone(?string $telephone): void
+    {
+        $this->telephone = $telephone;
+    }
 
-            // Supprimer d'abord le profil agriculteur éventuel.
-            // Si des données agricoles le référencent, MySQL bloquera
-            // la suppression et la transaction sera annulée.
-            $stmt = $pdo->prepare(
-                'DELETE FROM agriculteurs WHERE id_user = ?'
-            );
-            $stmt->execute([$id]);
+    public function getIdRole(): ?int
+    {
+        return $this->id_role;
+    }
 
-            $stmt = $pdo->prepare(
-                'DELETE FROM utilisateurs WHERE id_user = ?'
-            );
-            $stmt->execute([$id]);
+    public function setIdRole(?int $id_role): void
+    {
+        $this->id_role = $id_role;
+    }
 
-            $pdo->commit();
+    public function getNomRole(): ?string
+    {
+        return $this->nom_role;
+    }
 
-        } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
+    public function setNomRole(?string $nom_role): void
+    {
+        $this->nom_role = $nom_role;
+    }
 
-            throw $exception;
-        }
+    public function getDateCreation(): ?string
+    {
+        return $this->date_creation;
+    }
+
+    public function setDateCreation(?string $date_creation): void
+    {
+        $this->date_creation = $date_creation;
     }
 }
