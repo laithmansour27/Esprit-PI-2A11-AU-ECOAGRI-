@@ -38,7 +38,7 @@ include 'header.php';
         <div class="actions">
             <input class="btn" type="submit" value="Répondre">
         </div>
-        <p id="erreur"></p>
+       <p id="erreur"><?= htmlspecialchars($_GET['erreur'] ?? ''); ?></p>
     </form>
 </div>
 
@@ -46,13 +46,15 @@ include 'header.php';
     <h2>Réponses <span class="count"><?= count($reponses); ?></span></h2>
     <table>
         <tr>
-            <th>#</th><th>RÉPONSE</th><th>DATE</th><th>ACTIONS</th>
+            <th>#</th><th>AUTEUR</th><th>RÉPONSE</th><th>STATUT</th><th>DATE</th><th>ACTIONS</th>
         </tr>
         <?php foreach ($reponses as $r) { ?>
         <tr>
             <td><?= $r['id_reponse']; ?></td>
-            <td><?= nl2br(htmlspecialchars($r['contenu'])); ?></td>
-            <td><?= $r['date_reponse']; ?></td>
+<td><?= htmlspecialchars($r['auteur']); ?></td>
+<td><?= nl2br(htmlspecialchars($r['contenu'])); ?></td>
+<td><span class="badge badge-<?= htmlspecialchars($r['statut']); ?>"><?= htmlspecialchars($r['statut']); ?></span></td>
+<td><?= $r['date_reponse']; ?></td>
             <td>
                 <a class="act del"
                    href="deletreponse.php?id=<?= $r['id_reponse']; ?>&idp=<?= $p['id_publication']; ?>"
@@ -61,7 +63,7 @@ include 'header.php';
         </tr>
         <?php } ?>
         <?php if (count($reponses) === 0) { ?>
-        <tr><td colspan="4">Aucune réponse pour le moment.</td></tr>
+        <tr><td colspan="6">Aucune réponse pour le moment.</td></tr>
         <?php } ?>
     </table>
 </div>
