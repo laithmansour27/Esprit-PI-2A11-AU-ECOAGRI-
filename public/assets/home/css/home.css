@@ -1,0 +1,25 @@
+/* ECOAGRI - Page d'accueil. */
+
+/* ---------- En-tête : logo + menu sur une seule ligne ---------- */
+@media (min-width: 1240px) {
+  .site-header.home-header { width: min(1280px, calc(100% - 3rem)); flex-wrap: nowrap; gap: 1rem; }
+  .home-header nav { margin: 0 0 0 auto; }
+  .home-header .nav-list { flex-wrap: nowrap; gap: .15rem; }
+  .home-header .nav-list a { padding: .55rem .7rem; font-size: .86rem; white-space: nowrap; }
+  .home-header .user-dropdown { margin-left: .5rem; flex-shrink: 0; }
+}
+/* Écrans moyens : le menu passe sous le logo, centré, au lieu d'être décalé. */
+@media (min-width: 641px) and (max-width: 1239px) {
+  .home-header nav { order: 3; width: 100%; margin: 0; }
+  .home-header .nav-list { justify-content: center; }
+}
+
+/* ---------- Cartes des gestions (3 + 3) ---------- */
+.home-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+  .home-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .home-modules { grid-template-columns: 1fr; }
+}

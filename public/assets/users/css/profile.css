@@ -1,0 +1,169 @@
+/* ECOAGRI - Mon profil : styles propres à la page, scopés pour préserver le shell. */
+
+.dashboard-main.profile-page { padding-bottom: 2.5rem; }
+
+.profile-page .page-header { margin-bottom: 1.8rem; }
+.profile-page .page-header h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  margin-bottom: .4rem;
+  color: var(--dark);
+}
+.profile-page .page-header .intro { margin-bottom: 0; }
+
+.profile-page .profile-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.profile-page .card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.8rem;
+  box-shadow: 0 8px 20px -12px rgba(32, 55, 42, .18);
+}
+
+.profile-page .card-title {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 1.2rem;
+  padding-bottom: .8rem;
+  border-bottom: 2px solid var(--green-soft);
+}
+.profile-page .card-title i { color: var(--green); }
+.profile-page .card-title.no-border { border-bottom: 0; padding-bottom: 0; margin-top: 1.5rem; }
+
+.profile-page .profile-summary { text-align: center; }
+.profile-page .profile-avatar-large {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4c8b4c, #2e6b2e);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  font-weight: 700;
+  margin: 0 auto 1rem;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px -6px rgba(46, 107, 46, .5);
+}
+.profile-page .profile-name {
+  font-size: 1.35rem;
+  color: var(--dark);
+  margin-bottom: .35rem;
+  word-break: break-word;
+}
+.profile-page .profile-role {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .88rem;
+  color: var(--green);
+  font-weight: 700;
+  background: var(--green-soft);
+  padding: .3rem .9rem;
+  border-radius: 999px;
+  margin-bottom: 1.4rem;
+}
+.profile-page .profile-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  text-align: left;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.profile-page .profile-info-item {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  font-size: .88rem;
+  color: var(--muted);
+  word-break: break-word;
+}
+.profile-page .profile-info-item i {
+  width: 20px;
+  color: var(--green);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.profile-page .field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  margin-bottom: 1rem;
+}
+.profile-page .field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.profile-page .field label {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+.profile-page .field input {
+  width: 100%;
+  padding: .75rem .8rem;
+  border: 1.5px solid #cfdec5;
+  border-radius: 10px;
+  background: #f9fdf7;
+  font: inherit;
+  font-size: .94rem;
+  color: var(--dark);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.profile-page .field input:focus {
+  border-color: var(--green);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(76, 139, 76, .15);
+}
+.profile-page .helper-text {
+  font-size: .82rem;
+  color: var(--muted);
+  margin: -.5rem 0 1rem;
+}
+.profile-page .divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.5rem 0 .5rem;
+}
+.profile-page .btn-primary {
+  width: 100%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  background: var(--green);
+  color: #fff;
+  border: 1px solid var(--green);
+  padding: .9rem 1rem;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  font-size: .95rem;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background .2s ease, transform .2s ease;
+}
+.profile-page .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+@media (max-width: 1000px) {
+  .profile-page .profile-layout { grid-template-columns: 1fr; }
+  .profile-page .profile-summary { max-width: 520px; margin: 0 auto; width: 100%; }
+}
+@media (max-width: 640px) {
+  .profile-page .field-row { grid-template-columns: 1fr; }
+  .profile-page .card { padding: 1.2rem; }
+}

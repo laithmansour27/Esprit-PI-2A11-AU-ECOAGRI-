@@ -1,0 +1,806 @@
+/* Styles dédiés à la page Parcelles & Cultures — scopés pour ne pas modifier le thème ECOAGRI */
+.parcelles-page { color: #1f2f1f; }
+.parcelles-page *,
+.parcelles-page *::before,
+.parcelles-page *::after { box-sizing: border-box; }
+
+.parcelles-page .parcelles-wrap { width: 100%; }
+
+.parcelles-page .parcelles-header { margin-bottom: 2rem; }
+.parcelles-page .parcelles-header h1 {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: clamp(1.8rem, 3vw, 2.2rem);
+  font-weight: 700;
+  color: #1e3a1e;
+  margin: 0;
+}
+.parcelles-page .parcelles-header h1 i { color: #4c8b4c; }
+.parcelles-page .subhead { color: #3a5e3a; margin-top: .5rem; font-size: 1.05rem; max-width: 800px; }
+
+/* Statistiques */
+.parcelles-page .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+.parcelles-page .stat-card {
+  background: #fff;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, .05);
+  border: 1px solid #d4e6c8;
+}
+.parcelles-page .stat-card .number { font-size: 2.2rem; font-weight: 700; color: #2e6b2e; }
+.parcelles-page .stat-card .label {
+  font-size: .9rem;
+  text-transform: uppercase;
+  color: #4d6b4d;
+  font-weight: 600;
+  margin-top: .5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+}
+
+/* Modules */
+.parcelles-page .modules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.parcelles-page .card {
+  background: #fff;
+  border-radius: 1.5rem;
+  padding: 1.8rem;
+  box-shadow: 0 8px 20px -8px rgba(30, 58, 30, .1);
+  border: 1px solid #d4e6c8;
+}
+.parcelles-page .table-card { margin-top: 1rem; }
+.parcelles-page .card-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c4a2c;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  border-bottom: 2px solid #f0f7ea;
+  padding-bottom: .8rem;
+}
+.parcelles-page .card-title i { color: #4c8b4c; }
+
+/* Formulaires */
+.parcelles-page .field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.parcelles-page .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.parcelles-page .field label { font-size: .9rem; font-weight: 600; color: #2f4f2f; }
+.parcelles-page .field input,
+.parcelles-page .field select {
+  width: 100%;
+  padding: .75rem;
+  border-radius: .8rem;
+  border: 1.5px solid #cfdec5;
+  background: #f9fdf7;
+  font-size: .95rem;
+  outline: none;
+  transition: .2s;
+  font-family: inherit;
+}
+.parcelles-page .field input:focus,
+.parcelles-page .field select:focus {
+  border-color: #4c8b4c;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(76, 139, 76, .15);
+}
+.parcelles-page .btn-primary {
+  width: 100%;
+  background: #2e6b2e;
+  color: #fff;
+  border: none;
+  padding: .9rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+.parcelles-page .btn-primary:hover { background: #1f4f1f; }
+
+/* Liste des parcelles (cartes) */
+.parcelles-page .parcelles-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+.parcelles-page .parcelle-item {
+  background: #f9fdf7;
+  border: 1px solid #d4e6c8;
+  border-radius: 1.2rem;
+  padding: 1.5rem;
+  position: relative;
+}
+.parcelles-page .parcelle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed #bcd0ae;
+  padding-bottom: .8rem;
+  gap: 1rem;
+}
+.parcelles-page .parcelle-title { font-size: 1.2rem; font-weight: 700; color: #1e3a1e; }
+.parcelles-page .parcelle-meta { font-size: .85rem; color: #6b8f6b; margin-top: .2rem; }
+.parcelles-page .parcelle-details { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1rem; font-size: .9rem; }
+.parcelles-page .detail-badge {
+  background: #e8f3e0;
+  color: #2c4a2c;
+  padding: .3rem .8rem;
+  border-radius: 2rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+.parcelles-page .cultures-list { margin-top: 1rem; }
+.parcelles-page .cultures-title {
+  font-size: .9rem;
+  font-weight: 600;
+  color: #4c8b4c;
+  margin-bottom: .5rem;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.parcelles-page .culture-tag {
+  background: #fff;
+  border: 1px solid #e2eed9;
+  padding: .5rem;
+  border-radius: .6rem;
+  font-size: .85rem;
+  margin-bottom: .4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+}
+.parcelles-page .culture-status { font-size: .7rem; padding: .2rem .5rem; border-radius: .4rem; font-weight: 600; white-space: nowrap; }
+.parcelles-page .status-croissance { background: #fff3cd; color: #856404; }
+.parcelles-page .status-pret { background: #d1e7dd; color: #0f5132; }
+.parcelles-page .status-recolte { background: #e2e3e5; color: #41464b; }
+.parcelles-page .btn-delete-sm {
+  background: transparent;
+  border: none;
+  color: #b02a37;
+  cursor: pointer;
+  padding: .2rem;
+  font-size: .8rem;
+  border-radius: .4rem;
+  transition: .15s;
+}
+.parcelles-page .btn-delete-sm:hover { background: #f8d7da; color: #ff0000; }
+
+/* Message vide */
+.parcelles-page .empty-message { text-align: center; padding: 3rem; color: #6b8f6b; font-style: italic; }
+.parcelles-page .empty-message i { font-size: 2.5rem; margin-bottom: .8rem; color: #a6c4a6; }
+.parcelles-page .no-culture { font-size: .85rem; color: #6b8f6b; font-style: italic; }
+
+/* En-tête avec bouton (Front Office <-> Back Office) */
+.parcelles-page .parcelles-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.parcelles-page .btn-secondary {
+  background: #fff;
+  color: #2e6b2e;
+  border: 1.5px solid #9fc49f;
+  padding: .7rem 1.1rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: inherit;
+  font-size: .95rem;
+}
+.parcelles-page .btn-secondary:hover { background: #f0f7ea; }
+.parcelles-page .btn-link { text-decoration: none; }
+.parcelles-page .btn-primary:disabled { opacity: .6; cursor: wait; }
+
+/* Boutons d'action (modifier / supprimer) */
+.parcelles-page .item-actions { display: flex; align-items: center; gap: .35rem; }
+.parcelles-page .btn-icon-sm {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .5rem;
+  font-size: .85rem;
+  transition: .15s;
+}
+.parcelles-page .btn-icon-sm.edit { color: #2e6b2e; }
+.parcelles-page .btn-icon-sm.edit:hover { background: #e8f3e0; }
+.parcelles-page .btn-icon-sm.delete { color: #b02a37; }
+.parcelles-page .btn-icon-sm.delete:hover { background: #f8d7da; }
+.parcelles-page .btn-icon-sm:focus-visible { outline: 2px solid #4c8b4c; outline-offset: 2px; }
+
+/* Contrôle de saisie : erreurs sous les champs */
+.parcelles-page .field input.is-invalid,
+.parcelles-page .field select.is-invalid { border-color: #c0392b; background: #fff6f5; }
+.parcelles-page .field input.is-invalid:focus,
+.parcelles-page .field select.is-invalid:focus { box-shadow: 0 0 0 3px rgba(192, 57, 43, .15); }
+.parcelles-page .field-error { color: #b02a37; font-size: .8rem; font-weight: 500; min-height: 0; }
+.parcelles-page .field-error:empty { display: none; }
+
+/* Fenêtres de modification */
+.parcelles-dialog {
+  border: none;
+  border-radius: 1.5rem;
+  padding: 1.8rem;
+  width: min(560px, 92vw);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, .35);
+}
+.parcelles-dialog::backdrop { background: rgba(20, 40, 20, .45); }
+.parcelles-dialog h2 { margin: 0 0 1.2rem; font-size: 1.25rem; color: #1e3a1e; display: flex; gap: .5rem; align-items: center; }
+.parcelles-dialog h2 i { color: #4c8b4c; }
+.parcelles-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: .5rem; }
+.parcelles-dialog .dialog-actions .btn-primary { width: auto; margin-top: 0; padding: .7rem 1.3rem; }
+
+/* Notifications */
+.parcelles-toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 5000;
+  background: #2e6b2e;
+  color: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  font-weight: 500;
+  max-width: 420px;
+  box-shadow: 0 10px 25px -8px rgba(0, 0, 0, .3);
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  transition: opacity .4s, transform .4s;
+}
+.parcelles-toast.is-error { background: #b02a37; }
+.parcelles-toast.is-leaving { opacity: 0; transform: translateX(120%); }
+
+/* Back Office : tableau */
+.parcelles-page .admin-toolbar { justify-content: space-between; flex-wrap: wrap; }
+.parcelles-page .admin-toolbar > span { display: flex; align-items: center; gap: .6rem; }
+.parcelles-page .search-box {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  border: 1.5px solid #cfdec5;
+  border-radius: .8rem;
+  padding: .45rem .75rem;
+  background: #f9fdf7;
+  font-size: .95rem;
+  font-weight: 400;
+}
+.parcelles-page .search-box input { border: none; background: transparent; outline: none; font-family: inherit; min-width: 260px; }
+.parcelles-page .table-scroll { overflow-x: auto; }
+.parcelles-page .admin-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.parcelles-page .admin-table th {
+  text-align: left;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: #4d6b4d;
+  padding: .7rem .8rem;
+  border-bottom: 2px solid #e2eed9;
+}
+.parcelles-page .admin-table td { padding: .85rem .8rem; border-bottom: 1px solid #eef5e8; vertical-align: top; }
+.parcelles-page .admin-table tbody tr:hover { background: #fafdf7; }
+.parcelles-page .cell-sub { display: block; color: #6b8f6b; font-size: .8rem; margin-top: .15rem; }
+.parcelles-page .culture-line { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-bottom: .3rem; }
+.parcelles-page .culture-line small { color: #6b8f6b; }
+.parcelles-page .row-actions { white-space: nowrap; text-align: right; }
+.parcelles-page .badge-muted { background: #eef0ee; color: #5c665c; padding: .15rem .5rem; border-radius: .4rem; font-size: .78rem; font-weight: 600; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .parcelles-page .modules-grid { grid-template-columns: 1fr; }
+  .parcelles-page .field-row { grid-template-columns: 1fr; }
+  .parcelles-page .search-box input { min-width: 0; width: 100%; }
+}
+
+/* ---------- Photo du terrain (formulaires) ---------- */
+.parcelles-page .optional { font-weight: 400; color: #7a8f7a; font-size: .8rem; }
+.parcelles-page .photo-drop {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  min-height: 74px;
+  padding: .7rem .9rem;
+  border: 1.5px dashed #b9d2ad;
+  border-radius: .8rem;
+  background: #f9fdf7;
+  color: #2f4f2f;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.parcelles-page .photo-drop:hover { border-color: #4c8b4c; background: #fff; }
+.parcelles-page .field:focus-within .photo-drop { border-color: #4c8b4c; box-shadow: 0 0 0 3px rgba(76, 139, 76, .15); }
+.parcelles-page .field:has(.photo-input.is-invalid) .photo-drop { border-color: #c0392b; background: #fff6f5; }
+.parcelles-page .photo-drop-text { display: flex; flex-direction: column; gap: .15rem; }
+.parcelles-page .photo-drop-text i { margin-right: .35rem; color: #4c8b4c; }
+.parcelles-page .photo-drop-text small { font-weight: 400; color: #7a8f7a; font-size: .78rem; }
+.parcelles-page .photo-preview { width: 64px; height: 52px; object-fit: cover; border-radius: .55rem; border: 1px solid #d4e6c8; flex-shrink: 0; }
+.parcelles-page .field input.photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.parcelles-page .photo-remove { display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: #6b5a3a; margin-top: .2rem; cursor: pointer; }
+.parcelles-page .photo-remove[hidden] { display: none; }
+.parcelles-page .field .photo-remove input { width: auto; padding: 0; margin: 0; }
+
+/* Propriétés animables (épaisseur du sol et soulèvement du dessus en mode « Coupe du sol ») */
+@property --deep { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --lift { syntax: '<length>'; inherits: true; initial-value: 0px; }
+/* ---------- Parcelle en 3D (carte) ---------- */
+.parcelles-page .land-scene {
+  --rx: 58deg;
+  --rz: -38deg;
+  position: relative;
+  height: 250px;
+  margin: -.5rem -.5rem 1.1rem;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: grab;
+  background:
+    radial-gradient(circle at 78% 14%, rgba(255, 244, 205, .9) 0 22px, rgba(255, 244, 205, 0) 70px),
+    radial-gradient(ellipse at 50% 92%, rgba(76, 139, 76, .22), transparent 62%),
+    linear-gradient(180deg, #dcecf7 0%, #eef6f0 58%, #e4efdc 100%);
+}
+.parcelles-page .land-scene.state-ready {
+  background:
+    radial-gradient(circle at 78% 14%, rgba(255, 236, 170, .95) 0 22px, rgba(255, 236, 170, 0) 75px),
+    radial-gradient(ellipse at 50% 92%, rgba(214, 170, 58, .25), transparent 62%),
+    linear-gradient(180deg, #f7ead0 0%, #f8f3e6 58%, #efe7cf 100%);
+}
+.parcelles-page .land-scene.state-harvested,
+.parcelles-page .land-scene.state-bare {
+  background:
+    radial-gradient(circle at 78% 14%, rgba(255, 250, 235, .9) 0 22px, rgba(255, 250, 235, 0) 70px),
+    radial-gradient(ellipse at 50% 92%, rgba(125, 98, 70, .2), transparent 62%),
+    linear-gradient(180deg, #e6ecef 0%, #f3f2ed 58%, #ebe5da 100%);
+}
+
+/* Pastille : culture représentée */
+.parcelles-page .land-chip {
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: calc(100% - 1.5rem);
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(30, 45, 30, .08);
+  font-size: .78rem;
+  font-weight: 700;
+  color: #2f6b2f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.parcelles-page .state-ready .land-chip { color: #8a6116; }
+.parcelles-page .state-harvested .land-chip,
+.parcelles-page .state-bare .land-chip { color: #6f5d47; }
+
+/* Bloc de terrain */
+.parcelles-page .land-block {
+  --band: #4f7f3a;
+  --d: calc(var(--depth) * var(--deep, 1));
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  margin-top: 14px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateZ(var(--rz));
+  transition: transform .4s cubic-bezier(.2, .7, .3, 1), scale .3s ease;
+  animation: land-float 6s ease-in-out infinite;
+}
+.parcelles-page .state-ready .land-block { --band: #b8932f; }
+.parcelles-page .state-bare .land-block,
+.parcelles-page .state-harvested .land-block { --band: color-mix(in srgb, var(--soil) 75%, #fff); }
+.parcelles-page .land-scene:hover .land-block { scale: 1.05; }
+@keyframes land-float {
+  0%, 100% { translate: 0 -5px; }
+  50% { translate: 0 5px; }
+}
+.parcelles-page .land-block::after { /* ombre portée au sol */
+  content: "";
+  position: absolute;
+  inset: -6%;
+  border-radius: 18%;
+  background: radial-gradient(closest-side, rgba(25, 40, 25, .38), rgba(25, 40, 25, 0));
+  transform: translateZ(-30px);
+}
+.parcelles-page .land-face { position: absolute; }
+
+/* Dessus : photo ou rangs de culture */
+.parcelles-page .land-top {
+  inset: 0;
+  transform: translateZ(calc(var(--d) + var(--lift, 0px)));
+  transform-style: preserve-3d;
+  border-radius: 4px;
+  background-color: var(--soil);
+  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, .16) 0 3px, transparent 3px 12px);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), inset 0 0 22px rgba(0, 0, 0, .18);
+}
+.parcelles-page .land-top::after { /* lumière du soleil */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .14) 100%);
+}
+.parcelles-page .land-block.has-photo .land-top { background-repeat: no-repeat; }
+.parcelles-page .state-growing .land-block:not(.has-photo) .land-top { background-image: repeating-linear-gradient(90deg, #5d9a47 0 7px, #4a8239 7px 8px, transparent 8px 13px); }
+.parcelles-page .state-ready .land-block:not(.has-photo) .land-top { background-image: repeating-linear-gradient(90deg, #ddb54c 0 7px, #c39a35 7px 8px, transparent 8px 13px); }
+.parcelles-page .state-harvested .land-block:not(.has-photo) .land-top { background-image: repeating-linear-gradient(90deg, #cfae72 0 2px, transparent 2px 9px); }
+.parcelles-page .soil-stones:not(.has-photo) .land-top { background-image: radial-gradient(circle, rgba(225, 220, 210, .9) 0 2px, transparent 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 3px, transparent 3px 12px); background-size: 14px 14px, auto; }
+.parcelles-page .soil-salt:not(.has-photo) .land-top { background-image: radial-gradient(circle, rgba(255, 255, 255, .95) 0 1.5px, transparent 2.5px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .08) 0 3px, transparent 3px 12px); background-size: 10px 10px, auto; }
+
+/* Côtés : couches de sol (couleur et épaisseur selon le type de sol) */
+.parcelles-page .land-front, .parcelles-page .land-back { left: 0; width: 100%; height: var(--d); }
+.parcelles-page .land-left, .parcelles-page .land-right { top: 0; height: 100%; width: var(--d); }
+.parcelles-page .land-front,
+.parcelles-page .land-back,
+.parcelles-page .land-left,
+.parcelles-page .land-right {
+  --strata:
+    var(--band) 0 4px,
+    color-mix(in srgb, var(--soil) 92%, #fff) 4px 40%,
+    var(--soil) 40% 68%,
+    color-mix(in srgb, var(--soil) 62%, #000) 68% 100%;
+}
+.parcelles-page .land-front { top: 100%; transform-origin: top; transform: rotateX(90deg); background: radial-gradient(circle, rgba(0, 0, 0, .18) 0 1.5px, transparent 2px) 0 0 / 9px 7px, linear-gradient(to top, var(--strata)); }
+.parcelles-page .land-back  { bottom: 100%; transform-origin: bottom; transform: rotateX(-90deg); background: linear-gradient(to bottom, var(--strata)); filter: brightness(.78); }
+.parcelles-page .land-left  { right: 100%; transform-origin: right; transform: rotateY(90deg); background: radial-gradient(circle, rgba(0, 0, 0, .2) 0 1.5px, transparent 2px) 0 0 / 7px 9px, linear-gradient(to right, var(--strata)); filter: brightness(.74); }
+.parcelles-page .land-right { left: 100%; transform-origin: left; transform: rotateY(-90deg); background: linear-gradient(to left, var(--strata)); filter: brightness(.9); }
+
+/* Plants debout (taille et couleur selon le statut de la culture), légèrement balancés par le vent */
+.parcelles-page .land-plant {
+  --base: 15px;
+  --w: 9px;
+  position: absolute;
+  width: var(--w);
+  height: calc(var(--base) * var(--ph, 1));
+  margin-left: calc(var(--w) / -2);
+  margin-top: calc(var(--base) * var(--ph, 1) * -1);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 50% 50% 2px 2px / 85% 85% 10% 10%;
+  background: linear-gradient(to top, #2f6b2a, #7cc05f);
+  box-shadow: inset -2px 0 0 rgba(0, 0, 0, .12);
+  animation: plant-sway 3.2s ease-in-out infinite;
+  animation-delay: var(--sway-delay, 0s);
+}
+.parcelles-page .state-ready .land-plant {
+  --base: 21px;
+  background: linear-gradient(to top, #9a7a22, #f2d374);
+}
+@keyframes plant-sway {
+  0%, 100% { transform: rotateX(-90deg) rotateY(-5deg); }
+  50% { transform: rotateX(-90deg) rotateY(5deg); }
+}
+
+/* Carte : invitation à ouvrir la vue 3D */
+.parcelles-page .land-expand {
+  position: absolute;
+  top: .75rem;
+  right: .75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem .65rem;
+  border-radius: 999px;
+  background: rgba(30, 58, 30, .78);
+  color: #fff;
+  font-size: .74rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .2s, transform .2s;
+}
+.parcelles-page .land-scene { cursor: zoom-in; }
+.parcelles-page .land-scene:hover .land-expand,
+.parcelles-page .land-scene:focus-visible .land-expand { opacity: 1; transform: none; }
+.parcelles-page .land-scene:focus-visible { outline: 3px solid #4c8b4c; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .parcelles-page .land-block, .parcelles-page .land-plant { transition: none; animation: none; }
+}
+
+/* Surface intérieure du sol (visible quand le dessus est soulevé) */
+.parcelles-page .land-core {
+  inset: 0;
+  transform: translateZ(calc(var(--d) - 1px));
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, .22) 0 1.5px, transparent 2px) 0 0 / 10px 10px,
+    color-mix(in srgb, var(--soil) 85%, #000);
+}
+/* =====================================================================
+   Visionneuse 3D plein écran
+   ===================================================================== */
+.parcelles-page .land-viewer {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0f1a12;
+  color: #fff;
+  overflow: hidden;
+  font-family: inherit;
+}
+.parcelles-page .land-viewer::backdrop { background: rgba(10, 20, 12, .7); backdrop-filter: blur(4px); }
+.parcelles-page .land-viewer[open] { animation: lv-in .35s cubic-bezier(.2, .7, .3, 1); }
+@keyframes lv-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Scène */
+.parcelles-page .lv-stage {
+  --rx: 58deg;
+  --rz: -38deg;
+  --zoom: 1;
+  --deep: 1;
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: --deep .7s cubic-bezier(.2, .7, .3, 1), --lift .7s cubic-bezier(.2, .7, .3, 1), background .8s ease;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 88%, rgba(120, 190, 110, .35), transparent 70%),
+    linear-gradient(180deg, #9fd0f0 0%, #cfe8f1 45%, #e9f2e2 75%, #cfe1c2 100%);
+}
+.parcelles-page .lv-stage.is-dragging { cursor: grabbing; }
+.parcelles-page .lv-stage.is-cut { --deep: 2.6; --lift: 70px; }
+
+.parcelles-page .lv-orbit {
+  transform-style: preserve-3d;
+  transform: scale(var(--zoom));
+}
+.parcelles-page .lv-stage.is-animating .lv-orbit { transition: transform .6s cubic-bezier(.2, .7, .3, 1); }
+.parcelles-page .lv-stage.is-animating .land-block { transition: transform .6s cubic-bezier(.2, .7, .3, 1); }
+.parcelles-page .lv-stage .land-block { transition: none; animation: land-float 7s ease-in-out infinite; }
+.parcelles-page .lv-stage .land-block::after { inset: -14%; transform: translateZ(-60px); filter: blur(4px); }
+.parcelles-page .lv-stage .land-plant { --base: 30px; --w: 14px; }
+.parcelles-page .lv-stage.state-ready .land-plant { --base: 42px; }
+.parcelles-page .lv-stage.is-cut .land-top { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), 0 0 40px rgba(255, 255, 255, .25); }
+
+/* Ciel : soleil */
+.parcelles-page .lv-sky { position: absolute; inset: 0; pointer-events: none; }
+.parcelles-page .lv-sun {
+  position: absolute;
+  top: 12%;
+  right: 16%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9d9 0 40%, rgba(255, 236, 150, .55) 55%, rgba(255, 236, 150, 0) 72%);
+  transition: all .8s ease;
+}
+
+/* Particules : pollen (croissance), paillettes dorées (prêt), poussière (terrain nu / récolté) */
+.parcelles-page .lv-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.parcelles-page .lv-particles span {
+  position: absolute;
+  bottom: -12px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgba(190, 235, 160, .85);
+  box-shadow: 0 0 8px rgba(190, 235, 160, .8);
+  animation: lv-rise var(--d) linear infinite;
+  animation-delay: var(--delay);
+}
+.parcelles-page .lv-particles[data-state="ready"] span { background: rgba(255, 215, 110, .9); box-shadow: 0 0 8px rgba(255, 210, 90, .9); }
+.parcelles-page .lv-particles[data-state="bare"] span,
+.parcelles-page .lv-particles[data-state="harvested"] span { background: rgba(200, 175, 140, .7); box-shadow: none; }
+@keyframes lv-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(30px, -50vh); }
+  90% { opacity: .9; }
+  100% { transform: translate(-20px, -100vh); opacity: 0; }
+}
+
+.parcelles-page .lv-hint {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .28);
+  color: rgba(255, 255, 255, .9);
+  font-size: .8rem;
+  pointer-events: none;
+  animation: lv-hint-out 1s ease 4s forwards;
+}
+@keyframes lv-hint-out { to { opacity: 0; } }
+
+/* Verre dépoli commun */
+.parcelles-page .lv-topbar,
+.parcelles-page .lv-panel,
+.parcelles-page .lv-toolbar {
+  position: absolute;
+  z-index: 3;
+  background: rgba(16, 32, 20, .55);
+  border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .25);
+}
+
+/* Barre du haut */
+.parcelles-page .lv-topbar {
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: .7rem .8rem .7rem 1.2rem;
+  border-radius: 1rem;
+}
+.parcelles-page .lv-eyebrow { margin: 0; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .65); font-weight: 700; }
+.parcelles-page .lv-topbar h2 { margin: .1rem 0 0; font-size: 1.35rem; color: #fff; }
+.parcelles-page .lv-top-actions { display: flex; gap: .5rem; }
+
+/* Boutons */
+.parcelles-page .lv-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 .6rem;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: .75rem;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font: inherit;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: background .2s, transform .15s, border-color .2s;
+}
+.parcelles-page .lv-btn.lv-wide { display: inline-flex; gap: .45rem; font-size: .85rem; font-weight: 600; padding: 0 .9rem; }
+.parcelles-page .lv-btn:hover { background: rgba(255, 255, 255, .18); }
+.parcelles-page .lv-btn:active { transform: scale(.94); }
+.parcelles-page .lv-btn:focus-visible,
+.parcelles-page .lv-seg:focus-visible { outline: 2px solid #a8e28f; outline-offset: 2px; }
+.parcelles-page .lv-btn.is-on { background: #5fae4a; border-color: #8fd47a; }
+.parcelles-page .lv-btn.is-on .fa-sync-alt { animation: lv-spin 2.4s linear infinite; }
+@keyframes lv-spin { to { transform: rotate(360deg); } }
+
+/* Barre d'outils */
+.parcelles-page .lv-toolbar {
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: calc(100vw - 2rem);
+  padding: .5rem;
+  border-radius: 1.1rem;
+  overflow-x: auto;
+}
+.parcelles-page .lv-group { display: flex; align-items: center; gap: .3rem; padding: 0 .35rem; }
+.parcelles-page .lv-group + .lv-group { border-left: 1px solid rgba(255, 255, 255, .14); }
+.parcelles-page .lv-zoom { min-width: 3.6rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .88rem; }
+.parcelles-page .lv-segmented { gap: 0; }
+.parcelles-page .lv-segmented .lv-seg:first-child { border-radius: .75rem 0 0 .75rem; }
+.parcelles-page .lv-segmented .lv-seg:last-child { border-radius: 0 .75rem .75rem 0; }
+.parcelles-page .lv-seg {
+  height: 40px;
+  padding: 0 .85rem;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .06);
+  color: rgba(255, 255, 255, .85);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.parcelles-page .lv-seg + .lv-seg { border-left: 0; }
+.parcelles-page .lv-seg:hover { background: rgba(255, 255, 255, .14); }
+.parcelles-page .lv-seg.is-active { background: #fff; color: #1e3a1e; }
+
+/* Panneau d'informations */
+.parcelles-page .lv-panel {
+  top: 6.4rem;
+  left: 1rem;
+  width: 300px;
+  max-height: calc(100% - 13rem);
+  overflow-y: auto;
+  padding: 1.1rem 1.2rem;
+  border-radius: 1rem;
+  font-size: .88rem;
+}
+.parcelles-page .lv-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 0 0 1rem; }
+.parcelles-page .lv-facts div { padding: .55rem .65rem; border-radius: .7rem; background: rgba(255, 255, 255, .07); }
+.parcelles-page .lv-facts dt { font-size: .72rem; color: rgba(255, 255, 255, .6); margin-bottom: .2rem; }
+.parcelles-page .lv-facts dt i { margin-right: .25rem; }
+.parcelles-page .lv-facts dd { margin: 0; font-weight: 700; word-break: break-word; }
+.parcelles-page .lv-panel-title { margin: 0 0 .55rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+.parcelles-page .lv-culture { padding: .75rem; border-radius: .8rem; background: rgba(255, 255, 255, .07); }
+.parcelles-page .lv-culture-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .65rem; }
+.parcelles-page .lv-culture-head strong { font-size: 1rem; }
+.parcelles-page .lv-progress { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.parcelles-page .lv-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7cc05f, #f2d374); animation: lv-grow 1s cubic-bezier(.2, .7, .3, 1); }
+@keyframes lv-grow { from { width: 0; } }
+.parcelles-page .lv-progress-legend { display: flex; justify-content: space-between; margin-top: .35rem; font-size: .72rem; color: rgba(255, 255, 255, .6); }
+.parcelles-page .lv-progress-text { margin: .45rem 0 0; font-weight: 600; }
+.parcelles-page .lv-empty { margin: 0; padding: .75rem; border-radius: .8rem; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .8); }
+.parcelles-page .lv-history { margin: .8rem 0 0; font-size: .8rem; color: rgba(255, 255, 255, .65); }
+.parcelles-page .lv-strata { margin-top: 1rem; opacity: .55; transition: opacity .4s; }
+.parcelles-page .lv-stage.is-cut ~ .lv-panel .lv-strata { opacity: 1; }
+.parcelles-page .lv-strata ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.parcelles-page .lv-strata li { display: flex; align-items: center; gap: .5rem; }
+.parcelles-page .lv-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .3); }
+.parcelles-page .lv-swatch-1 { background: #4f7f3a; }
+.parcelles-page .lv-swatch-2 { background: #9a7552; }
+.parcelles-page .lv-swatch-3 { background: #5a4330; }
+
+@media (max-width: 760px) {
+  .parcelles-page .lv-panel { top: auto; bottom: 5.6rem; left: .75rem; right: .75rem; width: auto; max-height: 34%; }
+  .parcelles-page .lv-facts { grid-template-columns: 1fr 1fr; }
+  .parcelles-page .lv-hint { display: none; }
+  .parcelles-page .lv-topbar h2 { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcelles-page .lv-stage .land-block,
+  .parcelles-page .lv-particles span,
+  

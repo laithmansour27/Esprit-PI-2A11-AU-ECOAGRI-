@@ -1,0 +1,5 @@
+﻿# Photos envoyées par les utilisateurs (données locales, non versionnées)
+public/uploads/
+# Fichiers locaux
+.claude/
+*.log
