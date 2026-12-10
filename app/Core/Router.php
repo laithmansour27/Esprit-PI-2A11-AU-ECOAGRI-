@@ -16,11 +16,11 @@ class Router
     const PAGES = array(
         'home'        => array('HomeController', 'index'),
         'dashboard'   => array('DashboardController', 'index'),
-        'parcelles'   => array('ParcellesController', 'index'),
+        'parcelles'   => array('ParcelleController', 'index'),
 
         // Back Office (administrateur)
         'admin'             => array('AdminController', 'index'),
-        'admin-parcelles'   => array('ParcellesController', 'admin'),
+        'admin-parcelles'   => array('ParcelleController', 'admin'),
         'admin-irrigation'  => array('AdminController', 'irrigation'),
         'admin-equipements' => array('AdminController', 'equipements'),
         'admin-dechets'     => array('AdminController', 'dechets'),
@@ -50,11 +50,10 @@ class Router
         'profile.update'        => array('ProfileController', 'update'),
 
         // Parcelles & cultures
-        'parcelles.list'        => array('ParcellesController', 'all'),
-        'parcelles.create'      => array('ParcellesController', 'store'),
-        'parcelles.update'      => array('ParcellesController', 'update'),
-        'parcelles.delete'      => array('ParcellesController', 'destroy'),
-        'cultures.create'       => array('CultureController', 'store'),
+        'parcelles.list'        => array('ParcelleController', 'all'),
+        'parcelles.create'      => array('ParcelleController', 'store'),
+        'parcelles.update'      => array('ParcelleController', 'update'),
+        'parcelles.delete'      => array('ParcelleController', 'destroy'),        'cultures.create'       => array('CultureController', 'store'),
         'cultures.update'       => array('CultureController', 'update'),
         'cultures.delete'       => array('CultureController', 'destroy'),
 
@@ -139,7 +138,11 @@ class Router
                 json_response(false, null, 'Action inconnue : ' . $key);
             }
 
-            $this->call(self::API[$key]);
+            // Le contrôleur RETOURNE les données ; c'est le Router qui les envoie (JSON).
+            $result = $this->call(self::API[$key]);
+            if ($result !== null) {
+                json_response(true, $result);
+            }
         } catch (ValidationException $e) {
             json_response(false, array('errors' => $e->getErrors()), $e->getMessage(), 422);
         } catch (PDOException $e) {
@@ -153,6 +156,6 @@ class Router
     {
         list($controllerClass, $method) = $target;
         $controller = new $controllerClass();
-        $controller->$method();
+        return $controller->$method();
     }
 }

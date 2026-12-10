@@ -11,8 +11,8 @@ class StateController extends Controller
         $ownerFilter = $this->isAdmin() ? null : $this->currentUserId();
 
         $this->success(array(
-            'parcelles' => ParcelleModel::all($ownerFilter),
-            'cultures' => CultureModel::all($ownerFilter),
+            'parcelles' => (new ParcelleController())->listParcelles($ownerFilter),
+            'cultures' => (new CultureController())->listCultures($ownerFilter),
             'sources' => IrrigationModel::sources(),
             'irrigations' => IrrigationModel::all(),
             'equipements' => EquipementModel::all(),
