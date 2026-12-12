@@ -10,6 +10,9 @@ class Publication
     private string $datePublication;
     private string $etat;
     private int $idUser;
+    private string $auteur;
+    private string $statut;
+    private ?string $motif;
 
     public function __construct(
         string $type,
@@ -20,7 +23,10 @@ class Publication
         string $datePublication,
         string $etat,
         int $idUser = 1,
-        ?int $id = null
+        ?int $id = null,
+        string $auteur = 'Conseiller',
+        string $statut = 'approuve',
+        ?string $motif = null
     ) {
         $this->type = $type;
         $this->titre = $titre;
@@ -31,15 +37,45 @@ class Publication
         $this->etat = $etat;
         $this->idUser = $idUser;
         $this->id = $id;
+        $this->auteur = $auteur;
+        $this->statut = $statut;
+        $this->motif = $motif;
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getType(): string { return $this->type; }
-    public function getTitre(): string { return $this->titre; }
-    public function getContenu(): string { return $this->contenu; }
-    public function getNiveau(): string { return $this->niveau; }
-    public function getRegion(): string { return $this->region; }
-    public function getDatePublication(): string { return $this->datePublication; }
-    public function getEtat(): string { return $this->etat; }
-    public function getIdUser(): int { return $this->idUser; }
+    public function getId(): ?int {
+         return $this->id;
+          }
+    public function getType(): string { 
+        return $this->type; 
+        }
+    public function getTitre(): string {
+         return $this->titre; 
+         }
+    public function getContenu(): string { 
+        return $this->contenu; 
+        }
+    public function getNiveau(): string { 
+        return $this->niveau; 
+        }
+    public function getRegion(): string { 
+        return $this->region;
+         }
+    public function getDatePublication(): string { 
+        return $this->datePublication;
+         }
+    public function getEtat(): string { 
+        return $this->etat; 
+        }
+    public function getIdUser(): int {
+         return $this->idUser;
+          }
+    public function getAuteur(): string {
+         return $this->auteur;
+          }
+    public function getStatut(): string {
+         return $this->statut; 
+         }
+    public function getMotif(): ?string {
+         return $this->motif; 
+         }
 }
