@@ -78,3 +78,16 @@
     </div>
   </form>
 </dialog>
+
+<dialog id="confirmDeleteDialog" class="parcelles-dialog confirm-dialog" aria-labelledby="confirmDeleteTitle" aria-describedby="confirmDeleteText">
+  <button type="button" class="confirm-close" data-confirm="cancel" aria-label="Fermer"><i class="fas fa-times"></i></button>
+  <div class="confirm-icon" aria-hidden="true"><i class="fas fa-trash-alt"></i></div>
+  <h2 id="confirmDeleteTitle">Supprimer la parcelle</h2>
+  <p id="confirmDeleteText" class="confirm-text">Voulez-vous vraiment supprimer cette parcelle ?</p>
+  <p class="confirm-name"><i class="fas fa-map-marked-alt" data-confirm-icon></i> <strong data-confirm-name></strong></p>
+  <p class="confirm-warning"><i class="fas fa-exclamation-triangle"></i>Cette action est définitive.</p>
+  <div class="dialog-actions confirm-actions">
+    <button type="button" class="btn-secondary" data-confirm="cancel">Annuler</button>
+    <button type="button" class="btn-danger" data-confirm="ok"><i class="fas fa-trash-alt"></i> Confirmer la suppression</button>
+  </div>
+</dialog>

@@ -561,23 +561,45 @@
     color-mix(in srgb, var(--soil) 85%, #000);
 }
 /* =====================================================================
-   Visionneuse 3D plein écran
+   Visionneuse 3D : fenêtre superposée (lightbox) dans la même page.
+   Sur grand écran, la fenêtre et le fond sombre commencent APRÈS la barre
+   latérale (252px) : la sidebar ECOAGRI reste visible et ne bouge pas.
    ===================================================================== */
 .parcelles-page .land-viewer {
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  --lv-sidebar: 252px;
+  position: fixed;
+  inset: 0 0 0 var(--lv-sidebar);
+  width: min(1100px, calc(100vw - var(--lv-sidebar) - 4rem));
+  height: min(720px, calc(100vh - 4rem));
+  height: min(720px, calc(100dvh - 4rem));
   max-width: none;
   max-height: none;
-  margin: 0;
+  margin: auto;
   padding: 0;
   border: 0;
+  border-radius: 1.25rem;
+  box-shadow: 0 30px 80px rgba(10, 30, 15, .45);
   background: #0f1a12;
   color: #fff;
   overflow: hidden;
   font-family: inherit;
 }
-.parcelles-page .land-viewer::backdrop { background: rgba(10, 20, 12, .7); backdrop-filter: blur(4px); }
+.parcelles-page .land-viewer::backdrop {
+  left: 252px;
+  background: rgba(10, 20, 12, .55);
+  backdrop-filter: blur(3px);
+}
+@media (max-width: 900px) {
+  /* Petit écran : la barre latérale passe en haut, la fenêtre prend presque tout l'écran */
+  .parcelles-page .land-viewer {
+    --lv-sidebar: 0px;
+    width: calc(100vw - 1.5rem);
+    height: calc(100vh - 1.5rem);
+    height: calc(100dvh - 1.5rem);
+    border-radius: 1rem;
+  }
+  .parcelles-page .land-viewer::backdrop { left: 0; }
+}
 .parcelles-page .land-viewer[open] { animation: lv-in .35s cubic-bezier(.2, .7, .3, 1); }
 @keyframes lv-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
 
@@ -731,7 +753,7 @@
   display: flex;
   align-items: center;
   gap: .4rem;
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100% - 2rem);
   padding: .5rem;
   border-radius: 1.1rem;
   overflow-x: auto;
@@ -803,4 +825,206 @@
 @media (prefers-reduced-motion: reduce) {
   .parcelles-page .lv-stage .land-block,
   .parcelles-page .lv-particles span,
-  
+  .parcelles-page .parcelle-item { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   TABLEAU DE GESTION DES PARCELLES ET CULTURES
+   ===================================================================== */
+.parcelles-page .bo-table-card { margin-top: 1.5rem; }
+.parcelles-page .table-responsive {
+  overflow-x: auto;
+  border: 1px solid #dfeadb;
+  border-radius: 1rem;
+}
+.parcelles-page .bo-table { width: 100%; border-collapse: collapse; font-size: .93rem; min-width: 760px; }
+
+/* En-tête */
+.parcelles-page .bo-table thead th {
+  background: #e6f0de;
+  color: #2d4a2d;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: .95rem 1rem;
+  border-bottom: 2px solid #bcd0ae;
+  white-space: nowrap;
+}
+.parcelles-page .bo-table thead th:last-child { text-align: center; }
+
+/* Lignes */
+.parcelles-page .bo-table tbody td {
+  padding: .95rem 1rem;
+  border-bottom: 1px solid #e8f0e3;
+  vertical-align: middle;
+  color: #2b3a2b;
+}
+.parcelles-page .bo-table tbody tr:nth-child(even) td { background: #fbfdf9; }
+.parcelles-page .bo-table tbody tr:hover td { background: #f1f8ec; }
+.parcelles-page .bo-table tbody tr:last-child td { border-bottom: none; }
+.parcelles-page .bo-table td strong { color: #1f3a1f; font-weight: 700; }
+
+/* Nom de la parcelle avec icône */
+.parcelles-page .bo-name { display: flex; align-items: center; gap: .65rem; }
+.parcelles-page .bo-name i {
+  width: 2rem; height: 2rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #e6f0de; color: #2f7048;
+  border-radius: .6rem; font-size: .85rem; flex-shrink: 0;
+}
+.parcelles-page .bo-muted { color: #6b7f6b; font-size: .88rem; }
+.parcelles-page .bo-muted i { color: #8aa58a; margin-right: .3rem; }
+
+/* Badge type de sol */
+.parcelles-page .bo-table .badge {
+  display: inline-block;
+  padding: .3rem .8rem;
+  border-radius: 2rem;
+  font-size: .78rem;
+  font-weight: 600;
+  background: #cfe2ff;
+  color: #084298;
+  white-space: nowrap;
+}
+
+/* Cultures */
+.parcelles-page .bo-culture {
+  display: flex; align-items: center; gap: .45rem;
+  padding: .3rem .4rem .3rem .7rem;
+  margin: .2rem 0;
+  background: #f6faf3;
+  border: 1px solid #e3ede0;
+  border-radius: .7rem;
+  width: fit-content;
+}
+.parcelles-page .bo-culture-name { font-weight: 600; color: #2b3a2b; }
+.parcelles-page .bo-table .empty-msg-inline { color: #8a9a8a; font-style: italic; font-size: .88rem; }
+.parcelles-page .bo-table .empty-msg { text-align: center; padding: 2rem; color: #6b8f6b; font-style: italic; }
+
+/* Boutons d'action ronds */
+.parcelles-page .bo-table .btn-edit,
+.parcelles-page .bo-table .btn-delete {
+  width: 2rem; height: 2rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: .8rem;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.parcelles-page .bo-culture .btn-edit,
+.parcelles-page .bo-culture .btn-delete { width: 1.6rem; height: 1.6rem; font-size: .7rem; }
+.parcelles-page .bo-table .btn-edit { background: #e6f0de; color: #2f7048; }
+.parcelles-page .bo-table .btn-edit:hover { background: #2f7048; color: #fff; transform: translateY(-1px); }
+.parcelles-page .bo-table .btn-delete { background: #fbe4e6; color: #b02a37; }
+.parcelles-page .bo-table .btn-delete:hover { background: #b02a37; color: #fff; transform: translateY(-1px); }
+.parcelles-page .bo-table .bo-actions { white-space: nowrap; text-align: center; }
+.parcelles-page .bo-table .bo-actions button + button { margin-left: .35rem; }
+
+/* =====================================================================
+   SIDEBAR FIXE (page Parcelles et Cultures uniquement)
+   La barre latérale reste à gauche pendant le défilement ;
+   seul le contenu principal défile. Son design n'est pas modifié.
+   ===================================================================== */
+.parcelles-body { grid-template-columns: minmax(0, 1fr); }
+.parcelles-body .sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 252px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  z-index: 50;
+}
+.parcelles-body .dashboard-shell { margin-left: 252px; min-height: 100vh; }
+
+@media (max-width: 900px) {
+  /* Petit écran : la barre latérale reprend sa place en haut, comme avant */
+  .parcelles-body .sidebar { position: static; width: auto; height: auto; overflow-y: visible; }
+  .parcelles-body .dashboard-shell { margin-left: 0; }
+}
+
+/* =====================================================================
+   FENÊTRE DE CONFIRMATION DE SUPPRESSION
+   ===================================================================== */
+.confirm-dialog {
+  width: min(420px, 92vw);
+  padding: 2rem 1.8rem 1.6rem;
+  text-align: center;
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 60px -18px rgba(20, 40, 20, .45);
+}
+.confirm-dialog[open] { animation: confirm-in .22s cubic-bezier(.2, .8, .3, 1); }
+.confirm-dialog[open]::backdrop { animation: confirm-fade .22s ease; }
+.confirm-dialog::backdrop { background: rgba(20, 35, 22, .5); backdrop-filter: blur(2px); }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(12px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes confirm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.confirm-dialog .confirm-close {
+  position: absolute;
+  top: .8rem;
+  right: .8rem;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7f6b;
+  cursor: pointer;
+  font-size: .95rem;
+}
+.confirm-dialog .confirm-close:hover { background: #eef4ea; color: #1e3a1e; }
+
+.confirm-dialog .confirm-icon {
+  width: 3.6rem;
+  height: 3.6rem;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fde8ea;
+  color: #c62f3d;
+  font-size: 1.35rem;
+  box-shadow: 0 0 0 8px #fff5f6;
+}
+.confirm-dialog h2 { justify-content: center; margin: 0 0 .5rem; font-size: 1.2rem; color: #1e3a1e; }
+.confirm-dialog .confirm-text { margin: 0 0 .9rem; color: #4d5f4d; font-size: .95rem; }
+.confirm-dialog .confirm-name {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .8rem;
+  padding: .45rem .9rem;
+  max-width: 100%;
+  border-radius: .7rem;
+  background: #f1f7ee;
+  border: 1px solid #dfeadb;
+  color: #1e3a1e;
+  overflow-wrap: anywhere;
+}
+.confirm-dialog .confirm-name i { color: #2f7048; }
+.confirm-dialog .confirm-warning { margin: 0 0 1.4rem; font-size: .82rem; color: #8a6a6a; }
+.confirm-dialog .confirm-warning i { margin-right: .3rem; }
+
+.confirm-dialog .confirm-actions { justify-content: center; flex-wrap: wrap; gap: .6rem; margin-top: 0; }
+.confirm-dialog .confirm-actions button { margin-top: 0; width: auto; }
+.confirm-dialog .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .7rem 1.2rem;
+  border: none;
+  border-radius: 2rem;
+  background: #c62f3d;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -8px rgba(198, 47, 61, .6);
+  transition: background .15s ease, transform .15s ease;
+}
+.confirm-dialog .btn-danger:hover { background: #a82532; transform: translateY(-1px); }
+.confirm-dialog .btn-danger:disabled { opacity: .7; cursor: wait; transform: none; }

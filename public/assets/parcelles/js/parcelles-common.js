@@ -487,8 +487,57 @@ window.ParcellesUI = (function () {
 
   /* ---------- Suppressions ---------- */
 
+  /**
+   * Fenêtre de confirmation personnalisée (remplace confirm() du navigateur).
+   * @param {'parcelle'|'culture'} type
+   * @param {string} name  nom de l'élément à supprimer
+   * @return {Promise<boolean>} true si l'utilisateur confirme
+   */
+  function confirmDelete(type, name) {
+    const dialog = document.getElementById('confirmDeleteDialog');
+    if (!dialog) return Promise.resolve(false);
+
+    const isCulture = type === 'culture';
+    dialog.querySelector('#confirmDeleteTitle').textContent = isCulture ? 'Supprimer la culture' : 'Supprimer la parcelle';
+    dialog.querySelector('#confirmDeleteText').textContent = isCulture
+      ? 'Voulez-vous vraiment supprimer cette culture ?'
+      : 'Voulez-vous vraiment supprimer cette parcelle ?';
+    dialog.querySelector('[data-confirm-name]').textContent = name;
+    dialog.querySelector('[data-confirm-icon]').className = isCulture ? 'fas fa-seedling' : 'fas fa-map-marked-alt';
+
+    return new Promise(function (resolve) {
+      let confirmed = false;
+
+      function onClick(event) {
+        const button = event.target.closest('[data-confirm]');
+        if (button) {
+          confirmed = button.dataset.confirm === 'ok';
+          dialog.close();
+          return;
+        }
+        // Clic à l'extérieur de la fenêtre (sur le fond sombre) : on annule
+        const r = dialog.getBoundingClientRect();
+        if (event.target === dialog &&
+            (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) {
+          dialog.close();
+        }
+      }
+      // Échap ferme aussi la fenêtre (événement « close » natif) : confirmed reste false
+      function onClose() {
+        dialog.removeEventListener('click', onClick);
+        dialog.removeEventListener('close', onClose);
+        resolve(confirmed);
+      }
+
+      dialog.addEventListener('click', onClick);
+      dialog.addEventListener('close', onClose);
+      dialog.showModal();
+      dialog.querySelector('.btn-secondary[data-confirm="cancel"]').focus();
+    });
+  }
+
   async function deleteParcelle(parcelle) {
-    if (!confirm('Supprimer la parcelle « ' + parcelle.nom + ' » ?')) return false;
+    if (!(await confirmDelete('parcelle', parcelle.nom))) return false;
     try {
       await EcoApi.remove('parcelles', parcelle.id);
       return true;
@@ -499,7 +548,7 @@ window.ParcellesUI = (function () {
   }
 
   async function deleteCulture(culture) {
-    if (!confirm('Supprimer la culture « ' + culture.nom + ' » ?')) return false;
+    if (!(await confirmDelete('culture', culture.nom))) return false;
     try {
       await EcoApi.remove('cultures', culture.id);
       return true;

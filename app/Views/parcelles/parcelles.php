@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="<?= h(asset('assets/shared/style.css')) ?>">
   <link rel="stylesheet" href="<?= h(asset('assets/parcelles/css/parcelles.css')) ?>">
 </head>
-<body class="dashboard-body">
+<body class="dashboard-body parcelles-body">
   <aside class="sidebar" aria-label="Navigation laterale">
     <a class="brand" href="<?= h(app_url('home')) ?>" aria-label="ECOAGRI accueil"><img src="assets/shared/logo.svg" width="29" height="36" alt="Logo ECOAGRI"><span>ecoagri.</span></a>
     <p class="sidebar-label">MON ESPACE</p>
@@ -145,6 +145,25 @@
           <div id="emptyState" class="empty-message" hidden>
             <i class="fas fa-map"></i><br>
             Aucune parcelle enregistrée. Commencez par en créer une.
+          </div>
+        </section>
+
+        <section class="card table-card bo-table-card">
+          <div class="card-title"><i class="fas fa-table"></i> Gestion des parcelles et cultures</div>
+          <div class="table-responsive">
+            <table class="bo-table">
+              <thead>
+                <tr>
+                  <th>Parcelle</th>
+                  <th>Surface</th>
+                  <th>Type de sol</th>
+                  <th>Localisation</th>
+                  <th>Cultures</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="parcellesTableBody"></tbody>
+            </table>
           </div>
         </section>
       </div>

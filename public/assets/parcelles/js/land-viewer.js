@@ -1,4 +1,4 @@
-/* ECOAGRI - Parcelles : visionneuse 3D plein écran.
+/* ECOAGRI - Parcelles : visionneuse 3D en fenêtre superposée (lightbox) dans la même page.
  * - glisser pour tourner (avec inertie), molette / pincement / boutons pour zoomer
  * - vues prédéfinies (3D, dessus, côté), rotation automatique
  * - « Coupe du sol » : le dessus se soulève pour montrer les couches de terre
@@ -51,7 +51,6 @@ window.LandViewer = (function () {
           <h2 id="lvTitle"></h2>
         </div>
         <div class="lv-top-actions">
-          <button type="button" class="lv-btn" data-lv="fullscreen" title="Plein écran" aria-label="Plein écran"><i class="fas fa-expand"></i></button>
           <button type="button" class="lv-btn" data-lv="close" title="Fermer (Échap)" aria-label="Fermer la vue 3D"><i class="fas fa-times"></i></button>
         </div>
       </header>
@@ -92,7 +91,23 @@ window.LandViewer = (function () {
     stage.addEventListener('pointerup', onPointerUp);
     stage.addEventListener('pointercancel', onPointerUp);
     stage.addEventListener('wheel', onWheel, { passive: false });
-    document.addEventListener('fullscreenchange', syncFullscreenIcon);
+
+    // Fermer en cliquant à l'extérieur de la fenêtre (sur le fond sombre).
+    // On vérifie aussi où le clic a COMMENCÉ, pour ne pas fermer à la fin d'une rotation.
+    let downOnBackdrop = false;
+    dialog.addEventListener('pointerdown', function (event) {
+      downOnBackdrop = event.target === dialog && isOutside(event);
+    });
+    dialog.addEventListener('click', function (event) {
+      if (downOnBackdrop && event.target === dialog && isOutside(event)) dialog.close();
+      downOnBackdrop = false;
+    });
+  }
+
+  /** Vrai si le pointeur est en dehors du rectangle de la fenêtre. */
+  function isOutside(event) {
+    const r = dialog.getBoundingClientRect();
+    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
   }
 
   /* ---------- Ouverture ---------- */
@@ -340,7 +355,6 @@ window.LandViewer = (function () {
       case 'auto': setAuto(!autoRotate); break;
       case 'cut': setCut(!stage.classList.contains('is-cut')); break;
       case 'reset': reset(); break;
-      case 'fullscreen': toggleFullscreen(); break;
     }
   }
 
@@ -390,19 +404,7 @@ window.LandViewer = (function () {
     });
   }
 
-  function toggleFullscreen() {
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(function () {});
-    } else if (dialog.requestFullscreen) {
-      dialog.requestFullscreen().catch(function () {});
-    }
-  }
 
-  function syncFullscreenIcon() {
-    if (!dialog) return;
-    const icon = dialog.querySelector('[data-lv="fullscreen"] i');
-    icon.className = document.fullscreenElement ? 'fas fa-compress' : 'fas fa-expand';
-  }
 
   return { open: open };
 })();

@@ -12,6 +12,7 @@
   const container = document.getElementById('parcellesContainer');
   const emptyState = document.getElementById('emptyState');
   const selectParcelle = document.getElementById('cParcelle');
+  const tableBody = document.getElementById('parcellesTableBody');
 
   /* ---------- Chargement ---------- */
 
@@ -46,6 +47,7 @@
   function render() {
     renderSelect();
     renderStats();
+    renderTable();
 
     container.innerHTML = '';
     emptyState.hidden = parcelles.length > 0;
@@ -96,6 +98,40 @@
         </div>`;
     });
     return html;
+  }
+
+  /* Tableau de gestion : une ligne par parcelle, avec ses cultures et les boutons Modifier / Supprimer */
+  function renderTable() {
+    tableBody.innerHTML = '';
+    if (parcelles.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="6" class="empty-msg">Aucune parcelle enregistrée.</td></tr>';
+      return;
+    }
+    parcelles.forEach(function (p) {
+      let cultures = '<span class="empty-msg-inline">Aucune culture</span>';
+      if (p.cultures.length > 0) {
+        cultures = p.cultures.map(function (c) {
+          return `<div class="bo-culture">
+              <span class="bo-culture-name">${UI.escapeHtml(c.nom)}</span>
+              <span class="culture-status ${UI.statusClass(c.statut)}">${UI.escapeHtml(c.statut)}</span>
+              <button type="button" class="btn-edit" data-edit-culture="${UI.escapeHtml(c.id)}" aria-label="Modifier la culture ${UI.escapeHtml(c.nom)}"><i class="fas fa-pen"></i></button>
+              <button type="button" class="btn-delete" data-delete-culture="${UI.escapeHtml(c.id)}" aria-label="Supprimer la culture ${UI.escapeHtml(c.nom)}"><i class="fas fa-times"></i></button>
+            </div>`;
+        }).join('');
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><div class="bo-name"><i class="fas fa-map-marked-alt"></i><strong>${UI.escapeHtml(p.nom)}</strong></div></td>
+        <td><strong>${UI.escapeHtml(p.surface)} ha</strong></td>
+        <td><span class="badge">${UI.escapeHtml(p.sol)}</span></td>
+        <td class="bo-muted"><i class="fas fa-map-marker-alt"></i>${UI.escapeHtml(p.localisation)}</td>
+        <td>${cultures}</td>
+        <td class="bo-actions">
+          <button type="button" class="btn-edit" data-edit-parcelle="${UI.escapeHtml(p.id)}" aria-label="Modifier la parcelle ${UI.escapeHtml(p.nom)}"><i class="fas fa-pen"></i></button>
+          <button type="button" class="btn-delete" data-delete-parcelle="${UI.escapeHtml(p.id)}" aria-label="Supprimer la parcelle ${UI.escapeHtml(p.nom)}"><i class="fas fa-trash"></i></button>
+        </td>`;
+      tableBody.appendChild(tr);
+    });
   }
 
   function renderSelect() {
@@ -151,7 +187,8 @@
 
   /* ---------- Actions sur les cartes (délégation d'événements) ---------- */
 
-  container.addEventListener('click', async function (event) {
+  // Mêmes actions pour les cartes et pour le tableau de gestion
+  async function handleActions(event) {
     const button = event.target.closest('button');
     if (!button) return;
 
@@ -170,7 +207,9 @@
         load();
       }
     }
-  });
+  }
+  container.addEventListener('click', handleActions);
+  tableBody.addEventListener('click', handleActions);
 
   UI.enableLandTilt(container, findParcelle);
 
