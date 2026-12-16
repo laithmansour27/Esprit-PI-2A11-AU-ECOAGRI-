@@ -18,7 +18,7 @@
         <ul class="nav-list">
           <li><a class="active" aria-current="page" href="<?= h(app_url('home')) ?>">Accueil</a></li>
           <li><a href="<?= h(app_url('dashboard')) ?>">Vue d'ensemble</a></li>
-          <li><a href="<?= h(app_url('parcelles')) ?>">Parcelles &amp; cultures</a></li>
+          <li><a href="<?= h(app_url('nos-parcelles')) ?>">Parcelles &amp; cultures</a></li>
           <li><a href="<?= h(app_url('irrigation')) ?>">Irrigation</a></li>
           <li><a href="<?= h(app_url('marketplace')) ?>">Marketplace</a></li>
           <li><a href="<?= h(app_url('dechets')) ?>">Déchets agricoles</a></li>
@@ -62,7 +62,7 @@
       <section class="section container" aria-labelledby="modules-title">
         <div class="section-heading"><div><div class="eyebrow">FONCTIONNALITÉS</div><h2 id="modules-title">Une plateforme agricole complète.</h2></div><p>Découvrez les espaces d'ECOAGRI.</p></div>
         <div class="module-grid home-modules">
-          <article class="panel" style="padding:24px;"><h3>Parcelles &amp; cultures</h3><p class="muted">Vos terres, leurs cultures et l'avancement de chaque saison.</p><a class="text-link" href="<?= h(app_url('parcelles')) ?>">Voir &rarr;</a></article>
+          <article class="panel" style="padding:24px;"><h3>Parcelles &amp; cultures</h3><p class="muted">Vos terres, leurs cultures et l'avancement de chaque saison.</p><a class="text-link" href="<?= h(app_url('nos-parcelles')) ?>#parcelles">Voir les parcelles &rarr;</a> <a class="text-link" href="<?= h(app_url('nos-parcelles')) ?>#cultures">Voir les cultures &rarr;</a></article>
           <article class="panel" style="padding:24px;"><h3>Irrigation</h3><p class="muted">Planifiez l'arrosage de vos parcelles et suivez vos sources d'eau.</p><a class="text-link" href="<?= h(app_url('irrigation')) ?>">Ouvrir &rarr;</a></article>
           <article class="panel" style="padding:24px;"><h3>Équipements</h3><p class="muted">Inventoriez votre matériel et planifiez sa maintenance.</p><a class="text-link" href="<?= h(app_url('equipements')) ?>">Ouvrir &rarr;</a></article>
           <article class="panel" style="padding:24px;"><h3>Déchets agricoles</h3><p class="muted">Déclarez vos déchets et trouvez une filière de valorisation.</p><a class="text-link" href="<?= h(app_url('dechets')) ?>">Ouvrir &rarr;</a></article>

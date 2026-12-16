@@ -16,10 +16,11 @@ class Parcelle
     private $nomAgriculteur;
     private $idUser;
     private $photo;
+    private $dateSuppression;   // suppression logique : null = parcelle active
 
     /* ---------- DC : déclaration du constructeur ---------- */
 
-    public function __construct($nom = '', $surface = 0.0, $typeSol = '', $localisation = '', $nomAgriculteur = '', $idUser = null, $id = null, $photo = null)
+    public function __construct($nom = '', $surface = 0.0, $typeSol = '', $localisation = '', $nomAgriculteur = '', $idUser = null, $id = null, $photo = null, $dateSuppression = null)
     {
         $this->setNom($nom);
         $this->setSurface($surface);
@@ -29,6 +30,7 @@ class Parcelle
         $this->setIdUser($idUser);
         $this->setId($id);
         $this->setPhoto($photo);
+        $this->setDateSuppression($dateSuppression);
     }
 
     /* ---------- Getters / Setters ---------- */
@@ -56,4 +58,7 @@ class Parcelle
 
     public function getPhoto() { return $this->photo; }
     public function setPhoto($photo) { $this->photo = ($photo === null || $photo === '') ? null : (string)$photo; }
+
+    public function getDateSuppression() { return $this->dateSuppression; }
+    public function setDateSuppression($date) { $this->dateSuppression = ($date === null || $date === '') ? null : (string)$date; }
 }

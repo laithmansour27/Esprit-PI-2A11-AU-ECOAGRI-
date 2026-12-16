@@ -264,6 +264,37 @@ window.ParcellesUI = (function () {
     return cultures.find(function (c) { return c.statut !== 'Récolté'; }) || cultures[0] || null;
   }
 
+  /** Toutes les cultures de la parcelle, celles non récoltées d'abord. */
+  function orderedCultures(parcelle) {
+    const cultures = (parcelle.cultures || []).slice();
+    return cultures.filter(function (c) { return c.statut !== 'Récolté'; })
+      .concat(cultures.filter(function (c) { return c.statut === 'Récolté'; }));
+  }
+
+  /** Famille de plante d'après le nom réel de la culture (mêmes règles que _illustration3d.php). */
+  function plantKind(nom) {
+    const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/\b(ble|orge|avoine|seigle|triticale|cereale)/.test(n)) return 'ble';
+    if (n.indexOf('tomat') !== -1) return 'tomate';
+    if (n.indexOf('frais') !== -1) return 'fraise';
+    if (/pommes? de terre|patate/.test(n)) return 'pdt';
+    if (/zitoun|zaitoun|olivi|olive/.test(n)) return 'olivier';
+    if (/orang|citron|mandarin|agrume|clementin/.test(n)) return 'agrume';
+    return 'autre';
+  }
+
+  /** Taille d'un plant debout (largeur, hauteur en px) selon sa famille. */
+  const PLANT_SIZES = {
+    ble: [13, 25], tomate: [15, 24], fraise: [17, 13], pdt: [16, 17],
+    olivier: [27, 30], agrume: [27, 30], autre: [14, 13]
+  };
+
+  /** Image d'un plant (servie par la route culture-3d, mode plant). */
+  function plantImageUrl(culture) {
+    return ('index.php?route=culture-3d&mode=plant&nom=' + encodeURIComponent(culture.nom) +
+      '&statut=' + encodeURIComponent(culture.statut)).replace(/'/g, '%27');
+  }
+
   function cropState(culture) {
     if (!culture) return 'bare';
     if (culture.statut === 'Prêt à récolter') return 'ready';
@@ -295,22 +326,29 @@ window.ParcellesUI = (function () {
     const scale = opts.scale || 1;
     const grid = opts.grid || 3;
     const soil = SOIL_STYLES[parcelle.sol] || { color: '#8b6b4a', depth: 20 };
-    const state = cropState(mainCulture(parcelle));
     const size = Math.round(landSize(parcelle.surface) * scale);
     const depth = Math.round(soil.depth * scale);
     const hasPhoto = !!parcelle.photo;
 
+    // Plants réels : chaque culture de la parcelle occupe ses lignes, dessinée selon son nom et son statut
     let plants = '';
-    if (state === 'growing' || state === 'ready') {
+    const cultures = orderedCultures(parcelle);
+    if (cultures.length) {
       const rand = seededRandom(parcelle.id);
-      const step = 100 / grid;
-      for (let row = 0; row < grid; row++) {
-        for (let col = 0; col < grid; col++) {
-          const x = step * (col + 0.5) + (rand() - 0.5) * step * 0.45;
-          const y = step * (row + 0.5) + (rand() - 0.5) * step * 0.45;
-          const h = (0.75 + rand() * 0.5).toFixed(2);
+      const rows = Math.max(grid, cultures.length);
+      for (let row = 0; row < rows; row++) {
+        const culture = cultures[Math.floor(row * cultures.length / rows)];
+        const kind = plantKind(culture.nom);
+        const size = PLANT_SIZES[kind];
+        const cols = kind === 'olivier' || kind === 'agrume' ? Math.max(2, Math.round(grid * 0.67)) : grid;
+        const img = plantImageUrl(culture);
+        for (let col = 0; col < cols; col++) {
+          const x = (100 / cols) * (col + 0.5) + (rand() - 0.5) * (100 / cols) * 0.35;
+          const y = (100 / rows) * (row + 0.5) + (rand() - 0.5) * (100 / rows) * 0.3;
+          const h = (0.85 + rand() * 0.3).toFixed(2);
           const d = (rand() * 3).toFixed(2);
-          plants += '<span class="land-plant" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--ph:' + h + ';--sway-delay:-' + d + 's"></span>';
+          plants += '<span class="land-plant has-img" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--ph:' + h +
+            ';--sway-delay:-' + d + 's;--kw:' + size[0] + 'px;--kh:' + size[1] + 'px;background-image:url(\'' + escapeHtml(img) + '\')"></span>';
         }
       }
     }
@@ -333,9 +371,12 @@ window.ParcellesUI = (function () {
   function renderLand3d(parcelle) {
     const culture = mainCulture(parcelle);
     const state = cropState(culture);
-    const chip = culture
+    const all = orderedCultures(parcelle);
+    const chip = all.length === 1
       ? '<i class="fas fa-seedling"></i> ' + escapeHtml(culture.nom) + ' · ' + escapeHtml(culture.statut)
-      : '<i class="fas fa-leaf"></i> Terrain libre';
+      : all.length > 1
+        ? '<i class="fas fa-seedling"></i> ' + all.map(function (c) { return escapeHtml(c.nom); }).join(' · ')
+        : '<i class="fas fa-leaf"></i> Aucune culture actuellement';
 
     return `
       <div class="land-scene state-${state}" data-land-tilt data-land-open="${escapeHtml(parcelle.id)}"
@@ -504,6 +545,10 @@ window.ParcellesUI = (function () {
       : 'Voulez-vous vraiment supprimer cette parcelle ?';
     dialog.querySelector('[data-confirm-name]').textContent = name;
     dialog.querySelector('[data-confirm-icon]').className = isCulture ? 'fas fa-seedling' : 'fas fa-map-marked-alt';
+    // Parcelle : suppression logique (conservée dans l'historique) ; culture : suppression définitive
+    dialog.querySelector('[data-confirm-warning]').textContent = isCulture
+      ? 'Cette action est définitive.'
+      : "La parcelle disparaîtra de vos listes. Ses informations et ses cultures sont conservées dans l'historique de l'administrateur.";
 
     return new Promise(function (resolve) {
       let confirmed = false;

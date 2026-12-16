@@ -23,10 +23,11 @@ class CultureController extends Controller
     /** READ : liste des cultures (null = toutes, sinon celles des parcelles de l'utilisateur). */
     public function listCultures($userId = null)
     {
-        $sql = 'SELECT c.* FROM culture c JOIN parcelle p ON p.id_parcelle = c.id_parcelle';
+        // Cultures des parcelles actives uniquement (les parcelles supprimées sont dans l'historique)
+        $sql = 'SELECT c.* FROM culture c JOIN parcelle p ON p.id_parcelle = c.id_parcelle WHERE p.date_suppression IS NULL';
         $params = array();
         if ($userId !== null) {
-            $sql .= ' WHERE p.id_user = ?';
+            $sql .= ' AND p.id_user = ?';
             $params[] = (int)$userId;
         }
         $query = config::getConnexion()->prepare($sql . ' ORDER BY c.id_culture');
@@ -284,7 +285,7 @@ class CultureController extends Controller
     private function checkParcelleAccess($parcelleId)
     {
         $parcelle = (new ParcelleController())->showParcelle($parcelleId);
-        if ($parcelle === null) {
+        if ($parcelle === null || $parcelle->getDateSuppression() !== null) {   // parcelle supprimée = introuvable
             throw new ValidationException(array('parcelleId' => 'Parcelle introuvable.'));
         }
         if (!$this->canManage($parcelle->getIdUser())) {

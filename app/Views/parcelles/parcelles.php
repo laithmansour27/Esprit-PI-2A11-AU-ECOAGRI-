@@ -147,28 +147,18 @@
             Aucune parcelle enregistrée. Commencez par en créer une.
           </div>
         </section>
-
-        <section class="card table-card bo-table-card">
-          <div class="card-title"><i class="fas fa-table"></i> Gestion des parcelles et cultures</div>
-          <div class="table-responsive">
-            <table class="bo-table">
-              <thead>
-                <tr>
-                  <th>Parcelle</th>
-                  <th>Surface</th>
-                  <th>Type de sol</th>
-                  <th>Localisation</th>
-                  <th>Cultures</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="parcellesTableBody"></tbody>
-            </table>
-          </div>
-        </section>
       </div>
 
       <?php require __DIR__ . '/_edit_dialogs.php'; ?>
+
+      <!-- Agrandissement de l'image 3D d'une culture (la barre latérale reste visible) -->
+      <dialog class="culture-zoom" id="cultureZoom" aria-labelledby="cultureZoomTitle">
+        <button type="button" class="culture-zoom-close" data-zoom-close aria-label="Fermer l'image"><i class="fas fa-times"></i></button>
+        <figure class="culture-zoom-figure">
+          <img src="data:," alt="">
+          <figcaption><strong id="cultureZoomTitle"></strong><span></span></figcaption>
+        </figure>
+      </dialog>
     </main>
 
     <footer class="dashboard-footer">ECOAGRI - Espace agricole</footer>

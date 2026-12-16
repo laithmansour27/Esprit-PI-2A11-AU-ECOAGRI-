@@ -269,7 +269,8 @@ CREATE TABLE `parcelle` (
   `type_sol` varchar(100) DEFAULT NULL,
   `nom_agriculteur` varchar(100) DEFAULT NULL,
   `photo` varchar(255) DEFAULT NULL,
-  `id_user` int(11) DEFAULT NULL
+  `id_user` int(11) DEFAULT NULL,
+  `date_suppression` datetime DEFAULT NULL COMMENT 'Suppression logique : NULL = parcelle active'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -476,7 +477,8 @@ ALTER TABLE `offre`
 --
 ALTER TABLE `parcelle`
   ADD PRIMARY KEY (`id_parcelle`),
-  ADD KEY `id_user` (`id_user`);
+  ADD KEY `id_user` (`id_user`),
+  ADD KEY `idx_parcelle_suppression` (`date_suppression`);
 
 --
 -- Index pour la table `produit`

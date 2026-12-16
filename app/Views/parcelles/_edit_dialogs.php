@@ -85,7 +85,7 @@
   <h2 id="confirmDeleteTitle">Supprimer la parcelle</h2>
   <p id="confirmDeleteText" class="confirm-text">Voulez-vous vraiment supprimer cette parcelle ?</p>
   <p class="confirm-name"><i class="fas fa-map-marked-alt" data-confirm-icon></i> <strong data-confirm-name></strong></p>
-  <p class="confirm-warning"><i class="fas fa-exclamation-triangle"></i>Cette action est définitive.</p>
+  <p class="confirm-warning"><i class="fas fa-exclamation-triangle"></i><span data-confirm-warning>Cette action est définitive.</span></p>
   <div class="dialog-actions confirm-actions">
     <button type="button" class="btn-secondary" data-confirm="cancel">Annuler</button>
     <button type="button" class="btn-danger" data-confirm="ok"><i class="fas fa-trash-alt"></i> Confirmer la suppression</button>

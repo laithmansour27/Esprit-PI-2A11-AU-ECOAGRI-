@@ -10,13 +10,15 @@
 class Router
 {
     /** Pages accessibles sans être connecté. */
-    const PUBLIC_ROUTES = array('home', 'login', 'register');
+    const PUBLIC_ROUTES = array('home', 'login', 'register', 'nos-parcelles');
 
     /** route => array(Contrôleur, méthode) */
     const PAGES = array(
         'home'        => array('HomeController', 'index'),
         'dashboard'   => array('DashboardController', 'index'),
         'parcelles'   => array('ParcelleController', 'index'),
+        'nos-parcelles' => array('ParcelleController', 'decouvrir'), // Front Office public (vitrine)
+        'culture-3d'  => array('ParcelleController', 'image3d'),   // image 3D d'une culture (Back Office)
 
         // Back Office (administrateur)
         'admin'             => array('AdminController', 'index'),
@@ -53,7 +55,9 @@ class Router
         'parcelles.list'        => array('ParcelleController', 'all'),
         'parcelles.create'      => array('ParcelleController', 'store'),
         'parcelles.update'      => array('ParcelleController', 'update'),
-        'parcelles.delete'      => array('ParcelleController', 'destroy'),        'cultures.create'       => array('CultureController', 'store'),
+        'parcelles.delete'      => array('ParcelleController', 'destroy'),
+        'parcelles.restore'     => array('ParcelleController', 'restore'),   // administrateur uniquement
+        'cultures.create'       => array('CultureController', 'store'),
         'cultures.update'       => array('CultureController', 'update'),
         'cultures.delete'       => array('CultureController', 'destroy'),
 

@@ -12,7 +12,6 @@
   const container = document.getElementById('parcellesContainer');
   const emptyState = document.getElementById('emptyState');
   const selectParcelle = document.getElementById('cParcelle');
-  const tableBody = document.getElementById('parcellesTableBody');
 
   /* ---------- Chargement ---------- */
 
@@ -47,7 +46,6 @@
   function render() {
     renderSelect();
     renderStats();
-    renderTable();
 
     container.innerHTML = '';
     emptyState.hidden = parcelles.length > 0;
@@ -72,13 +70,19 @@
           <span class="detail-badge"><i class="fas fa-mountain"></i> ${UI.escapeHtml(p.sol)}</span>
           <span class="detail-badge"><i class="fas fa-map-marker-alt"></i> ${UI.escapeHtml(p.localisation)}</span>
         </div>
-        <div class="cultures-list">${renderCultures(p.cultures)}</div>
+        <div class="cultures-list">${renderCultures(p.cultures, p.sol)}</div>
       `;
       container.appendChild(card);
     });
   }
 
-  function renderCultures(cultures) {
+  /** Adresse de l'image 3D d'une culture (dessin selon son nom, son statut et le sol de la parcelle). */
+  function culture3dUrl(c, sol) {
+    return 'index.php?route=culture-3d&nom=' + encodeURIComponent(c.nom) +
+      '&statut=' + encodeURIComponent(c.statut) + '&sol=' + encodeURIComponent(sol);
+  }
+
+  function renderCultures(cultures, sol) {
     if (cultures.length === 0) {
       return '<div class="no-culture">Aucune culture plantée.</div>';
     }
@@ -86,9 +90,16 @@
     cultures.forEach(function (c) {
       html += `
         <div class="culture-tag">
-          <div>
-            <strong>${UI.escapeHtml(c.nom)}</strong><br>
-            <small>Semis : ${UI.formatDate(c.dateSemis)} | Récolte : ${UI.formatDate(c.dateRecolte)}</small>
+          <button type="button" class="culture-thumb" data-culture-zoom
+                  data-zoom-title="${UI.escapeHtml(c.nom)}" data-zoom-sub="${UI.escapeHtml(c.statut + ' · sol ' + sol)}"
+                  aria-label="Agrandir l'image de la culture ${UI.escapeHtml(c.nom)}">
+            <img src="${UI.escapeHtml(culture3dUrl(c, sol))}" alt="Illustration 3D de la culture ${UI.escapeHtml(c.nom)} (${UI.escapeHtml(c.statut)})" loading="lazy">
+            <i class="fas fa-search-plus" aria-hidden="true"></i>
+          </button>
+          <div class="culture-info">
+            <strong>${UI.escapeHtml(c.nom)}</strong>
+            <small><i class="far fa-calendar"></i> Semis : ${UI.formatDate(c.dateSemis)}</small>
+            <small><i class="far fa-calendar-check"></i> Récolte : ${UI.formatDate(c.dateRecolte)}</small>
           </div>
           <div class="item-actions">
             <span class="culture-status ${UI.statusClass(c.statut)}">${UI.escapeHtml(c.statut)}</span>
@@ -98,40 +109,6 @@
         </div>`;
     });
     return html;
-  }
-
-  /* Tableau de gestion : une ligne par parcelle, avec ses cultures et les boutons Modifier / Supprimer */
-  function renderTable() {
-    tableBody.innerHTML = '';
-    if (parcelles.length === 0) {
-      tableBody.innerHTML = '<tr><td colspan="6" class="empty-msg">Aucune parcelle enregistrée.</td></tr>';
-      return;
-    }
-    parcelles.forEach(function (p) {
-      let cultures = '<span class="empty-msg-inline">Aucune culture</span>';
-      if (p.cultures.length > 0) {
-        cultures = p.cultures.map(function (c) {
-          return `<div class="bo-culture">
-              <span class="bo-culture-name">${UI.escapeHtml(c.nom)}</span>
-              <span class="culture-status ${UI.statusClass(c.statut)}">${UI.escapeHtml(c.statut)}</span>
-              <button type="button" class="btn-edit" data-edit-culture="${UI.escapeHtml(c.id)}" aria-label="Modifier la culture ${UI.escapeHtml(c.nom)}"><i class="fas fa-pen"></i></button>
-              <button type="button" class="btn-delete" data-delete-culture="${UI.escapeHtml(c.id)}" aria-label="Supprimer la culture ${UI.escapeHtml(c.nom)}"><i class="fas fa-times"></i></button>
-            </div>`;
-        }).join('');
-      }
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><div class="bo-name"><i class="fas fa-map-marked-alt"></i><strong>${UI.escapeHtml(p.nom)}</strong></div></td>
-        <td><strong>${UI.escapeHtml(p.surface)} ha</strong></td>
-        <td><span class="badge">${UI.escapeHtml(p.sol)}</span></td>
-        <td class="bo-muted"><i class="fas fa-map-marker-alt"></i>${UI.escapeHtml(p.localisation)}</td>
-        <td>${cultures}</td>
-        <td class="bo-actions">
-          <button type="button" class="btn-edit" data-edit-parcelle="${UI.escapeHtml(p.id)}" aria-label="Modifier la parcelle ${UI.escapeHtml(p.nom)}"><i class="fas fa-pen"></i></button>
-          <button type="button" class="btn-delete" data-delete-parcelle="${UI.escapeHtml(p.id)}" aria-label="Supprimer la parcelle ${UI.escapeHtml(p.nom)}"><i class="fas fa-trash"></i></button>
-        </td>`;
-      tableBody.appendChild(tr);
-    });
   }
 
   function renderSelect() {
@@ -209,9 +186,32 @@
     }
   }
   container.addEventListener('click', handleActions);
-  tableBody.addEventListener('click', handleActions);
 
   UI.enableLandTilt(container, findParcelle);
+
+  /* ---------- Agrandissement de l'image 3D d'une culture ---------- */
+  const zoom = document.getElementById('cultureZoom');
+  let zoomFocus = null;
+  if (zoom && container) {
+    container.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-culture-zoom]');
+      if (!button) return;
+      const img = button.querySelector('img');
+      zoomFocus = button;
+      zoom.querySelector('img').src = img.src;
+      zoom.querySelector('img').alt = img.alt;
+      zoom.querySelector('figcaption strong').textContent = button.dataset.zoomTitle || '';
+      zoom.querySelector('figcaption span').textContent = button.dataset.zoomSub || '';
+      zoom.showModal();
+      zoom.querySelector('[data-zoom-close]').focus();
+    });
+    zoom.querySelector('[data-zoom-close]').addEventListener('click', function () { zoom.close(); });
+    // Clic à l'extérieur de l'image => fermeture (Échap : fermeture native)
+    zoom.addEventListener('click', function (event) {
+      if (!event.target.closest('.culture-zoom-figure') && !event.target.closest('[data-zoom-close]')) zoom.close();
+    });
+    zoom.addEventListener('close', function () { if (zoomFocus) zoomFocus.focus(); });
+  }
 
   UI.initEditors(function (message) {
     UI.toast(message);

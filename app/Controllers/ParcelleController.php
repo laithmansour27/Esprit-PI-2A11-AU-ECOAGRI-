@@ -7,6 +7,11 @@
  *
  *  - Front Office (route=parcelles)       : l'agriculteur gère SES parcelles.
  *  - Back Office  (route=admin-parcelles) : l'administrateur gère TOUTES les parcelles.
+ *
+ * Suppression LOGIQUE (soft delete) : supprimer une parcelle renseigne `date_suppression`.
+ * La ligne, sa photo et ses cultures restent en base ; seules les parcelles actives
+ * (date_suppression IS NULL) apparaissent dans les listes. L'administrateur voit l'historique
+ * et peut restaurer une parcelle.
  */
 class ParcelleController extends Controller
 {
@@ -21,13 +26,13 @@ class ParcelleController extends Controller
      *  CRUD
      * ===================================================================== */
 
-    /** READ : liste des parcelles (null = toutes, sinon celles de l'utilisateur). */
+    /** READ : liste des parcelles ACTIVES (null = toutes, sinon celles de l'utilisateur). */
     public function listParcelles($userId = null)
     {
-        $sql = 'SELECT * FROM parcelle';
+        $sql = 'SELECT * FROM parcelle WHERE date_suppression IS NULL';
         $params = array();
         if ($userId !== null) {
-            $sql .= ' WHERE id_user = ?';
+            $sql .= ' AND id_user = ?';
             $params[] = (int)$userId;
         }
         $query = config::getConnexion()->prepare($sql . ' ORDER BY id_parcelle');
@@ -40,20 +45,32 @@ class ParcelleController extends Controller
         return $list;
     }
 
-    /** READ : parcelles avec leurs cultures et leur propriétaire (jointure). */
-    public function listParcellesAvecCultures($userId = null)
+    /**
+     * READ : parcelles avec leurs cultures et leur propriétaire (jointure).
+     * $etat : 'actives' (par défaut), 'supprimees' (historique) ou 'toutes' (actives puis supprimées).
+     */
+    public function listParcellesAvecCultures($userId = null, $etat = 'actives')
     {
         $sql = 'SELECT p.*, u.nom AS proprietaire, u.email AS proprietaire_email,
                        c.id_culture, c.nom_culture, c.date_semis, c.date_recolte_prevue, c.statut
                 FROM parcelle p
                 LEFT JOIN utilisateur u ON u.id_user = p.id_user
                 LEFT JOIN culture c ON c.id_parcelle = p.id_parcelle';
+        $where = array();
         $params = array();
+        if ($etat === 'actives') {
+            $where[] = 'p.date_suppression IS NULL';
+        } elseif ($etat === 'supprimees') {
+            $where[] = 'p.date_suppression IS NOT NULL';
+        }
         if ($userId !== null) {
-            $sql .= ' WHERE p.id_user = ?';
+            $where[] = 'p.id_user = ?';
             $params[] = (int)$userId;
         }
-        $sql .= ' ORDER BY p.id_parcelle DESC, c.date_semis DESC, c.id_culture DESC';
+        if ($where) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $sql .= ' ORDER BY (p.date_suppression IS NOT NULL), p.date_suppression DESC, p.id_parcelle DESC, c.date_semis DESC, c.id_culture DESC';
 
         $query = config::getConnexion()->prepare($sql);
         $query->execute($params);
@@ -130,34 +147,125 @@ class ParcelleController extends Controller
         return $parcelle;
     }
 
-    /** DELETE : supprime une parcelle (refusé si elle a des cultures en cours). */
+    /**
+     * DELETE (logique) : la parcelle est marquée supprimée avec la date du jour.
+     * Rien n'est effacé : ses informations, sa photo et ses cultures restent en base.
+     */
     public function deleteParcelle($id)
     {
-        $actives = (new CultureController())->countCulturesActives($id);
-        if ($actives > 0) {
-            throw new ValidationException(
-                array('parcelle' => 'Suppression impossible'),
-                'Cette parcelle a encore ' . $actives . ' culture(s) en cours. Récoltez-la ou supprimez la culture avant de supprimer la parcelle.'
-            );
-        }
-        $query = config::getConnexion()->prepare('DELETE FROM parcelle WHERE id_parcelle = ?');
+        $query = config::getConnexion()->prepare(
+            'UPDATE parcelle SET date_suppression = NOW() WHERE id_parcelle = ? AND date_suppression IS NULL'
+        );
         $query->execute(array((int)$id));
     }
 
-    /** Statistiques du Back Office. */
+    /** RESTAURATION (administrateur) : la parcelle supprimée redevient active. */
+    public function restoreParcelle(Parcelle $parcelle)
+    {
+        $this->checkNomUnique($parcelle); // pas deux parcelles actives du même nom pour un agriculteur
+        $query = config::getConnexion()->prepare('UPDATE parcelle SET date_suppression = NULL WHERE id_parcelle = ?');
+        $query->execute(array($parcelle->getId()));
+        $parcelle->setDateSuppression(null);
+        return $parcelle;
+    }
+
+    /** Statistiques du Back Office (parcelles actives + nombre de parcelles supprimées). */
     public function statsParcelles()
     {
         $row = config::getConnexion()->query(
-            "SELECT (SELECT COUNT(*) FROM parcelle) AS parcelles,
-                    (SELECT COALESCE(SUM(surface_ha), 0) FROM parcelle) AS surface,
-                    (SELECT COUNT(DISTINCT id_user) FROM parcelle WHERE id_user IS NOT NULL) AS agriculteurs,
-                    (SELECT COUNT(*) FROM culture WHERE statut <> 'Récolté') AS cultures_actives"
+            "SELECT (SELECT COUNT(*) FROM parcelle WHERE date_suppression IS NULL) AS parcelles,
+                    (SELECT COALESCE(SUM(surface_ha), 0) FROM parcelle WHERE date_suppression IS NULL) AS surface,
+                    (SELECT COUNT(DISTINCT id_user) FROM parcelle WHERE id_user IS NOT NULL AND date_suppression IS NULL) AS agriculteurs,
+                    (SELECT COUNT(*) FROM culture c JOIN parcelle p ON p.id_parcelle = c.id_parcelle
+                      WHERE c.statut <> 'Récolté' AND p.date_suppression IS NULL) AS cultures_actives,
+                    (SELECT COUNT(*) FROM parcelle WHERE date_suppression IS NOT NULL) AS supprimees"
         )->fetch();
         return array(
             'parcelles' => (int)$row['parcelles'],
             'surface' => (float)$row['surface'],
             'agriculteurs' => (int)$row['agriculteurs'],
-            'culturesActives' => (int)$row['cultures_actives']
+            'culturesActives' => (int)$row['cultures_actives'],
+            'supprimees' => (int)$row['supprimees']
+        );
+    }
+
+    /**
+     * View Front Office PUBLIQUE (route=nos-parcelles) : vitrine des parcelles et cultures.
+     * Lecture seule : aucun formulaire ni bouton Ajouter / Modifier / Supprimer.
+     */
+    public function decouvrir()
+    {
+        $user = current_user(); // facultatif : la page est ouverte aux visiteurs
+        $isAdmin = $user !== null && $user['role'] === 'administrateur';
+        $parcelles = array();
+        $supprimees = array();
+        $cultures = array();
+        $error = null;
+
+        try {
+            $parcelles = $this->listParcellesAvecCultures(null, 'actives');
+            // Historique des suppressions : visible uniquement par l'administrateur
+            if ($isAdmin) {
+                $supprimees = $this->listParcellesAvecCultures(null, 'supprimees');
+            }
+        } catch (RuntimeException $exception) {
+            $error = 'Impossible de charger les parcelles pour le moment.';
+        }
+
+        foreach ($parcelles as $i => $p) {
+            // Photo absente du disque => on affiche une illustration à la place
+            if ($p['photo'] !== null && !is_file(APP_ROOT . '/public/' . $p['photo'])) {
+                $parcelles[$i]['photo'] = null;
+            }
+            foreach ($p['cultures'] as $j => $c) {
+                $c = $c + $this->avancementCulture($c);
+                $parcelles[$i]['cultures'][$j] = $c;
+                // Liste à plat des cultures, avec le nom, le lieu et le sol de leur parcelle
+                $cultures[] = $c + array('parcelleNom' => $p['nom'], 'parcelleLocalisation' => $p['localisation'], 'parcelleSol' => $p['sol']);
+            }
+        }
+
+        $this->render('parcelles/front.php', array(
+            'user' => $user,
+            'initial' => $user ? mb_strtoupper(mb_substr($user['nom'], 0, 1, 'UTF-8'), 'UTF-8') : null,
+            'error' => $error,
+            'parcelles' => $parcelles,
+            'supprimees' => $supprimees,
+            'isAdmin' => $isAdmin,
+            'cultures' => $cultures,
+            'totalSurface' => array_sum(array_map(function ($p) { return (float)$p['surface']; }, $parcelles)),
+        ));
+    }
+
+    /**
+     * Image 3D d'une culture pour le Back Office (route culture-3d) : vue rapprochée, ou un seul plant (mode=plant).
+     * Simple affichage : dessin calculé à partir du nom, du statut et du sol, rien n'est lu ni écrit en base.
+     */
+    public function image3d()
+    {
+        $nom = substr(trim((string)(isset($_GET['nom']) ? $_GET['nom'] : '')), 0, 80);
+        $statut = isset($_GET['statut']) ? (string)$_GET['statut'] : '';
+        $sol = isset($_GET['sol']) && in_array($_GET['sol'], self::TYPES_SOL, true) ? $_GET['sol'] : '';
+        $mode = isset($_GET['mode']) && $_GET['mode'] === 'plant' ? 'plant' : 'culture';
+        $this->render('parcelles/image3d.php', array('nom' => $nom, 'statut' => $statut, 'sol' => $sol, 'mode' => $mode));
+    }
+
+    /** Progression d'une culture entre le semis et la récolte prévue (en % et en jours restants). */
+    private function avancementCulture(array $culture)
+    {
+        $debut = strtotime($culture['dateSemis']);
+        $fin = strtotime($culture['dateRecolte']);
+        $maintenant = strtotime(date('Y-m-d'));
+        if ($culture['statut'] === CultureController::STATUT_RECOLTE) {
+            return array('progression' => 100, 'joursRestants' => 0);
+        }
+        if (!$debut || !$fin || $fin <= $debut) {
+            return array('progression' => 0, 'joursRestants' => null);
+        }
+        $pourcentage = (int)round(($maintenant - $debut) / ($fin - $debut) * 100);
+        return array(
+            'progression' => max(0, min(100, $pourcentage)),
+            'joursRestants' => max(0, (int)round(($fin - $maintenant) / 86400)),
         );
     }
 
@@ -179,10 +287,10 @@ class ParcelleController extends Controller
         $user = require_role(array('administrateur'));
         $error = null;
         $parcelles = array();
-        $stats = array('parcelles' => 0, 'surface' => 0, 'agriculteurs' => 0, 'culturesActives' => 0);
+        $stats = array('parcelles' => 0, 'surface' => 0, 'agriculteurs' => 0, 'culturesActives' => 0, 'supprimees' => 0);
 
         try {
-            $parcelles = $this->listParcellesAvecCultures();
+            $parcelles = $this->listParcellesAvecCultures(null, 'toutes'); // actives + supprimées
             $stats = $this->statsParcelles();
         } catch (RuntimeException $exception) {
             $error = $exception->getMessage();
@@ -260,13 +368,27 @@ class ParcelleController extends Controller
         return $this->parcelleToArray($parcelle);
     }
 
-    /** API parcelles.delete */
+    /** API parcelles.delete : suppression logique (l'agriculteur ne peut viser que SES parcelles). */
     public function destroy()
     {
         $parcelle = $this->findManageable($this->inputInt('id'));
-        $this->deleteParcelle($parcelle->getId());
-        PhotoUpload::delete($parcelle->getPhoto());
+        $this->deleteParcelle($parcelle->getId()); // la photo est conservée pour une éventuelle restauration
         return array('id' => (string)$parcelle->getId());
+    }
+
+    /** API parcelles.restore : réservé à l'administrateur. */
+    public function restore()
+    {
+        $this->requireAdmin();
+        $id = $this->inputInt('id');
+        $parcelle = $id > 0 ? $this->showParcelle($id) : null;
+        if ($parcelle === null) {
+            throw new RuntimeException('Parcelle introuvable.');
+        }
+        if ($parcelle->getDateSuppression() === null) {
+            throw new RuntimeException("Cette parcelle n'est pas supprimée.");
+        }
+        return $this->parcelleToArray($this->restoreParcelle($parcelle));
     }
 
     /* =====================================================================
@@ -318,7 +440,7 @@ class ParcelleController extends Controller
     /** Règle métier : un agriculteur ne peut pas avoir deux parcelles portant le même nom. */
     private function checkNomUnique(Parcelle $parcelle)
     {
-        $sql = 'SELECT 1 FROM parcelle WHERE LOWER(TRIM(nom)) = LOWER(TRIM(?))';
+        $sql = 'SELECT 1 FROM parcelle WHERE date_suppression IS NULL AND LOWER(TRIM(nom)) = LOWER(TRIM(?))';
         $params = array($parcelle->getNom());
         if ($parcelle->getIdUser() === null) {
             $sql .= ' AND id_user IS NULL';
@@ -354,7 +476,8 @@ class ParcelleController extends Controller
             $row['nom_agriculteur'],
             $row['id_user'],
             $row['id_parcelle'],
-            isset($row['photo']) ? $row['photo'] : null
+            isset($row['photo']) ? $row['photo'] : null,
+            isset($row['date_suppression']) ? $row['date_suppression'] : null
         );
     }
 
@@ -369,7 +492,9 @@ class ParcelleController extends Controller
             'localisation' => $parcelle->getLocalisation(),
             'agriculteur' => $parcelle->getNomAgriculteur(),
             'photo' => $parcelle->getPhoto(),
-            'ownerId' => $parcelle->getIdUser() === null ? null : (string)$parcelle->getIdUser()
+            'ownerId' => $parcelle->getIdUser() === null ? null : (string)$parcelle->getIdUser(),
+            'supprimee' => $parcelle->getDateSuppression() !== null,
+            'dateSuppression' => $parcelle->getDateSuppression()
         );
     }
 
@@ -387,8 +512,8 @@ class ParcelleController extends Controller
     private function findManageable($id)
     {
         $parcelle = $id > 0 ? $this->showParcelle($id) : null;
-        if ($parcelle === null) {
-            throw new RuntimeException('Parcelle introuvable.');
+        if ($parcelle === null || $parcelle->getDateSuppression() !== null) {
+            throw new RuntimeException('Parcelle introuvable.'); // une parcelle supprimée ne se modifie plus
         }
         if (!$this->canManage($parcelle->getIdUser())) {
             throw new RuntimeException('Accès refusé : cette parcelle ne vous appartient pas.');
