@@ -26,7 +26,8 @@ abstract class GeneralController
 
         extract($data, EXTR_SKIP);
 
-        $viewsDirectory = dirname(__DIR__) . '/Views/' . $area;
+        $viewsRoot = dirname(__DIR__) . '/Views';
+        $viewsDirectory = $viewsRoot . '/' . $area;
         $viewFile = $viewsDirectory . '/' . $view . '.php';
 
         if (!is_file($viewFile)) {
@@ -39,7 +40,13 @@ abstract class GeneralController
         require $viewFile;
         $content = (string) ob_get_clean();
 
-        require $viewsDirectory . '/layout.php';
+        // Le Back Office partage le layout et les partials racine,
+        // conformément à l'organisation du template d'intégration.
+        $layoutFile = $area === 'private'
+            ? $viewsRoot . '/layout.php'
+            : $viewsDirectory . '/layout.php';
+
+        require $layoutFile;
     }
 
     /* =====================================================
