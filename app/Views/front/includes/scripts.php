@@ -1,1 +1,0 @@
-<script src="<?= e(asset('js/app.js')) ?>?v=<?= filemtime(dirname(__DIR__, 4) . '/public/assets/js/app.js') ?>" defer></script>
