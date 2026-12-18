@@ -180,27 +180,58 @@ CREATE TABLE offres (
 -- ===== Module 6: Conseils et alertes =====
 -- CatégorieInfo 1-N Publication [deck]; id_auteur = the Conseiller who publishes
 -- (deck v2 use case) [À CONFIRMER as a column]
-CREATE TABLE categories_info (
-  id_categorie INT AUTO_INCREMENT PRIMARY KEY,
-  nom          VARCHAR(80) NOT NULL UNIQUE,
-  description  VARCHAR(255)
-) ENGINE=InnoDB;
-
-CREATE TABLE publications (
+-- ===== Module Conseils & alertes (publications, réponses, j'aime, notifications) =====
+CREATE TABLE publication (
   id_publication   INT AUTO_INCREMENT PRIMARY KEY,
   type             ENUM('conseil','alerte') NOT NULL,
-  titre            VARCHAR(150) NOT NULL,
+  titre            VARCHAR(100) NOT NULL,
   contenu          TEXT NOT NULL,
-  niveau           VARCHAR(30),
-  region           VARCHAR(80),
-  date_publication DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  id_categorie     INT NOT NULL,
-  id_auteur        INT NULL,
-  FOREIGN KEY (id_categorie) REFERENCES categories_info(id_categorie),
-  FOREIGN KEY (id_auteur)    REFERENCES utilisateurs(id_user) ON DELETE SET NULL
+  niveau           ENUM('info','moyen','urgent') NOT NULL DEFAULT 'info',
+  region           VARCHAR(50) NOT NULL,
+  id_user          INT NOT NULL,
+  date_publication DATE NOT NULL,
+  etat             ENUM('publie','brouillon') NOT NULL DEFAULT 'publie',
+  auteur           VARCHAR(60) NOT NULL DEFAULT 'Conseiller',
+  statut           ENUM('approuve','en_attente','refuse') NOT NULL DEFAULT 'approuve',
+  motif_moderation VARCHAR(255) NULL,
+  FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ===== Équipements (deck v2: slide "Gestion des équipements") =====
+CREATE TABLE reponse (
+  id_reponse       INT AUTO_INCREMENT PRIMARY KEY,
+  contenu          TEXT NOT NULL,
+  date_reponse     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_user          INT NOT NULL,
+  id_publication   INT NOT NULL,
+  auteur           VARCHAR(60) NOT NULL DEFAULT 'Visiteur',
+  statut           ENUM('approuve','en_attente','refuse') NOT NULL DEFAULT 'approuve',
+  motif_moderation VARCHAR(255) NULL,
+  id_parent        INT NULL,
+  FOREIGN KEY (id_user)        REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
+  FOREIGN KEY (id_publication) REFERENCES publication(id_publication) ON DELETE CASCADE,
+  FOREIGN KEY (id_parent)      REFERENCES reponse(id_reponse) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE aime (
+  id_aime   INT AUTO_INCREMENT PRIMARY KEY,
+  cible     ENUM('publication','reponse') NOT NULL,
+  id_cible  INT NOT NULL,
+  id_user   INT NOT NULL,
+  date_aime DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_aime (cible, id_cible, id_user),
+  FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE notification (
+  id_notification   INT AUTO_INCREMENT PRIMARY KEY,
+  id_user           INT NOT NULL,
+  message           VARCHAR(255) NOT NULL,
+  lien              VARCHAR(255) NOT NULL,
+  lu                TINYINT(1) NOT NULL DEFAULT 0,
+  date_notification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_user_lu (id_user, lu),
+  FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
 -- Not one of the six numbered modules: scope to confirm with the tutor.
 -- Équipement owned by an Agriculteur [À CONFIRMER]; Équipement 1-N Maintenance [deck];
 -- nom_technicien kept as text, as in the deck.
