@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/helpers.php';
+require __DIR__ . '/conseils_helpers.php';
 
 spl_autoload_register(static function (string $class): void {
     foreach (['Controllers', 'Models'] as $folder) {
