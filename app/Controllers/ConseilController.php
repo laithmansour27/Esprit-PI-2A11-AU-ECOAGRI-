@@ -25,6 +25,12 @@ class ConseilController extends GeneralController
         ];
     }
 
+    /** Nom affiché : « Conseiller » pour un conseiller/administrateur, sinon le nom de l'utilisateur. */
+    private function nomAffiche(array $user): string
+    {
+        return in_array($user['nom_role'], ['conseiller', 'administrateur'], true) ? 'Conseiller' : $user['nom'];
+    }
+
     /** Utilisateur connecté (ou null pour un visiteur). */
     private function membre(): ?array
     {
@@ -152,7 +158,7 @@ class ConseilController extends GeneralController
 
         (new PublicationC())->addPublication(new Publication(
             $_POST['type'], $titre, $contenu, 'info', $region, date('Y-m-d'), 'publie',
-            $user['id_user'], null, $user['nom'], $decision['statut'], $decision['motif']
+            $user['id_user'], null, $this->nomAffiche($user), $decision['statut'], $decision['motif']
         ));
 
         if ($decision['statut'] === 'en_attente') {
@@ -277,7 +283,7 @@ class ConseilController extends GeneralController
         $decision = moderer($contenu, $user['nom']);
 
         $idNouveau = $rc->addReponse(new Reponse(
-            $contenu, $id, $user['id_user'], null, $user['nom'],
+            $contenu, $id, $user['id_user'], null, $this->nomAffiche($user),
             $decision['statut'], $decision['motif'], $idParent > 0 ? $idParent : null
         ));
 
@@ -322,7 +328,7 @@ class ConseilController extends GeneralController
         if ($res['moi'] && (int) $row['id_user'] !== $user['id_user']) {
             $texte = $cible === 'publication' ? ' a aimé votre publication.' : ' a aimé votre réponse.';
             $lien = '/conseils/detail?id=' . $idPub . ($cible === 'reponse' ? '#rep-' . $id : '');
-            (new NotificationC())->ajouter((int) $row['id_user'], $user['nom'] . $texte, $lien);
+            (new NotificationC())->ajouter((int) $row['id_user'], $this->nomAffiche($user) . $texte, $lien);
         }
 
         $this->json($res);
@@ -528,7 +534,7 @@ class ConseilController extends GeneralController
                 (new PublicationC())->addPublication(new Publication(
                     $_POST['type'], trim($_POST['titre']), trim($_POST['contenu']), $_POST['niveau'],
                     trim($_POST['region']), $_POST['date_publication'], $_POST['etat'],
-                    $user['id_user'], null, $user['nom']
+                                      
                 ));
                 self::flash('ok', 'Publication ajoutée.');
                 $this->aller('/espace/conseils');
