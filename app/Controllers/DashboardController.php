@@ -36,6 +36,15 @@ class DashboardController extends GeneralController
 
         $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
 
+        // Le module Conseils & alertes a ses propres pages (voir ConseilController).
+        if ($key === 'conseils' && isset($modules['conseils'])) {
+            redirect(
+                in_array($user['nom_role'] ?? '', ['conseiller', 'administrateur'], true)
+                    ? '/espace/conseils'
+                    : '/conseils'
+            );
+        }
+
         if (!isset($modules[$key])) {
             http_response_code(403);
 
