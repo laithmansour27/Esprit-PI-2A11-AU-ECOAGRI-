@@ -1,6 +1,6 @@
 <?php require_once __DIR__ . '/_publication.php'; ?>
 
-<section class="container section">
+<section class="conseils-page">
     <div class="fb-feed">
 
         <a class="text-link" href="<?= e(url('/conseils')) ?>">← Tous les conseils et alertes</a>

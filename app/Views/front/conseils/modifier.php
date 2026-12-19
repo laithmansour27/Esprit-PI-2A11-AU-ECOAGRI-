@@ -1,4 +1,4 @@
-<section class="container section">
+<section class="conseils-page">
     <div class="fb-feed">
 
         <a class="text-link" href="<?= e(url('/conseils')) ?>">← Retour</a>

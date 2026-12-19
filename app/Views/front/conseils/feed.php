@@ -51,7 +51,7 @@ $moisConseils = [
 $mois = (int) date('n');
 ?>
 
-<section class="container section feed-layout">
+<section class="conseils-page feed-layout">
 
   
     <div class="fb-feed">

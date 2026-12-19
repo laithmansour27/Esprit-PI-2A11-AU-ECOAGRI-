@@ -48,15 +48,19 @@ class ConseilController extends GeneralController
         return $this->normaliser(self::requireRole(['conseiller', 'administrateur']));
     }
 
+        /** Pages du module pour les membres connectés : même layout que le dashboard (sidebar). */
     private function front(string $view, array $data, string $title): void
     {
-        $this->render('conseils/' . $view, $data + [
-            'user' => $this->membre(),
+        $user = $this->exigerMembre();
+
+        $this->render('../front/conseils/' . $view, $data + [
+            'user' => $user,
+            'modules' => self::availableModules($user),
             'title' => $title,
             'currentPage' => 'conseils',
             'extraCss' => self::FRONT_CSS,
             'extraJs' => self::FRONT_JS,
-        ], 'front');
+        ], 'private');
     }
 
     private function back(string $view, array $data, string $title, array $user, string $page = 'conseils'): void
