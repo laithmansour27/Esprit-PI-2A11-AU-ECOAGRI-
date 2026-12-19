@@ -220,3 +220,7 @@
 .admin-feed .fb-post.fb-conseil{border-left:6px solid var(--green)}
 .admin-feed .fb-post.fb-alerte{border-left:6px solid #d9534f}
 .admin-feed .fb-head{flex-wrap:wrap}
+/* ===== Notifications dans la page de moderation ===== */
+.mod-notifs .mod-notif{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--dark);text-decoration:none}
+.mod-notifs .mod-notif.non-lue{background:#eaf2e4;border-color:#cfe0c4}
+.mod-notifs .mod-notif small{display:block;color:var(--muted);margin-top:2px}

@@ -49,6 +49,10 @@ $label = $isAdmin
 
         <?php endforeach; ?>
 
+    <?php $nbNotifs = (new NotificationC())->compterNonLues((int) ($user['id_user'] ?? 0)); ?>
+        <a class="<?= ($currentPage ?? '') === 'notifications' ? 'active' : '' ?>" href="<?= e(url('/conseils/notifications')) ?>">
+            <span>🔔</span> Notifications<?= $nbNotifs > 0 ? ' (' . $nbNotifs . ')' : '' ?>
+        </a>
     </nav>
 
     <div class="sidebar-bottom">

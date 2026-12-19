@@ -1,7 +1,27 @@
 <?php require_once __DIR__ . '/_moderation.php'; ?>
+<?php require_once dirname(__DIR__, 2) . '/front/conseils/_publication.php'; ?>
 <div class="eyebrow">GESTION / MODÉRATION</div>
 <h1>Modération</h1>
 <p class="intro">Contenus signalés automatiquement (mots interdits). Acceptez-les pour les afficher, ou refusez-les.</p>
+
+<section class="panel mod-notifs" style="margin-bottom:24px">
+    <div class="toolbar">
+        <h2 style="font-size:22px">🔔 Notifications</h2>
+        <a class="button light small" href="<?= e(url('/conseils/notifications')) ?>">Voir tout</a>
+    </div>
+    <?php if (count($notifs) === 0) { ?>
+        <p class="muted">Aucune notification pour le moment.</p>
+    <?php } ?>
+    <?php foreach ($notifs as $n) { ?>
+        <a class="mod-notif <?= $n['lu'] ? '' : 'non-lue'; ?>" href="<?= e(url('/conseils/notification')) ?>?id=<?= (int) $n['id_notification']; ?>">
+            <span>🔔</span>
+            <div>
+                <?= htmlspecialchars($n['message']); ?>
+                <small><?= tempsEcoule($n['date_notification']); ?></small>
+            </div>
+        </a>
+    <?php } ?>
+</section>
 
 <section class="panel" style="margin-bottom:24px">
     <h2 style="font-size:22px">Publications en attente (<?= count($pubs); ?>)</h2>

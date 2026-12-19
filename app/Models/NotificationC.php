@@ -20,6 +20,24 @@ class NotificationC
         $ins->execute(['u' => $idUser, 'm' => $message, 'l' => $lien]);
     }
 
+    /** Prévient tous les conseillers et administrateurs (sauf les ids de $exclure). */
+    public function notifierGestionnaires(string $message, string $lien, array $exclure = []): void
+    {
+        $db = GeneralController::connection();
+        $ids = $db->query(
+            "SELECT u.id_user FROM utilisateurs u
+             INNER JOIN roles r ON r.id_role = u.id_role
+             WHERE r.nom_role IN ('conseiller', 'administrateur')"
+        )->fetchAll(PDO::FETCH_COLUMN);
+
+        $exclure = array_map('intval', $exclure);
+        foreach ($ids as $id) {
+            if (!in_array((int) $id, $exclure, true)) {
+                $this->ajouter((int) $id, $message, $lien);
+            }
+        }
+    }
+
     public function compterNonLues(int $idUser): int
     {
         try {

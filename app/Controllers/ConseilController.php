@@ -31,6 +31,53 @@ class ConseilController extends GeneralController
         return in_array($user['nom_role'], ['conseiller', 'administrateur'], true) ? 'Conseiller' : $user['nom'];
     }
 
+    /** Prévient les conseillers/administrateurs d'une nouvelle publication (ou d'une publication à modérer). */
+    private function notifierNouvellePublication(array $user, string $titre, string $statut): void
+    {
+        $nc = new NotificationC();
+        $court = mb_strimwidth($titre, 0, 40, '…');
+
+        if ($statut === 'en_attente') {
+            $nc->notifierGestionnaires(
+                '⚠ Publication à modérer : « ' . $court . ' » (par ' . $user['nom'] . ').',
+                '/espace/conseils/moderation',
+                [$user['id_user']]
+            );
+            return;
+        }
+        $nc->notifierGestionnaires($user['nom'] . ' a publié « ' . $court . ' ».', '/espace/conseils', [$user['id_user']]);
+    }
+
+    /** Prévient les conseillers/administrateurs d'une nouvelle réponse (ou d'une réponse à modérer). */
+    private function notifierNouvelleReponse(array $user, array $pub, int $idParent, string $statut): void
+    {
+        $nc = new NotificationC();
+        $court = mb_strimwidth((string) $pub['titre'], 0, 40, '…');
+
+        if ($statut === 'en_attente') {
+            $nc->notifierGestionnaires(
+                '⚠ Réponse à modérer sur « ' . $court . ' » (par ' . $user['nom'] . ').',
+                '/espace/conseils/moderation',
+                [$user['id_user']]
+            );
+            return;
+        }
+
+        // ceux qui ont deja une notification "a repondu a votre publication / reponse"
+        $dejaPrevenus = [$user['id_user'], (int) $pub['id_user']];
+        if ($idParent > 0) {
+            $parent = (new ReponseC())->getReponse($idParent);
+            if ($parent) {
+                $dejaPrevenus[] = (int) $parent['id_user'];
+            }
+        }
+        $nc->notifierGestionnaires(
+            $user['nom'] . ' a répondu à « ' . $court . ' ».',
+            '/espace/conseils/reponses?id=' . (int) $pub['id_publication'],
+            $dejaPrevenus
+        );
+    }
+
     /** Utilisateur connecté (ou null pour un visiteur). */
     private function membre(): ?array
     {
@@ -159,6 +206,7 @@ class ConseilController extends GeneralController
         $region = trim($_POST['region']);
 
         $decision = moderer($titre, $contenu, $region, $user['nom']);
+        $this->notifierNouvellePublication($user, $titre, $decision['statut']);
 
         (new PublicationC())->addPublication(new Publication(
             $_POST['type'], $titre, $contenu, 'info', $region, date('Y-m-d'), 'publie',
@@ -285,6 +333,7 @@ class ConseilController extends GeneralController
         }
 
         $decision = moderer($contenu, $user['nom']);
+        $this->notifierNouvelleReponse($user, $p, $idParent, $decision['statut']);
 
         $idNouveau = $rc->addReponse(new Reponse(
             $contenu, $id, $user['id_user'], null, $this->nomAffiche($user),
@@ -351,7 +400,7 @@ class ConseilController extends GeneralController
         }
 
         $liste = $nc->liste($user['id_user']);
-        $this->front('notifications', compact('liste'), 'Notifications');
+        $this->front('notifications', compact('liste') + ['currentPage' => 'notifications'], 'Notifications');
     }
 
     /** GET /conseils/notification?id= : marque comme lue puis ouvre le lien */
@@ -361,7 +410,7 @@ class ConseilController extends GeneralController
         $id = (int) ($_GET['id'] ?? 0);
         $lien = (new NotificationC())->marquerLue($id, $user['id_user']);
 
-        if ($lien !== null && strpos($lien, '/conseils') === 0) {
+        if ($lien !== null && (strpos($lien, '/conseils') === 0 || strpos($lien, '/espace/conseils') === 0)) {
             header('Location: ' . url($lien));
             exit;
         }
@@ -618,7 +667,9 @@ class ConseilController extends GeneralController
             $this->aller('/espace/conseils/reponses', ['id' => $idp, 'erreur' => 'La réponse doit contenir entre 3 et 1000 caractères.']);
         }
 
-        (new ReponseC())->addReponse(new Reponse($contenu, $idp, $user['id_user'], null, 'Conseiller'));
+        $idNouveau = (new ReponseC())->addReponse(new Reponse($contenu, $idp, $user['id_user'], null, 'Conseiller'));
+        // l'auteur de la publication est prévenu qu'un conseiller a répondu
+        (new NotificationC())->nouvelleReponse((new ReponseC())->getReponse($idNouveau));
         $this->aller('/espace/conseils/reponses', ['id' => $idp]);
     }
 
@@ -638,7 +689,8 @@ class ConseilController extends GeneralController
         $pubs = (new PublicationC())->listeEnAttente();
         $reps = (new ReponseC())->listeEnAttente();
 
-        $this->back('moderation', compact('pubs', 'reps'), 'Modération', $user, 'moderation');
+        $notifs = array_slice((new NotificationC())->liste($user['id_user']), 0, 8);
+        $this->back('moderation', compact('pubs', 'reps', 'notifs'), 'Modération', $user, 'moderation');
     }
 
     /** POST /espace/conseils/moderer */
