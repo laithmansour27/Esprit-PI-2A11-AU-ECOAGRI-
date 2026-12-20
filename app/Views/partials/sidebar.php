@@ -49,7 +49,13 @@ $label = $isAdmin
 
         <?php endforeach; ?>
 
-    <?php $nbNotifs = (new NotificationC())->compterNonLues((int) ($user['id_user'] ?? 0)); ?>
+    <?php if (in_array($role, ['conseiller', 'administrateur'], true)): ?>
+            <?php $nbMod = count((new PublicationC())->listeEnAttente()) + count((new ReponseC())->listeEnAttente()); ?>
+            <a class="<?= $currentPage === 'moderation' ? 'active' : '' ?>"
+               href="<?= e(url('/espace/conseils/moderation')) ?>">
+                <span>&#9873;</span> Mod&eacute;ration<?= $nbMod > 0 ? ' (' . $nbMod . ')' : '' ?>
+            </a>
+        <?php endif; ?><?php $nbNotifs = (new NotificationC())->compterNonLues((int) ($user['id_user'] ?? 0)); ?>
         <a class="<?= ($currentPage ?? '') === 'notifications' ? 'active' : '' ?>" href="<?= e(url('/conseils/notifications')) ?>">
             <span>🔔</span> Notifications<?= $nbNotifs > 0 ? ' (' . $nbNotifs . ')' : '' ?>
         </a>

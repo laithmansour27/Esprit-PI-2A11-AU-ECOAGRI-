@@ -6,6 +6,8 @@ window.ECO = {
 };
 </script>
 
+<button id="eco-theme-fab" class="eco-theme-fab no-print" type="button" aria-label="Mode nuit / jour">&#127769;</button>
+
 <button id="chat-toggle" class="no-print" type="button">🌱 Assistant</button>
 
 <div id="chat-box" class="no-print" hidden>

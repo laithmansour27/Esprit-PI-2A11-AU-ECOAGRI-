@@ -26,7 +26,12 @@
 
                 <label>
                     Région
-                    <input type="text" id="region" name="region" maxlength="50" value="<?= htmlspecialchars($p['region']); ?>">
+                    <select id="region" name="region">
+                        <option value="">Choisir une r&eacute;gion</option>
+                        <?php foreach (Region::noms() as $r) { ?>
+                            <option value="<?= e($r) ?>" <?= $p['region'] === $r ? 'selected' : ''; ?>><?= e($r) ?></option>
+                        <?php } ?>
+                    </select>
                 </label>
 
                 <label class="full">

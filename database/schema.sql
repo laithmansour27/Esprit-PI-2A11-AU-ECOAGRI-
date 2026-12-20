@@ -260,3 +260,35 @@ INSERT INTO roles (nom_role, description) VALUES
   ('agriculteur',    'Gère son exploitation, parcelles, cultures, irrigation, équipements, produits et déchets'),
   ('conseiller',     'Consulte et analyse les données agricoles, publie conseils et alertes'),
   ('administrateur', 'Gère les utilisateurs et les rôles, valide les produits, supervise la plateforme');
+
+-- ===== Regions (gouvernorats) de Tunisie : liste utilisee par le module Conseils & alertes =====
+CREATE TABLE region_tn (
+  id_region INT AUTO_INCREMENT PRIMARY KEY,
+  nom       VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+INSERT INTO region_tn (nom) VALUES
+  ('Ariana'),
+  ('Béja'),
+  ('Ben Arous'),
+  ('Bizerte'),
+  ('Gabès'),
+  ('Gafsa'),
+  ('Jendouba'),
+  ('Kairouan'),
+  ('Kasserine'),
+  ('Kébili'),
+  ('Le Kef'),
+  ('Mahdia'),
+  ('La Manouba'),
+  ('Médenine'),
+  ('Monastir'),
+  ('Nabeul'),
+  ('Sfax'),
+  ('Sidi Bouzid'),
+  ('Siliana'),
+  ('Sousse'),
+  ('Tataouine'),
+  ('Tozeur'),
+  ('Tunis'),
+  ('Zaghouan');

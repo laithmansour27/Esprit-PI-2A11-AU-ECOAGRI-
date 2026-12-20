@@ -224,3 +224,81 @@
 .mod-notifs .mod-notif{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--dark);text-decoration:none}
 .mod-notifs .mod-notif.non-lue{background:#eaf2e4;border-color:#cfe0c4}
 .mod-notifs .mod-notif small{display:block;color:var(--muted);margin-top:2px}
+/* ===== Mode nuit / jour (pages du module Conseils & alertes) ===== */
+.eco-theme-fab{position:fixed;right:28px;bottom:88px;z-index:900;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--white);color:var(--dark);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(19,40,27,.16)}
+.eco-theme-fab:hover{transform:translateY(-2px)}
+@media print{.eco-theme-fab{display:none}}
+
+html[data-theme="dark"]{color-scheme:dark;--bg:#0e1a12;--white:#16261b;--dark:#e8f1e8;--muted:#9fb5a4;--line:#27402f;--line-strong:#35553f;--green-light:#1d3a26;--green-surface:#1a3022;--green-glow:rgba(82,183,136,.25)}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .dashboard-body{background:var(--bg);color:var(--dark)}
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .dashboard-header,
+html[data-theme="dark"] .profile-dropdown{background:var(--white);border-color:var(--line);color:var(--dark)}
+html[data-theme="dark"] .sidebar nav a{color:var(--muted)}
+html[data-theme="dark"] .sidebar nav a:hover{color:var(--dark)}
+html[data-theme="dark"] .sidebar nav a.active{background:var(--green-light);color:#bfe8c8}
+html[data-theme="dark"] .sidebar-label,
+html[data-theme="dark"] .dashboard-footer{color:var(--muted)}
+html[data-theme="dark"] .sidebar-tip{background:var(--green-surface);border-color:var(--line)}
+html[data-theme="dark"] .avatar{background:var(--green-light);color:#bfe8c8}
+html[data-theme="dark"] .profile-dropdown a,
+html[data-theme="dark"] .profile-dropdown button{color:var(--dark)}
+html[data-theme="dark"] .button.light{background:var(--green-surface);color:var(--dark)}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .crud-form input,
+html[data-theme="dark"] .crud-form select,
+html[data-theme="dark"] .crud-form textarea,
+html[data-theme="dark"] .filters select,
+html[data-theme="dark"] .fb-composer input,
+html[data-theme="dark"] .fb-composer select,
+html[data-theme="dark"] .fb-composer textarea,
+html[data-theme="dark"] .fb-comment-form input{background:#1b3024;color:var(--dark);border-color:var(--line)}
+html[data-theme="dark"] th{background:var(--green-surface);color:var(--muted)}
+html[data-theme="dark"] .badge,
+html[data-theme="dark"] .badge-conseil,
+html[data-theme="dark"] .badge-info,
+html[data-theme="dark"] .badge-publie,
+html[data-theme="dark"] .badge-approuve,
+html[data-theme="dark"] .dashboard-main .badge.info{background:var(--green-light);color:#bfe8c8}
+html[data-theme="dark"] .badge-alerte,
+html[data-theme="dark"] .badge-urgent,
+html[data-theme="dark"] .badge-refuse,
+html[data-theme="dark"] .dashboard-main .badge.urgent,
+html[data-theme="dark"] .dashboard-main .act.del{background:#3a1f1a;color:#f4b5a8}
+html[data-theme="dark"] .badge-moyen,
+html[data-theme="dark"] .badge-en_attente,
+html[data-theme="dark"] .dashboard-main .badge.moyen{background:#33290f;color:#f0d58a}
+html[data-theme="dark"] .badge-brouillon{background:#26302a;color:#b7c4ba}
+html[data-theme="dark"] .flash,
+html[data-theme="dark"] .flash-ok{background:var(--green-light);color:#bfe8c8;border-color:#2f5a3c}
+html[data-theme="dark"] .flash-error{background:#3a1f1a;color:#f4b5a8;border-color:#5a2e26}
+html[data-theme="dark"] .flash-attente{background:#33290f;color:#f0d58a;border-color:#5a4a1a}
+html[data-theme="dark"] .mod-alert{background:#2b2410;border-color:#5a4a1a;color:#f5e6b8}
+html[data-theme="dark"] .mod-alert-icon{background:#3a3015}
+html[data-theme="dark"] .mod-alert-head strong{color:#f0d58a}
+html[data-theme="dark"] .stat-card.urgent strong{color:#f4b5a8}
+html[data-theme="dark"] .mod-notifs .mod-notif.non-lue,
+html[data-theme="dark"] .notif-item.non-lue{background:var(--green-light);border-color:#2f5a3c}
+html[data-theme="dark"] .fb-bubble{background:#1d3025}
+html[data-theme="dark"] .fb-actions button:hover,
+html[data-theme="dark"] .fb-actions a:hover{background:#1d3025}
+html[data-theme="dark"] #chat-box,
+html[data-theme="dark"] #chat-form,
+html[data-theme="dark"] .chat-chips,
+html[data-theme="dark"] .chat-chip,
+html[data-theme="dark"] .msg.bot{background:var(--white);color:var(--dark);border-color:var(--line)}
+html[data-theme="dark"] .chat-chip:hover{background:var(--green-light)}
+html[data-theme="dark"] #chat-toggle{color:#13281b}
+/* ===== Bouton mode nuit/jour dans l'en-tete + pagination du fil ===== */
+.eco-header-actions{display:flex;align-items:center;gap:14px}
+.eco-header-actions .eco-theme-fab{position:static;right:auto;bottom:auto;width:40px;height:40px;font-size:18px;box-shadow:none}
+.feed-pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.feed-pagination[hidden]{display:none}
+.feed-pagination button{min-width:40px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--white);color:var(--dark);font:inherit;font-weight:600;cursor:pointer}
+.feed-pagination button:hover:not(:disabled){border-color:var(--green)}
+.feed-pagination button.active{background:var(--green);border-color:var(--green);color:#fff}
+.feed-pagination button:disabled{opacity:.45;cursor:default}
+.feed-pagination span{color:var(--muted)}

@@ -10,7 +10,7 @@ declare(strict_types=1);
 class ConseilController extends GeneralController
 {
     private const FRONT_CSS = ['css/conseils.css', 'css/conseils-front.css'];
-    private const FRONT_JS = ['js/conseils.js', 'js/front-extras.js', 'js/chatbot.js'];
+    private const FRONT_JS = ['js/theme.js', 'js/conseils.js', 'js/front-extras.js', 'js/chatbot.js'];
 
     /* =====================================================
        UTILITAIRES
@@ -118,7 +118,7 @@ class ConseilController extends GeneralController
             'title' => $title,
             'currentPage' => $page,
             'extraCss' => ['css/conseils.css'],
-            'extraJs' => ['js/conseils.js', 'js/chatbot.js'],
+            'extraJs' => ['js/theme.js', 'js/conseils.js', 'js/chatbot.js'],
         ], 'private');
     }
 

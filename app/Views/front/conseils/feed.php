@@ -11,7 +11,7 @@ $normR = function ($s) {
     return strtr(mb_strtolower(trim($s)), ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'à' => 'a', 'â' => 'a', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'û' => 'u', 'ù' => 'u', 'ç' => 'c']);
 };
 $villes = [
-    'bizerte' => [98, 16], 'tunis' => [118, 38], 'ariana' => [116, 33], 'nabeul' => [140, 42],
+    'bizerte' => [98, 16], 'tunis' => [118, 38], 'ben arous' => [124, 46], 'la manouba' => [106, 36], 'manouba' => [106, 36], 'ariana' => [116, 33], 'nabeul' => [140, 42],
     'beja' => [90, 26], 'jendouba' => [72, 38], 'kef' => [64, 66], 'le kef' => [64, 66],
     'siliana' => [88, 70], 'zaghouan' => [112, 62], 'sousse' => [130, 92], 'monastir' => [138, 100],
     'mahdia' => [140, 118], 'kairouan' => [100, 106], 'kasserine' => [62, 126], 'sidi bouzid' => [92, 140],
@@ -93,7 +93,12 @@ $mois = (int) date('n');
 
                     <div class="fb-composer-row">
                         <input type="text" id="titre" name="titre" maxlength="100" placeholder="Titre">
-                        <input type="text" id="region" name="region" maxlength="50" placeholder="Région">
+                        <select id="region" name="region">
+                            <option value="">R&eacute;gion</option>
+                            <?php foreach (Region::noms() as $r) { ?>
+                                <option value="<?= e($r) ?>"><?= e($r) ?></option>
+                            <?php } ?>
+                        </select>
                         <select id="type" name="type">
                             <option value="conseil">Conseil</option>
                             <option value="alerte">Alerte</option>

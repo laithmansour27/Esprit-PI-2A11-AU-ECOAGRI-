@@ -75,8 +75,8 @@ function validerPublicationPHP(array $d): string
     if (!in_array($d['type'] ?? '', ['conseil', 'alerte'], true)) {
         return 'Catégorie invalide.';
     }
-    if (mb_strlen($region) < 2 || mb_strlen($region) > 50) {
-        return 'La région doit contenir entre 2 et 50 caractères.';
+    if (!in_array($region, Region::noms(), true)) {
+        return "Veuillez choisir une r\u{00E9}gion dans la liste.";
     }
     if (!in_array($d['niveau'] ?? '', ['info', 'moyen', 'urgent'], true)) {
         return 'Niveau invalide.';

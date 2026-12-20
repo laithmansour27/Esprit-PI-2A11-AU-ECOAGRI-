@@ -33,7 +33,12 @@ $etat = $p['etat'] ?? 'publie';
             </div>
             <div>
                 <label for="region">Région</label>
-                <input type="text" id="region" name="region" placeholder="Ex. Nord" value="<?= $val('region') ?>">
+                <select id="region" name="region">
+                    <option value="">Choisir une r&eacute;gion</option>
+                    <?php foreach (Region::noms() as $r): ?>
+                        <option value="<?= e($r) ?>" <?= ($p['region'] ?? '') === $r ? 'selected' : '' ?>><?= e($r) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div>
                 <label for="date_publication">Date de publication</label>

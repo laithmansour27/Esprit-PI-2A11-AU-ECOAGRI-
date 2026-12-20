@@ -1,10 +1,19 @@
-/* ECOAGRI — petits scripts du front */
+/* ECOAGRI - scripts du fil Conseils & alertes */
 (function () {
-    /* ===== Recherche & tri ===== */
+    /* ===== Recherche, tri et pagination ===== */
     var input = document.getElementById('feed-search'),
         sel = document.getElementById('feed-sort'),
         list = document.getElementById('feed-list'),
         none = document.getElementById('no-result');
+    if (!(input && sel && list && none)) { return; }
+
+    var PAR_PAGE = 6, page = 1;
+
+    var nav = document.createElement('nav');
+    nav.id = 'feed-pagination';
+    nav.className = 'feed-pagination';
+    nav.setAttribute('aria-label', 'Pagination du fil');
+    none.parentNode.insertBefore(nav, none.nextSibling);
 
     function norm(s) {
         return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -13,9 +22,43 @@
         var el = document.getElementById('stat-' + c.dataset.id);
         return el ? parseInt(el.textContent, 10) || 0 : 0;
     }
-    function rafraichir() {
-        var q = norm(input.value.trim()), cle = sel.value, vues = 0,
-            cartes = [].slice.call(list.querySelectorAll('.fb-post'));
+
+    function bouton(texte, cible, actif, desactive) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = texte;
+        if (actif) { b.className = 'active'; b.setAttribute('aria-current', 'page'); }
+        if (desactive) { b.disabled = true; }
+        b.addEventListener('click', function () {
+            page = cible;
+            rafraichir(true);
+            list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+    }
+
+    function dessiner(total) {
+        nav.innerHTML = '';
+        nav.hidden = total <= 1;
+        if (total <= 1) { return; }
+        nav.appendChild(bouton('\u2039', page - 1, false, page === 1));
+        for (var i = 1; i <= total; i++) {
+            if (total > 7 && i !== 1 && i !== total && Math.abs(i - page) > 1) {
+                if (i === 2 || i === total - 1) {
+                    var points = document.createElement('span');
+                    points.textContent = '\u2026';
+                    nav.appendChild(points);
+                }
+                continue;
+            }
+            nav.appendChild(bouton(String(i), i, i === page, false));
+        }
+        nav.appendChild(bouton('\u203A', page + 1, false, page === total));
+    }
+
+    function rafraichir(garderPage) {
+        var q = norm(input.value.trim()), cle = sel.value,
+            cartes = [].slice.call(list.querySelectorAll('.fb-post')), ok = [];
 
         cartes.sort(function (a, b) {
             var d = 0;
@@ -26,30 +69,38 @@
         });
         cartes.forEach(function (c) {
             list.appendChild(c);
-            var ok = !q || norm(c.dataset.search).indexOf(q) > -1;
-            c.hidden = !ok;
-            if (ok) { vues++; }
+            if (!q || norm(c.dataset.search).indexOf(q) > -1) { ok.push(c); }
         });
-        none.hidden = vues > 0;
+
+        var total = Math.max(1, Math.ceil(ok.length / PAR_PAGE));
+        if (!garderPage) { page = 1; }
+        if (page > total) { page = total; }
+
+        cartes.forEach(function (c) {
+            var i = ok.indexOf(c);
+            c.hidden = !(i >= (page - 1) * PAR_PAGE && i < page * PAR_PAGE);
+        });
+        none.hidden = ok.length > 0;
+        dessiner(total);
+        return ok;
     }
-    if (input && sel && list && none) {
-        input.addEventListener('input', rafraichir);
-        sel.addEventListener('change', rafraichir);
+
+    input.addEventListener('input', function () { rafraichir(false); });
+    sel.addEventListener('change', function () { rafraichir(false); });
+
+    /* premier affichage : si l'adresse contient #pub-12, on ouvre la page de cette publication */
+    var ok0 = rafraichir(false);
+    var cible = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (cible && cible.classList.contains('fb-post')) {
+        var idx = ok0.indexOf(cible);
+        if (idx > -1) {
+            page = Math.floor(idx / PAR_PAGE) + 1;
+            rafraichir(true);
+            cible.scrollIntoView();
+        }
     }
 })();
-/* ===== Mode sombre ===== */
-(function () {
-    var btn = document.getElementById('theme-toggle'), racine = document.documentElement;
-    if (!btn) { return; }
-    function icone() { btn.textContent = racine.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; }
-    icone();
-    btn.addEventListener('click', function () {
-        var sombre = racine.getAttribute('data-theme') === 'dark';
-        if (sombre) { racine.removeAttribute('data-theme'); } else { racine.setAttribute('data-theme', 'dark'); }
-        try { localStorage.setItem('eco-theme', sombre ? 'light' : 'dark'); } catch (e) {}
-        icone();
-    });
-})();
+
 /* ===== Feuilles qui s'envolent au J'aime ===== */
 (function () {
     function feuilles(btn) {
@@ -58,7 +109,7 @@
         for (var i = 0; i < 8; i++) {
             var f = document.createElement('span');
             f.className = 'leaf';
-            f.textContent = i % 3 ? '🍃' : '🌿';
+            f.textContent = i % 3 ? '\uD83C\uDF43' : '\uD83C\uDF3F';
             f.style.left = x + 'px';
             f.style.top = y + 'px';
             document.body.appendChild(f);
@@ -71,7 +122,7 @@
             anim.onfinish = (function (el) { return function () { el.remove(); }; })(f);
         }
     }
-    // Phase "capture" : on lit l'état AVANT que aimer() le change
+    /* Phase "capture" : on lit l'etat AVANT que aimer() le change */
     document.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-cible]');
         if (b && !b.classList.contains('active')) { feuilles(b); }
