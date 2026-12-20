@@ -55,10 +55,12 @@ $label = $isAdmin
                href="<?= e(url('/espace/conseils/moderation')) ?>">
                 <span>&#9873;</span> Mod&eacute;ration<?= $nbMod > 0 ? ' (' . $nbMod . ')' : '' ?>
             </a>
-        <?php endif; ?><?php $nbNotifs = (new NotificationC())->compterNonLues((int) ($user['id_user'] ?? 0)); ?>
+        <?php endif; ?><?php if (!in_array($role, ['conseiller', 'administrateur'], true)): ?>
+        <?php $nbNotifs = (new NotificationC())->compterNonLues((int) ($user['id_user'] ?? 0)); ?>
         <a class="<?= ($currentPage ?? '') === 'notifications' ? 'active' : '' ?>" href="<?= e(url('/conseils/notifications')) ?>">
             <span>🔔</span> Notifications<?= $nbNotifs > 0 ? ' (' . $nbNotifs . ')' : '' ?>
         </a>
+    <?php endif; ?>
     </nav>
 
     <div class="sidebar-bottom">
