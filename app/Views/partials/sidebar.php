@@ -31,6 +31,10 @@ $label = $isAdmin
                 $href = url('/admin/utilisateurs');
             } elseif ($slug === 'equipements') {
                 $href = url('/espace/equipements');
+            } elseif ($slug === 'conseils') {
+                $href = in_array($role, ['conseiller', 'administrateur'], true)
+                    ? url('/espace/conseils')
+                    : url('/conseils');
             } else {
                 $href = route_url('/espace/module', ['key' => $slug]);
             }
@@ -45,6 +49,18 @@ $label = $isAdmin
 
         <?php endforeach; ?>
 
+    <?php if (in_array($role, ['conseiller', 'administrateur'], true)): ?>
+            <?php $nbMod = count((new PublicationC())->listeEnAttente()) + count((new ReponseC())->listeEnAttente()); ?>
+            <a class="<?= $currentPage === 'moderation' ? 'active' : '' ?>"
+               href="<?= e(url('/espace/conseils/moderation')) ?>">
+                <span>&#9873;</span> Mod&eacute;ration<?= $nbMod > 0 ? ' (' . $nbMod . ')' : '' ?>
+            </a>
+        <?php endif; ?><?php if (!in_array($role, ['conseiller', 'administrateur'], true)): ?>
+        <?php $nbNotifs = (new NotificationC())->compterNonLues((int) ($user['id_user'] ?? 0)); ?>
+        <a class="<?= ($currentPage ?? '') === 'notifications' ? 'active' : '' ?>" href="<?= e(url('/conseils/notifications')) ?>">
+            <span>🔔</span> Notifications<?= $nbNotifs > 0 ? ' (' . $nbNotifs . ')' : '' ?>
+        </a>
+    <?php endif; ?>
     </nav>
 
     <div class="sidebar-bottom">

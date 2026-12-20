@@ -36,6 +36,15 @@ class DashboardController extends GeneralController
 
         $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
 
+        // Le module Conseils & alertes a ses propres pages (voir ConseilController).
+        if ($key === 'conseils' && isset($modules['conseils'])) {
+            redirect(
+                in_array($user['nom_role'] ?? '', ['conseiller', 'administrateur'], true)
+                    ? '/espace/conseils'
+                    : '/conseils'
+            );
+        }
+
         if (!isset($modules[$key])) {
             http_response_code(403);
 
@@ -176,18 +185,17 @@ class DashboardController extends GeneralController
                 [$user['id_user']],
             ],
 
-            'conseils' => [
+                       'conseils' => [
                 'SELECT
-                    p.titre AS Titre,
-                    p.type AS Type,
-                    c.nom AS Catégorie,
-                    p.region AS Région,
-                    p.niveau AS Niveau,
-                    p.contenu AS Contenu
-                 FROM publications p
-                 JOIN categories_info c
-                    ON c.id_categorie = p.id_categorie
-                 ORDER BY p.date_publication DESC',
+                    titre AS Titre,
+                    type AS Type,
+                    region AS Région,
+                    niveau AS Niveau,
+                    auteur AS Auteur,
+                    contenu AS Contenu
+                 FROM publication
+                 WHERE etat = \'publie\' AND statut = \'approuve\'
+                 ORDER BY date_publication DESC, id_publication DESC',
                 [],
             ],
 
