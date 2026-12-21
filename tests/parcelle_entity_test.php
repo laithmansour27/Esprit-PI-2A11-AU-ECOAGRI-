@@ -4,7 +4,9 @@
  * Tests du contrôle de saisie PHP des entités Parcelle et Culture (sans base de données).
  * Lancer : php tests/parcelle_entity_test.php
  */
-require dirname(__DIR__) . '/app/Core/bootstrap.php';
+session_save_path(sys_get_temp_dir());
+$_SERVER['SCRIPT_NAME'] = '/ecoagri/public/index.php';
+require dirname(__DIR__) . '/app/bootstrap.php';
 
 function expect_keys(array $expected, array $errors, $message)
 {
