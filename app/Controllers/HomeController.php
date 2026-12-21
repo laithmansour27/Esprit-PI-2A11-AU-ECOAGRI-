@@ -1,18 +1,41 @@
 <?php
+declare(strict_types=1);
 
-class HomeController extends Controller
+class HomeController extends GeneralController
 {
-    public function index()
+    public function index(): void
     {
-        $user = current_user();
-        // L'administrateur n'a pas accès à la page d'accueil : il reste dans le Back Office.
-        if ($user !== null && $user['role'] === 'administrateur') {
-            redirect_to('admin');
-        }
-        $this->render('home/home.php', array(
-            'user' => $user,
-            'roleLabel' => $user ? ucfirst($user['role']) : null,
-            'initial' => $user ? mb_strtoupper(mb_substr($user['nom'], 0, 1, 'UTF-8'), 'UTF-8') : null,
-        ));
+        $this->render('home/index', [
+            'title' => 'Cultivons demain',
+            'currentPage' => 'accueil',
+            'modules' => GeneralController::publicModuleDefinitions(),
+        ]);
+    }
+
+    public function services(): void
+    {
+        $this->render('home/services', [
+            'title' => 'Nos solutions',
+            'currentPage' => 'services',
+            'modules' => GeneralController::publicModuleDefinitions(),
+        ]);
+    }
+
+    public function project(): void
+    {
+        $this->render('home/project', [
+            'title' => 'Notre projet',
+            'currentPage' => 'projet',
+        ]);
+    }
+
+    public function notFound(): void
+    {
+        http_response_code(404);
+
+        $this->render('errors/404', [
+            'title' => 'Page introuvable',
+            'currentPage' => '',
+        ]);
     }
 }

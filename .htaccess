@@ -1,0 +1,14 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Les vrais fichiers et dossiers (CSS, JS, images, etc.) restent accessibles.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Toutes les routes applicatives passent par le contrôleur frontal public.
+    RewriteRule ^ public/index.php [QSA,L]
+</IfModule>

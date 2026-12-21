@@ -1,5 +1,12 @@
-﻿# Photos envoyées par les utilisateurs (données locales, non versionnées)
-public/uploads/
+/app/config/config.php
+/app/config/config.local.php
+/vendor/
+/logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Photos envoyees par les utilisateurs (module Parcelles, donnees locales)
+/public/uploads/
 # Fichiers locaux
 .claude/
-*.log
