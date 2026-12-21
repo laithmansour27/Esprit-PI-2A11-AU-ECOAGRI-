@@ -53,6 +53,21 @@ return [
     'POST /espace/conseils/reponses/supprimer' => ['ConseilController', 'deleteReponse'],
     'GET /espace/conseils/moderation' => ['ConseilController', 'moderation'],
     'POST /espace/conseils/moderer' => ['ConseilController', 'moderer'],
+    // PARCELLES & CULTURES : Front Office (vitrine publique, lecture seule)
+    'GET /parcelles' => ['ParcelleController', 'decouvrir'],
+    'GET /parcelles/image3d' => ['ParcelleController', 'image3d'],
+
+    // PARCELLES & CULTURES : espace privé (agriculteur / administrateur)
+    'GET /espace/parcelles' => ['ParcelleController', 'index'],
+    'POST /espace/parcelles/lister' => ['ParcelleApiController', 'listerParcelles'],
+    'POST /espace/parcelles/creer' => ['ParcelleApiController', 'creerParcelle'],
+    'POST /espace/parcelles/modifier' => ['ParcelleApiController', 'modifierParcelle'],
+    'POST /espace/parcelles/supprimer' => ['ParcelleApiController', 'supprimerParcelle'],
+    'POST /espace/parcelles/restaurer' => ['ParcelleApiController', 'restaurerParcelle'],
+    'POST /espace/cultures/creer' => ['ParcelleApiController', 'creerCulture'],
+    'POST /espace/cultures/modifier' => ['ParcelleApiController', 'modifierCulture'],
+    'POST /espace/cultures/supprimer' => ['ParcelleApiController', 'supprimerCulture'],
+
     // Fonctionnalités administrateur
 
     'GET /admin/utilisateurs' => ['UserController', 'index'],

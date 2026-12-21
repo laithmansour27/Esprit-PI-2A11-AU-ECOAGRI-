@@ -35,6 +35,8 @@ $label = $isAdmin
                 $href = in_array($role, ['conseiller', 'administrateur'], true)
                     ? url('/espace/conseils')
                     : url('/conseils');
+            } elseif ($slug === 'parcelles' && $role !== 'conseiller') {
+                $href = url('/espace/parcelles');
             } else {
                 $href = route_url('/espace/module', ['key' => $slug]);
             }

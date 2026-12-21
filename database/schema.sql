@@ -56,6 +56,10 @@ CREATE TABLE parcelles (
   localisation    VARCHAR(150),
   id_exploitation INT NOT NULL,
   id_type_sol     INT NULL,
+  nom_agriculteur  VARCHAR(100) NULL,            -- exploitant affiché (module Parcelles & cultures)
+  photo            VARCHAR(255) NULL,            -- chemin relatif à public/
+  date_suppression DATETIME NULL,                -- suppression logique : NULL = parcelle active
+  INDEX idx_parcelles_suppression (date_suppression),
   FOREIGN KEY (id_exploitation) REFERENCES exploitations(id_exploitation) ON DELETE CASCADE,
   FOREIGN KEY (id_type_sol)     REFERENCES types_sol(id_type_sol) ON DELETE SET NULL
 ) ENGINE=InnoDB;
@@ -260,6 +264,12 @@ INSERT INTO roles (nom_role, description) VALUES
   ('agriculteur',    'Gère son exploitation, parcelles, cultures, irrigation, équipements, produits et déchets'),
   ('conseiller',     'Consulte et analyse les données agricoles, publie conseils et alertes'),
   ('administrateur', 'Gère les utilisateurs et les rôles, valide les produits, supervise la plateforme');
+
+-- ===== Types de sol proposés par le module Parcelles & cultures =====
+INSERT INTO types_sol (nom) VALUES
+  ('Argileux'), ('Argilo-calcaire'), ('Argilo-limoneux'), ('Argilo-sableux'), ('Caillouteux'),
+  ('Calcaire'), ('Humifère'), ('Limoneux'), ('Limono-sableux'), ('Sableux'), ('Sablo-limoneux'),
+  ('Salin'), ('Tourbeux');
 
 -- ===== Regions (gouvernorats) de Tunisie : liste utilisee par le module Conseils & alertes =====
 CREATE TABLE region_tn (
