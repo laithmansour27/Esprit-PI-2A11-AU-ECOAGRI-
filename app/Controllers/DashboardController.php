@@ -45,6 +45,11 @@ class DashboardController extends GeneralController
             );
         }
 
+        // Le module Parcelles & cultures a ses propres pages ; le conseiller garde la consultation.
+        if ($key === 'parcelles' && in_array($user['nom_role'] ?? '', ['agriculteur', 'administrateur'], true)) {
+            redirect('/espace/parcelles');
+        }
+
         if (!isset($modules[$key])) {
             http_response_code(403);
 
@@ -107,8 +112,9 @@ class DashboardController extends GeneralController
                  JOIN exploitations e
                     ON e.id_exploitation = p.id_exploitation
                  LEFT JOIN types_sol t
-                    ON t.id_type_sol = p.id_type_sol'
-                    . ($isFarmer ? ' WHERE e.id_agriculteur = ?' : ''),
+                    ON t.id_type_sol = p.id_type_sol
+                 WHERE p.date_suppression IS NULL'
+                    . ($isFarmer ? ' AND e.id_agriculteur = ?' : ''),
                 $isFarmer ? [$user['id_user']] : [],
             ],
 
