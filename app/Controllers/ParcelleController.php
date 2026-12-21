@@ -1,19 +1,25 @@
 <?php
 
+require_once dirname(__DIR__) . '/parcelles_helpers.php';
+
 /**
  * CONTROLLER : ParcelleController.
- * Contient les opérations CRUD (Create, Read, Update, Delete) sur la table `parcelle`
- * et fait le lien entre le Model (Parcelle) et les Views (Views/parcelles/).
+ * Contient les opérations CRUD (Create, Read, Update, Delete) sur la table `parcelles`
+ * et fait le lien entre le Model (Parcelle) et les Views.
  *
- *  - Front Office (route=parcelles)       : l'agriculteur gère SES parcelles.
- *  - Back Office  (route=admin-parcelles) : l'administrateur gère TOUTES les parcelles.
+ *  - GET /parcelles         : vitrine publique, lecture seule (Views/front/parcelles/).
+ *  - GET /espace/parcelles  : l'agriculteur gère SES parcelles, l'administrateur TOUTES
+ *                             les parcelles (Views/private/parcelles/).
+ *
+ * Le propriétaire d'une parcelle est l'agriculteur de son exploitation :
+ * parcelles -> exploitations -> agriculteurs -> utilisateurs.
  *
  * Suppression LOGIQUE (soft delete) : supprimer une parcelle renseigne `date_suppression`.
  * La ligne, sa photo et ses cultures restent en base ; seules les parcelles actives
  * (date_suppression IS NULL) apparaissent dans les listes. L'administrateur voit l'historique
  * et peut restaurer une parcelle.
  */
-class ParcelleController extends Controller
+class ParcelleController extends ParcelleBaseController
 {
     const TYPES_SOL = array(
         'Argileux', 'Argilo-calcaire', 'Argilo-limoneux', 'Argilo-sableux',
@@ -21,6 +27,15 @@ class ParcelleController extends Controller
         'Sableux', 'Sablo-limoneux', 'Salin', 'Tourbeux'
     );
     const SURFACE_MAX = 10000; // hectares
+    const LOCALISATION_MAX = 150; // taille de la colonne parcelles.localisation
+
+    /** Lecture d'une parcelle avec son type de sol et son propriétaire. */
+    const SQL_PARCELLE = "SELECT p.*, t.nom AS type_sol, e.id_agriculteur AS id_user,
+                                 COALESCE(NULLIF(p.nom_agriculteur, ''), u.nom) AS nom_exploitant
+                          FROM parcelles p
+                          JOIN exploitations e ON e.id_exploitation = p.id_exploitation
+                          JOIN utilisateurs u ON u.id_user = e.id_agriculteur
+                          LEFT JOIN types_sol t ON t.id_type_sol = p.id_type_sol";
 
     /* =====================================================================
      *  CRUD
@@ -29,13 +44,13 @@ class ParcelleController extends Controller
     /** READ : liste des parcelles ACTIVES (null = toutes, sinon celles de l'utilisateur). */
     public function listParcelles($userId = null)
     {
-        $sql = 'SELECT * FROM parcelle WHERE date_suppression IS NULL';
+        $sql = self::SQL_PARCELLE . ' WHERE p.date_suppression IS NULL';
         $params = array();
         if ($userId !== null) {
-            $sql .= ' AND id_user = ?';
+            $sql .= ' AND e.id_agriculteur = ?';
             $params[] = (int)$userId;
         }
-        $query = config::getConnexion()->prepare($sql . ' ORDER BY id_parcelle');
+        $query = self::connection()->prepare($sql . ' ORDER BY p.id_parcelle');
         $query->execute($params);
 
         $list = array();
@@ -51,11 +66,15 @@ class ParcelleController extends Controller
      */
     public function listParcellesAvecCultures($userId = null, $etat = 'actives')
     {
-        $sql = 'SELECT p.*, u.nom AS proprietaire, u.email AS proprietaire_email,
+        $sql = "SELECT p.*, t.nom AS type_sol, e.id_agriculteur AS id_user,
+                       COALESCE(NULLIF(p.nom_agriculteur, ''), u.nom) AS nom_exploitant,
+                       u.nom AS proprietaire, u.email AS proprietaire_email,
                        c.id_culture, c.nom_culture, c.date_semis, c.date_recolte_prevue, c.statut
-                FROM parcelle p
-                LEFT JOIN utilisateur u ON u.id_user = p.id_user
-                LEFT JOIN culture c ON c.id_parcelle = p.id_parcelle';
+                FROM parcelles p
+                JOIN exploitations e ON e.id_exploitation = p.id_exploitation
+                JOIN utilisateurs u ON u.id_user = e.id_agriculteur
+                LEFT JOIN types_sol t ON t.id_type_sol = p.id_type_sol
+                LEFT JOIN cultures c ON c.id_parcelle = p.id_parcelle";
         $where = array();
         $params = array();
         if ($etat === 'actives') {
@@ -64,7 +83,7 @@ class ParcelleController extends Controller
             $where[] = 'p.date_suppression IS NOT NULL';
         }
         if ($userId !== null) {
-            $where[] = 'p.id_user = ?';
+            $where[] = 'e.id_agriculteur = ?';
             $params[] = (int)$userId;
         }
         if ($where) {
@@ -72,7 +91,7 @@ class ParcelleController extends Controller
         }
         $sql .= ' ORDER BY (p.date_suppression IS NOT NULL), p.date_suppression DESC, p.id_parcelle DESC, c.date_semis DESC, c.id_culture DESC';
 
-        $query = config::getConnexion()->prepare($sql);
+        $query = self::connection()->prepare($sql);
         $query->execute($params);
 
         $parcelles = array();
@@ -96,7 +115,7 @@ class ParcelleController extends Controller
     /** READ : une parcelle par son identifiant. @return Parcelle|null */
     public function showParcelle($id)
     {
-        $query = config::getConnexion()->prepare('SELECT * FROM parcelle WHERE id_parcelle = ?');
+        $query = self::connection()->prepare(self::SQL_PARCELLE . ' WHERE p.id_parcelle = ?');
         $query->execute(array((int)$id));
         $row = $query->fetch();
         return $row ? $this->rowToParcelle($row) : null;
@@ -107,19 +126,23 @@ class ParcelleController extends Controller
     {
         $this->checkNomUnique($parcelle);
 
-        $db = config::getConnexion();
+        // Lus avant l'INSERT : ces deux appels peuvent eux-mêmes créer une ligne
+        $typeSolId = $this->typeSolId($parcelle->getTypeSol());
+        $exploitationId = $this->exploitationId($parcelle->getIdUser());
+
+        $db = self::connection();
         $query = $db->prepare(
-            'INSERT INTO parcelle (nom, surface_ha, type_sol, localisation, nom_agriculteur, photo, id_user)
-             VALUES (:nom, :surface, :sol, :localisation, :agriculteur, :photo, :idUser)'
+            'INSERT INTO parcelles (nom, surface_ha, id_type_sol, localisation, nom_agriculteur, photo, id_exploitation)
+             VALUES (:nom, :surface, :sol, :localisation, :agriculteur, :photo, :exploitation)'
         );
         $query->execute(array(
             'nom' => $parcelle->getNom(),
             'surface' => $parcelle->getSurface(),
-            'sol' => $parcelle->getTypeSol(),
+            'sol' => $typeSolId,
             'localisation' => $parcelle->getLocalisation(),
             'agriculteur' => $parcelle->getNomAgriculteur(),
             'photo' => $parcelle->getPhoto(),
-            'idUser' => $parcelle->getIdUser()
+            'exploitation' => $exploitationId
         ));
         $parcelle->setId($db->lastInsertId());
         return $parcelle;
@@ -130,15 +153,15 @@ class ParcelleController extends Controller
     {
         $this->checkNomUnique($parcelle);
 
-        $query = config::getConnexion()->prepare(
-            'UPDATE parcelle SET nom = :nom, surface_ha = :surface, type_sol = :sol, localisation = :localisation,
+        $query = self::connection()->prepare(
+            'UPDATE parcelles SET nom = :nom, surface_ha = :surface, id_type_sol = :sol, localisation = :localisation,
                     nom_agriculteur = :agriculteur, photo = :photo
              WHERE id_parcelle = :id'
         );
         $query->execute(array(
             'nom' => $parcelle->getNom(),
             'surface' => $parcelle->getSurface(),
-            'sol' => $parcelle->getTypeSol(),
+            'sol' => $this->typeSolId($parcelle->getTypeSol()),
             'localisation' => $parcelle->getLocalisation(),
             'agriculteur' => $parcelle->getNomAgriculteur(),
             'photo' => $parcelle->getPhoto(),
@@ -153,8 +176,8 @@ class ParcelleController extends Controller
      */
     public function deleteParcelle($id)
     {
-        $query = config::getConnexion()->prepare(
-            'UPDATE parcelle SET date_suppression = NOW() WHERE id_parcelle = ? AND date_suppression IS NULL'
+        $query = self::connection()->prepare(
+            'UPDATE parcelles SET date_suppression = NOW() WHERE id_parcelle = ? AND date_suppression IS NULL'
         );
         $query->execute(array((int)$id));
     }
@@ -163,7 +186,7 @@ class ParcelleController extends Controller
     public function restoreParcelle(Parcelle $parcelle)
     {
         $this->checkNomUnique($parcelle); // pas deux parcelles actives du même nom pour un agriculteur
-        $query = config::getConnexion()->prepare('UPDATE parcelle SET date_suppression = NULL WHERE id_parcelle = ?');
+        $query = self::connection()->prepare('UPDATE parcelles SET date_suppression = NULL WHERE id_parcelle = ?');
         $query->execute(array($parcelle->getId()));
         $parcelle->setDateSuppression(null);
         return $parcelle;
@@ -172,13 +195,14 @@ class ParcelleController extends Controller
     /** Statistiques du Back Office (parcelles actives + nombre de parcelles supprimées). */
     public function statsParcelles()
     {
-        $row = config::getConnexion()->query(
-            "SELECT (SELECT COUNT(*) FROM parcelle WHERE date_suppression IS NULL) AS parcelles,
-                    (SELECT COALESCE(SUM(surface_ha), 0) FROM parcelle WHERE date_suppression IS NULL) AS surface,
-                    (SELECT COUNT(DISTINCT id_user) FROM parcelle WHERE id_user IS NOT NULL AND date_suppression IS NULL) AS agriculteurs,
-                    (SELECT COUNT(*) FROM culture c JOIN parcelle p ON p.id_parcelle = c.id_parcelle
+        $row = self::connection()->query(
+            "SELECT (SELECT COUNT(*) FROM parcelles WHERE date_suppression IS NULL) AS parcelles,
+                    (SELECT COALESCE(SUM(surface_ha), 0) FROM parcelles WHERE date_suppression IS NULL) AS surface,
+                    (SELECT COUNT(DISTINCT e.id_agriculteur) FROM parcelles p JOIN exploitations e ON e.id_exploitation = p.id_exploitation
+                      WHERE p.date_suppression IS NULL) AS agriculteurs,
+                    (SELECT COUNT(*) FROM cultures c JOIN parcelles p ON p.id_parcelle = c.id_parcelle
                       WHERE c.statut <> 'Récolté' AND p.date_suppression IS NULL) AS cultures_actives,
-                    (SELECT COUNT(*) FROM parcelle WHERE date_suppression IS NOT NULL) AS supprimees"
+                    (SELECT COUNT(*) FROM parcelles WHERE date_suppression IS NOT NULL) AS supprimees"
         )->fetch();
         return array(
             'parcelles' => (int)$row['parcelles'],
@@ -190,13 +214,12 @@ class ParcelleController extends Controller
     }
 
     /**
-     * View Front Office PUBLIQUE (route=nos-parcelles) : vitrine des parcelles et cultures.
+     * View Front Office PUBLIQUE (GET /parcelles) : vitrine des parcelles et cultures.
      * Lecture seule : aucun formulaire ni bouton Ajouter / Modifier / Supprimer.
      */
     public function decouvrir()
     {
-        $user = current_user(); // facultatif : la page est ouverte aux visiteurs
-        $isAdmin = $user !== null && $user['role'] === 'administrateur';
+        $isAdmin = $this->isAdmin(); // la page est ouverte aux visiteurs
         $parcelles = array();
         $supprimees = array();
         $cultures = array();
@@ -208,15 +231,12 @@ class ParcelleController extends Controller
             if ($isAdmin) {
                 $supprimees = $this->listParcellesAvecCultures(null, 'supprimees');
             }
-        } catch (RuntimeException $exception) {
+        } catch (PDOException $exception) {
+            error_log($exception->getMessage());
             $error = 'Impossible de charger les parcelles pour le moment.';
         }
 
         foreach ($parcelles as $i => $p) {
-            // Photo absente du disque => on affiche une illustration à la place
-            if ($p['photo'] !== null && !is_file(APP_ROOT . '/public/' . $p['photo'])) {
-                $parcelles[$i]['photo'] = null;
-            }
             foreach ($p['cultures'] as $j => $c) {
                 $c = $c + $this->avancementCulture($c);
                 $parcelles[$i]['cultures'][$j] = $c;
@@ -225,9 +245,11 @@ class ParcelleController extends Controller
             }
         }
 
-        $this->render('parcelles/front.php', array(
-            'user' => $user,
-            'initial' => $user ? mb_strtoupper(mb_substr($user['nom'], 0, 1, 'UTF-8'), 'UTF-8') : null,
+        $this->render('parcelles/index', array(
+            'title' => 'Parcelles & cultures',
+            'currentPage' => 'parcelles',
+            'extraCss' => array(parcelles_asset('parcelles/css/front.css')),
+            'extraJs' => array(parcelles_asset('parcelles/js/front.js')),
             'error' => $error,
             'parcelles' => $parcelles,
             'supprimees' => $supprimees,
@@ -238,7 +260,7 @@ class ParcelleController extends Controller
     }
 
     /**
-     * Image 3D d'une culture pour le Back Office (route culture-3d) : vue rapprochée, ou un seul plant (mode=plant).
+     * Image 3D d'une culture pour l'espace privé (GET /parcelles/image3d) : vue rapprochée, ou un seul plant (mode=plant).
      * Simple affichage : dessin calculé à partir du nom, du statut et du sol, rien n'est lu ni écrit en base.
      */
     public function image3d()
@@ -247,7 +269,7 @@ class ParcelleController extends Controller
         $statut = isset($_GET['statut']) ? (string)$_GET['statut'] : '';
         $sol = isset($_GET['sol']) && in_array($_GET['sol'], self::TYPES_SOL, true) ? $_GET['sol'] : '';
         $mode = isset($_GET['mode']) && $_GET['mode'] === 'plant' ? 'plant' : 'culture';
-        $this->render('parcelles/image3d.php', array('nom' => $nom, 'statut' => $statut, 'sol' => $sol, 'mode' => $mode));
+        require dirname(__DIR__) . '/Views/front/parcelles/image3d.php'; // image SVG : sans layout
     }
 
     /** Progression d'une culture entre le semis et la récolte prévue (en % et en jours restants). */
@@ -269,49 +291,82 @@ class ParcelleController extends Controller
         );
     }
 
-    /** View Front Office. */
-    public function index()
+    /**
+     * View GET /espace/parcelles, selon le rôle de l'utilisateur :
+     *  - agriculteur    : gestion de ses parcelles et cultures ;
+     *  - administrateur : registre de toutes les parcelles ;
+     *  - conseiller     : consultation seule, dans la page commune des modules.
+     */
+    public function index(): void
     {
-        $user = $this->requireLogin();
-        $this->render('parcelles/parcelles.php', array(
-            'user' => $user,
-            'isAdmin' => $user['role'] === 'administrateur',
-            'typesSol' => self::TYPES_SOL,
-            'statuts' => CultureController::STATUTS,
-        ));
+        $user = self::requireUser();
+        $role = $user['nom_role'] ?? '';
+
+        if ($role === 'administrateur') {
+            $this->admin($user);
+            return;
+        }
+        if ($role !== 'agriculteur') {
+            redirect('/espace/module', array('key' => 'parcelles'));
+        }
+
+        $this->render('parcelles/index', $this->pagePrivee(
+            $user,
+            'Mes parcelles',
+            array('parcelles'),
+            array('land-viewer', 'parcelles')
+        ), 'private');
     }
 
-    /** View Back Office (administrateur uniquement). */
-    public function admin()
+    /** View administrateur : toutes les parcelles, actives puis supprimées. */
+    private function admin(array $user): void
     {
-        $user = require_role(array('administrateur'));
         $error = null;
         $parcelles = array();
         $stats = array('parcelles' => 0, 'surface' => 0, 'agriculteurs' => 0, 'culturesActives' => 0, 'supprimees' => 0);
 
         try {
-            $parcelles = $this->listParcellesAvecCultures(null, 'toutes'); // actives + supprimées
+            $parcelles = $this->listParcellesAvecCultures(null, 'toutes');
             $stats = $this->statsParcelles();
-        } catch (RuntimeException $exception) {
-            $error = $exception->getMessage();
+        } catch (PDOException $exception) {
+            error_log($exception->getMessage());
+            $error = 'Impossible de charger les parcelles pour le moment.';
         }
 
-        $this->render('parcelles/admin.php', array(
-            'user' => $user,
+        $this->render('parcelles/admin', array(
             'error' => $error,
             'parcelles' => $parcelles,
             'stats' => $stats,
-            'typesSol' => self::TYPES_SOL,
-            'statuts' => CultureController::STATUTS,
-        ));
+        ) + $this->pagePrivee(
+            $user,
+            'Parcelles & cultures',
+            array('parcelles', 'admin'),
+            array('admin', 'admin-parcelles')
+        ), 'private');
     }
 
-    /** API parcelles.list */
+    /** Variables communes aux pages de l'espace privé (layout du projet + ressources du module). */
+    private function pagePrivee(array $user, $title, array $styles, array $scripts)
+    {
+        $scripts = array_merge(array('parcelles-api', 'parcelles-common'), $scripts);
+        return array(
+            'user' => $user,
+            'modules' => self::availableModules($user),
+            'title' => $title,
+            'currentPage' => 'parcelles',
+            'typesSol' => self::TYPES_SOL,
+            'statuts' => CultureController::STATUTS,
+            'extraCss' => array_map(function ($css) { return parcelles_asset('parcelles/css/' . $css . '.css'); }, $styles),
+            'extraJs' => array_map(function ($js) { return parcelles_asset('parcelles/js/' . $js . '.js'); }, $scripts),
+        );
+    }
+
+    /** API POST /espace/parcelles/lister */
     public function all()
     {
         return $this->listParcellesAvecCultures($this->currentUserId());
     }
-    /** API parcelles.create */
+    /** API POST /espace/parcelles/creer */
     public function store()
     {
         $parcelle = new Parcelle(
@@ -336,7 +391,7 @@ class ParcelleController extends Controller
         return $this->parcelleToArray($parcelle) + array('cultures' => array());
     }
 
-    /** API parcelles.update */
+    /** API POST /espace/parcelles/modifier */
     public function update()
     {
         $parcelle = $this->findManageable($this->inputInt('id'));
@@ -368,7 +423,7 @@ class ParcelleController extends Controller
         return $this->parcelleToArray($parcelle);
     }
 
-    /** API parcelles.delete : suppression logique (l'agriculteur ne peut viser que SES parcelles). */
+    /** API POST /espace/parcelles/supprimer : suppression logique (l'agriculteur ne peut viser que SES parcelles). */
     public function destroy()
     {
         $parcelle = $this->findManageable($this->inputInt('id'));
@@ -376,10 +431,12 @@ class ParcelleController extends Controller
         return array('id' => (string)$parcelle->getId());
     }
 
-    /** API parcelles.restore : réservé à l'administrateur. */
+    /** API POST /espace/parcelles/restaurer : réservé à l'administrateur. */
     public function restore()
     {
-        $this->requireAdmin();
+        if (!$this->isAdmin()) {
+            throw new RuntimeException('Accès réservé aux administrateurs.');
+        }
         $id = $this->inputInt('id');
         $parcelle = $id > 0 ? $this->showParcelle($id) : null;
         if ($parcelle === null) {
@@ -423,8 +480,8 @@ class ParcelleController extends Controller
         }
 
         $locLength = mb_strlen($parcelle->getLocalisation(), 'UTF-8');
-        if ($locLength < 3 || $locLength > 255) {
-            $errors['localisation'] = 'La localisation doit contenir entre 3 et 255 caractères.';
+        if ($locLength < 3 || $locLength > self::LOCALISATION_MAX) {
+            $errors['localisation'] = 'La localisation doit contenir entre 3 et ' . self::LOCALISATION_MAX . ' caractères.';
         }
 
         $agriLength = mb_strlen($agriculteur, 'UTF-8');
@@ -440,19 +497,14 @@ class ParcelleController extends Controller
     /** Règle métier : un agriculteur ne peut pas avoir deux parcelles portant le même nom. */
     private function checkNomUnique(Parcelle $parcelle)
     {
-        $sql = 'SELECT 1 FROM parcelle WHERE date_suppression IS NULL AND LOWER(TRIM(nom)) = LOWER(TRIM(?))';
-        $params = array($parcelle->getNom());
-        if ($parcelle->getIdUser() === null) {
-            $sql .= ' AND id_user IS NULL';
-        } else {
-            $sql .= ' AND id_user = ?';
-            $params[] = $parcelle->getIdUser();
-        }
+        $sql = 'SELECT 1 FROM parcelles p JOIN exploitations e ON e.id_exploitation = p.id_exploitation
+                WHERE p.date_suppression IS NULL AND LOWER(TRIM(p.nom)) = LOWER(TRIM(?)) AND e.id_agriculteur = ?';
+        $params = array($parcelle->getNom(), $parcelle->getIdUser());
         if ($parcelle->getId() !== null) {
-            $sql .= ' AND id_parcelle <> ?';
+            $sql .= ' AND p.id_parcelle <> ?';
             $params[] = $parcelle->getId();
         }
-        $query = config::getConnexion()->prepare($sql . ' LIMIT 1');
+        $query = self::connection()->prepare($sql . ' LIMIT 1');
         $query->execute($params);
         if ($query->fetchColumn()) {
             throw new ValidationException(array(
@@ -465,6 +517,43 @@ class ParcelleController extends Controller
      *  Outils internes
      * ===================================================================== */
 
+    /** Identifiant du type de sol dans la table types_sol (créé s'il n'y figure pas encore). */
+    private function typeSolId($nom)
+    {
+        $db = self::connection();
+        $query = $db->prepare('SELECT id_type_sol FROM types_sol WHERE nom = ?');
+        $query->execute(array($nom));
+        $id = $query->fetchColumn();
+        if ($id === false) {
+            $db->prepare('INSERT INTO types_sol (nom) VALUES (?)')->execute(array($nom));
+            $id = $db->lastInsertId();
+        }
+        return (int)$id;
+    }
+
+    /** Exploitation de l'agriculteur ; créée automatiquement à sa première parcelle. */
+    private function exploitationId($userId)
+    {
+        $db = self::connection();
+        $query = $db->prepare('SELECT id_exploitation FROM exploitations WHERE id_agriculteur = ? ORDER BY id_exploitation LIMIT 1');
+        $query->execute(array((int)$userId));
+        $id = $query->fetchColumn();
+        if ($id === false) {
+            $query = $db->prepare(
+                "INSERT INTO exploitations (nom, id_agriculteur)
+                 SELECT CONCAT('Exploitation de ', u.nom), a.id_user
+                 FROM agriculteurs a JOIN utilisateurs u ON u.id_user = a.id_user
+                 WHERE a.id_user = ?"
+            );
+            $query->execute(array((int)$userId));
+            if ($query->rowCount() === 0) {
+                throw new RuntimeException('Seul un agriculteur peut posséder une parcelle.');
+            }
+            $id = $db->lastInsertId();
+        }
+        return (int)$id;
+    }
+
     /** Construit un objet Parcelle (Model) à partir d'une ligne SQL. */
     private function rowToParcelle(array $row)
     {
@@ -473,7 +562,7 @@ class ParcelleController extends Controller
             $row['surface_ha'],
             $row['type_sol'],
             $row['localisation'],
-            $row['nom_agriculteur'],
+            $row['nom_exploitant'],
             $row['id_user'],
             $row['id_parcelle'],
             isset($row['photo']) ? $row['photo'] : null,
@@ -491,7 +580,7 @@ class ParcelleController extends Controller
             'sol' => $parcelle->getTypeSol(),
             'localisation' => $parcelle->getLocalisation(),
             'agriculteur' => $parcelle->getNomAgriculteur(),
-            'photo' => $parcelle->getPhoto(),
+            'photo' => parcelles_photo_url($parcelle->getPhoto()),
             'ownerId' => $parcelle->getIdUser() === null ? null : (string)$parcelle->getIdUser(),
             'supprimee' => $parcelle->getDateSuppression() !== null,
             'dateSuppression' => $parcelle->getDateSuppression()

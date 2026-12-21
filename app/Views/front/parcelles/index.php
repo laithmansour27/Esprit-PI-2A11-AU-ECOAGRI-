@@ -2,7 +2,7 @@
 /**
  * VIEW Front Office PUBLIQUE : vitrine des parcelles et de leurs cultures (lecture seule).
  * Variables (fournies par ParcelleController::decouvrir) :
- *   $user, $initial, $error, $parcelles (ACTIVES, avec leurs cultures), $cultures (liste à plat),
+ *   $error, $parcelles (ACTIVES, avec leurs cultures), $cultures (liste à plat),
  *   $totalSurface, $isAdmin, $supprimees (parcelles supprimées : remplie seulement pour l'administrateur)
  * Aucun formulaire, aucun bouton Ajouter / Modifier / Supprimer.
  * Images : illustration 3D calculée depuis les données réelles (sol, cultures, statut) par
@@ -29,56 +29,8 @@ $statutIcon = function ($statut) {
 };
 $nbCulturesActives = count(array_filter($cultures, function ($c) { return $c['statut'] !== 'Récolté'; }));
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Parcelles &amp; cultures | ECOAGRI</title>
-  <link rel="icon" href="assets/shared/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <link rel="stylesheet" href="<?= h(asset('assets/shared/style.css')) ?>">
-  <link rel="stylesheet" href="<?= h(asset('assets/home/css/home.css')) ?>">
-  <link rel="stylesheet" href="<?= h(asset('assets/parcelles/css/front.css')) ?>">
-</head>
-<body class="pf-body">
-  <a class="skip" href="#main">Aller au contenu</a>
-  <div class="app-shell">
-
-    <!-- ===== Navbar du Front Office (identique à la page d'accueil) ===== -->
-    <header class="site-header container home-header">
-      <a class="brand" href="<?= h(app_url('home')) ?>" aria-label="ECOAGRI accueil"><img src="assets/shared/logo.svg" width="29" height="36" alt="Logo ECOAGRI"><span>ecoagri.</span></a>
-      <nav aria-label="Navigation principale">
-        <ul class="nav-list">
-          <li><a href="<?= h(app_url('home')) ?>">Accueil</a></li>
-          <li><a href="<?= h(app_url('dashboard')) ?>">Vue d'ensemble</a></li>
-          <li><a class="active" aria-current="page" href="<?= h(app_url('nos-parcelles')) ?>">Parcelles &amp; cultures</a></li>
-          <li><a href="<?= h(app_url('irrigation')) ?>">Irrigation</a></li>
-          <li><a href="<?= h(app_url('marketplace')) ?>">Marketplace</a></li>
-          <li><a href="<?= h(app_url('dechets')) ?>">Déchets agricoles</a></li>
-          <li><a href="<?= h(app_url('conseils')) ?>">Conseils et alertes</a></li>
-          <li><a href="<?= h(app_url('equipements')) ?>">Équipements</a></li>
-        </ul>
-      </nav>
-      <?php if ($user): ?>
-        <div class="user-dropdown" aria-label="Compte utilisateur">
-          <button class="profile-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu utilisateur de <?= h($user['nom']) ?>">
-            <span class="avatar"><?= h($initial) ?></span>
-          </button>
-          <div class="dropdown-menu" id="userDropdownMenu">
-            <a class="dropdown-item" href="<?= h(app_url('profile')) ?>">Mon profil</a>
-            <form class="dropdown-item" action="<?= h(app_url('logout')) ?>" method="post">
-              <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
-              <button class="dropdown-logout" type="submit">Déconnexion</button>
-            </form>
-          </div>
-        </div>
-      <?php endif; ?>
-    </header>
-
-    <main id="main" class="main-content pf-page">
-
+<?= parcelles_icons() ?>
+<div class="pf-page">
       <!-- ===== Bandeau ===== -->
       <section class="pf-hero">
         <div class="container pf-hero-inner">
@@ -87,8 +39,8 @@ $nbCulturesActives = count(array_filter($cultures, function ($c) { return $c['st
             <h1>Découvrez nos parcelles <em>et ce qui y pousse.</em></h1>
             <p>Parcourez les parcelles des agriculteurs ECOAGRI, leurs sols, leurs surfaces et l'avancement de chaque culture, saison après saison.</p>
             <div class="pf-hero-actions">
-              <a class="button" href="<?= h(app_url('nos-parcelles')) ?>#parcelles" data-scroll="parcelles"><i class="fas fa-map-marked-alt"></i> Voir les parcelles</a>
-              <a class="button button-outline" href="<?= h(app_url('nos-parcelles')) ?>#cultures" data-scroll="cultures"><i class="fas fa-seedling"></i> Voir les cultures</a>
+              <a class="button" href="<?= h(url('/parcelles')) ?>#parcelles" data-scroll="parcelles"><i class="fas fa-map-marked-alt"></i> Voir les parcelles</a>
+              <a class="button button-outline" href="<?= h(url('/parcelles')) ?>#cultures" data-scroll="cultures"><i class="fas fa-seedling"></i> Voir les cultures</a>
             </div>
           </div>
           <dl class="pf-stats">
@@ -283,7 +235,7 @@ $nbCulturesActives = count(array_filter($cultures, function ($c) { return $c['st
                       <li><i class="far fa-calendar-times"></i> Supprimée le <?= h(date('d/m/Y à H\hi', strtotime($p['dateSuppression']))) ?></li>
                       <li><i class="fas fa-seedling"></i> <?= count($p['cultures']) ?> culture<?= count($p['cultures']) > 1 ? 's' : '' ?> conservée<?= count($p['cultures']) > 1 ? 's' : '' ?></li>
                     </ul>
-                    <a class="pf-link" href="<?= h(app_url('admin-parcelles')) ?>">Gérer dans le Back Office <i class="fas fa-arrow-right"></i></a>
+                    <a class="pf-link" href="<?= h(url('/espace/parcelles')) ?>">Gérer dans le Back Office <i class="fas fa-arrow-right"></i></a>
                   </div>
                 </article>
               <?php endforeach; ?>
@@ -291,7 +243,6 @@ $nbCulturesActives = count(array_filter($cultures, function ($c) { return $c['st
           <?php endif; ?>
         </section>
       <?php endif; ?>
-    </main>
 
     <!-- ===== Fenêtre de détails (une seule, remplie par front.js) ===== -->
     <dialog class="pf-modal" id="pfDetail" aria-labelledby="pfDetailTitle">
@@ -307,12 +258,4 @@ $nbCulturesActives = count(array_filter($cultures, function ($c) { return $c['st
         <figcaption><strong id="pfZoomTitle"></strong><span></span></figcaption>
       </figure>
     </dialog>
-
-    <footer class="site-footer">
-      <div class="container footer-bottom"><span>&copy; 2026 ECOAGRI</span><span>La terre nous relie.</span></div>
-    </footer>
-  </div>
-
-  <script src="<?= h(asset('assets/parcelles/js/front.js')) ?>"></script>
-</body>
-</html>
+</div>

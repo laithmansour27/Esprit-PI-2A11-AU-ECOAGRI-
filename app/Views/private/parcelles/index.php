@@ -1,42 +1,6 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Parcelles et Cultures | ECOAGRI</title>
-  <link rel="icon" href="assets/shared/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <link rel="stylesheet" href="<?= h(asset('assets/shared/style.css')) ?>">
-  <link rel="stylesheet" href="<?= h(asset('assets/parcelles/css/parcelles.css')) ?>">
-</head>
-<body class="dashboard-body parcelles-body">
-  <aside class="sidebar" aria-label="Navigation laterale">
-    <a class="brand" href="<?= h(app_url('home')) ?>" aria-label="ECOAGRI accueil"><img src="assets/shared/logo.svg" width="29" height="36" alt="Logo ECOAGRI"><span>ecoagri.</span></a>
-    <p class="sidebar-label">MON ESPACE</p>
-    <nav aria-label="Navigation de l'espace">
-      <ul class="nav-list" style="flex-direction:column;gap:.25rem;">
-        <?php if (!is_admin()): ?><li><a href="<?= h(app_url('home')) ?>"><span>Accueil</span></a></li><?php endif; ?>
-        <li><a href="<?= h(app_url('dashboard')) ?>"><span>Vue D'ensemble</span></a></li>
-        <li><a class="active" aria-current="page" href="<?= h(app_url('parcelles')) ?>"><span>Parcelles et Cultures</span></a></li>
-        <li><a href="<?= h(app_url('irrigation')) ?>"><span>Irrigation</span></a></li>
-        <li><a href="<?= h(app_url('marketplace')) ?>"><span>Marketplace</span></a></li>
-        <li><a href="<?= h(app_url('dechets')) ?>"><span>Dechets Agricoles</span></a></li>
-        <li><a href="<?= h(app_url('conseils')) ?>"><span>Conseils et Alertes</span></a></li>
-        <li><a href="<?= h(app_url('equipements')) ?>"><span>Equipements</span></a></li>
-        <li><a href="<?= h(app_url('profile')) ?>"><span>Profil</span></a></li>
-        <li><form class="logout-form" action="<?= h(app_url('logout')) ?>" method="post"><input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><button class="logout" type="submit">Se déconnecter</button></form></li>
-      </ul>
-    </nav>
-  </aside>
-
-  <div class="dashboard-shell">
-    <header class="dashboard-header">
-      <span>Gestion des parcelles</span>
-      <a class="profile" href="<?= h(app_url('profile')) ?>"><div><strong><?= h($user['nom']) ?></strong><small><?= h(ucfirst($user['role'])) ?></small></div><span class="avatar"><?= h(mb_strtoupper(mb_substr($user['nom'], 0, 1, 'UTF-8'), 'UTF-8')) ?></span></a>
-    </header>
-
-    <main class="dashboard-main parcelles-page" id="main">
+<?php /* View agriculteur : gestion de ses parcelles et cultures. Variables : $user, $typesSol, $statuts */ ?>
+<?= parcelles_icons() ?>
+<div class="parcelles-page">
       <div class="parcelles-wrap">
         <header class="parcelles-header">
           <div>
@@ -85,7 +49,7 @@
               </div>
               <div class="field">
                 <label for="pLoc">Localisation / GPS</label>
-                <input type="text" id="pLoc" name="localisation" maxlength="255" placeholder="ex: Secteur A, Route de Sfax">
+                <input type="text" id="pLoc" name="localisation" maxlength="150" placeholder="ex: Secteur A, Route de Sfax">
               </div>
               <div class="field">
                 <label for="pAgri">Nom de l'agriculteur</label>
@@ -159,14 +123,5 @@
           <figcaption><strong id="cultureZoomTitle"></strong><span></span></figcaption>
         </figure>
       </dialog>
-    </main>
-
-    <footer class="dashboard-footer">ECOAGRI - Espace agricole</footer>
-  </div>
-
-  <script src="<?= h(asset('assets/shared/ecoagri-api.js')) ?>"></script>
-  <script src="<?= h(asset('assets/parcelles/js/parcelles-common.js')) ?>"></script>
-  <script src="<?= h(asset('assets/parcelles/js/land-viewer.js')) ?>"></script>
-  <script src="<?= h(asset('assets/parcelles/js/parcelles.js')) ?>"></script>
-</body>
-</html>
+</div>
+<?= parcelles_js_config() ?>

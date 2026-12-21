@@ -1,22 +1,7 @@
 <?php
 /**
- * Fonctions d'affichage du Back Office (utilisées uniquement par les vues admin).
+ * Fonctions d'affichage du registre administrateur des parcelles.
  */
-
-/** Menu du Back Office : route => [libellé, icône]. */
-function admin_menu()
-{
-    return array(
-        'admin'             => array("Vue d'ensemble", 'fa-chart-pie'),
-        'users'             => array('Utilisateurs', 'fa-users'),
-        'admin-parcelles'   => array('Parcelles & cultures', 'fa-map-marked-alt'),
-        'admin-irrigation'  => array('Irrigation', 'fa-tint'),
-        'admin-equipements' => array('Équipements', 'fa-tractor'),
-        'admin-dechets'     => array('Déchets agricoles', 'fa-recycle'),
-        'admin-marketplace' => array('Marketplace', 'fa-store'),
-        'admin-conseils'    => array('Conseils & alertes', 'fa-bullhorn'),
-    );
-}
 
 /** Couleur du badge selon le statut (vert = terminé/ok, orange = en cours, rouge = problème). */
 function status_tone($status)
@@ -60,32 +45,17 @@ function fdate($value)
     return $time ? date('d/m/Y', $time) : h($value);
 }
 
-/**
- * Bouton d'action du Back Office : appelle l'API JSON (module.action) avec $payload,
- * après confirmation, puis recharge la page. Géré par public/assets/admin/js/admin.js.
- */
-function action_button($api, array $payload, $icon, $label, $confirm = '', $success = 'Modification enregistrée.', $tone = 'danger')
-{
-    return '<button type="button" class="admin-action admin-action--' . h($tone) . '"'
-        . ' data-api="' . h($api) . '"'
-        . ' data-payload="' . h(json_encode($payload, JSON_UNESCAPED_UNICODE)) . '"'
-        . ' data-confirm="' . h($confirm) . '"'
-        . ' data-success="' . h($success) . '"'
-        . ' title="' . h($label) . '" aria-label="' . h($label) . '">'
-        . '<i class="fas ' . h($icon) . '" aria-hidden="true"></i></button>';
-}
-
 /** Barre d'outils d'un tableau : recherche + filtres facultatifs. $filters = [clé => [libellé, [valeurs]]] */
 function table_tools($tableId, $placeholder, array $filters = array())
 {
     $html = '<div class="admin-tools">';
     $html .= '<label class="admin-search"><i class="fas fa-search" aria-hidden="true"></i>'
         . '<span class="sr-only">Rechercher</span>'
-        . '<input type="search" data-table-search="' . h($tableId) . '" placeholder="' . h($placeholder) . '"></label>';
+        . '<input type="search" data-parcelles-search="' . h($tableId) . '" placeholder="' . h($placeholder) . '"></label>';
     foreach ($filters as $key => $filter) {
         list($label, $values) = $filter;
         $html .= '<label class="admin-filter"><span class="sr-only">' . h($label) . '</span>'
-            . '<select data-table-filter="' . h($tableId) . '" data-filter-key="' . h($key) . '">'
+            . '<select data-parcelles-filter="' . h($tableId) . '" data-filter-key="' . h($key) . '">'
             . '<option value="">' . h($label) . ' : tous</option>';
         foreach ($values as $value) {
             $html .= '<option value="' . h($value) . '">' . h($value) . '</option>';

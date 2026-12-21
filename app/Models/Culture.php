@@ -1,7 +1,7 @@
 <?php
 
 /**
- * MODEL : classe Culture (table `culture`), liée à une Parcelle par id_parcelle.
+ * MODEL : classe Culture (table `cultures`), liée à une Parcelle par id_parcelle.
  * Contient uniquement : déclaration des variables, constructeur, getters / setters.
  */
 class Culture

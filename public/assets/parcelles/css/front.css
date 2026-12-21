@@ -1,3 +1,12 @@
+/* Intégration au layout commun : éléments absents de app.css */
+.pf-page {
+  --green-dark: #24583a;
+  --green-soft: #e8f0e5;
+  --shadow: 0 16px 40px rgba(32, 55, 42, .07);
+  --pf-nav-h: 0px; /* la barre de navigation commune n'est pas fixe */
+}
+.pf-page .button-outline { background: #fff; color: var(--green-dark); border: 1px solid #cbd9c9; }
+.pf-page .button-outline:hover { background: var(--green-soft); }
 /* ECOAGRI - Parcelles & cultures : Front Office public.
  * Palette : vert foncé, vert clair, blanc, beige (variables de shared/style.css + beige).
  */

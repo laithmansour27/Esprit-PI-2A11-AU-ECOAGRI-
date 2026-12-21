@@ -1,11 +1,13 @@
 <?php
 
+require_once dirname(__DIR__) . '/parcelles_helpers.php';
+
 /**
  * CONTROLLER : CultureController.
- * Contient les opérations CRUD (Create, Read, Update, Delete) sur la table `culture`
+ * Contient les opérations CRUD (Create, Read, Update, Delete) sur la table `cultures`
  * et fait le lien entre le Model (Culture) et les Views.
  */
-class CultureController extends Controller
+class CultureController extends ParcelleBaseController
 {
     const STATUT_CROISSANCE = 'En croissance';
     const STATUT_PRET = 'Prêt à récolter';
@@ -24,13 +26,14 @@ class CultureController extends Controller
     public function listCultures($userId = null)
     {
         // Cultures des parcelles actives uniquement (les parcelles supprimées sont dans l'historique)
-        $sql = 'SELECT c.* FROM culture c JOIN parcelle p ON p.id_parcelle = c.id_parcelle WHERE p.date_suppression IS NULL';
+        $sql = 'SELECT c.* FROM cultures c JOIN parcelles p ON p.id_parcelle = c.id_parcelle
+                JOIN exploitations e ON e.id_exploitation = p.id_exploitation WHERE p.date_suppression IS NULL';
         $params = array();
         if ($userId !== null) {
-            $sql .= ' AND p.id_user = ?';
+            $sql .= ' AND e.id_agriculteur = ?';
             $params[] = (int)$userId;
         }
-        $query = config::getConnexion()->prepare($sql . ' ORDER BY c.id_culture');
+        $query = self::connection()->prepare($sql . ' ORDER BY c.id_culture');
         $query->execute($params);
 
         $list = array();
@@ -43,7 +46,7 @@ class CultureController extends Controller
     /** READ : une culture par son identifiant. @return Culture|null */
     public function showCulture($id)
     {
-        $query = config::getConnexion()->prepare('SELECT * FROM culture WHERE id_culture = ?');
+        $query = self::connection()->prepare('SELECT * FROM cultures WHERE id_culture = ?');
         $query->execute(array((int)$id));
         $row = $query->fetch();
         return $row ? $this->rowToCulture($row) : null;
@@ -54,9 +57,9 @@ class CultureController extends Controller
     {
         $this->checkReglesMetier($culture);
 
-        $db = config::getConnexion();
+        $db = self::connection();
         $query = $db->prepare(
-            'INSERT INTO culture (nom_culture, date_semis, date_recolte_prevue, statut, id_parcelle)
+            'INSERT INTO cultures (nom_culture, date_semis, date_recolte_prevue, statut, id_parcelle)
              VALUES (:nom, :dateSemis, :dateRecolte, :statut, :idParcelle)'
         );
         $query->execute(array(
@@ -75,8 +78,8 @@ class CultureController extends Controller
     {
         $this->checkReglesMetier($culture);
 
-        $query = config::getConnexion()->prepare(
-            'UPDATE culture SET nom_culture = :nom, date_semis = :dateSemis, date_recolte_prevue = :dateRecolte, statut = :statut
+        $query = self::connection()->prepare(
+            'UPDATE cultures SET nom_culture = :nom, date_semis = :dateSemis, date_recolte_prevue = :dateRecolte, statut = :statut
              WHERE id_culture = :id'
         );
         $query->execute(array(
@@ -92,29 +95,29 @@ class CultureController extends Controller
     /** DELETE : supprime une culture. */
     public function deleteCulture($id)
     {
-        $query = config::getConnexion()->prepare('DELETE FROM culture WHERE id_culture = ?');
+        $query = self::connection()->prepare('DELETE FROM cultures WHERE id_culture = ?');
         $query->execute(array((int)$id));
     }
 
     /** Nombre de cultures non récoltées sur une parcelle. */
     public function countCulturesActives($parcelleId, $exceptCultureId = null)
     {
-        $sql = 'SELECT COUNT(*) FROM culture WHERE id_parcelle = ? AND statut <> ?';
+        $sql = 'SELECT COUNT(*) FROM cultures WHERE id_parcelle = ? AND statut <> ?';
         $params = array((int)$parcelleId, self::STATUT_RECOLTE);
         if ($exceptCultureId !== null) {
             $sql .= ' AND id_culture <> ?';
             $params[] = (int)$exceptCultureId;
         }
-        $query = config::getConnexion()->prepare($sql);
+        $query = self::connection()->prepare($sql);
         $query->execute($params);
         return (int)$query->fetchColumn();
     }
 
     /* =====================================================================
-     *  Actions appelées par le Router (API JSON)
+     *  Actions appelées par ParcelleApiController (JSON)
      * ===================================================================== */
 
-    /** API cultures.create */
+    /** API POST /espace/cultures/creer */
     public function store()
     {
         $culture = new Culture(
@@ -131,7 +134,7 @@ class CultureController extends Controller
         return $this->cultureToArray($culture);
     }
 
-    /** API cultures.update */
+    /** API POST /espace/cultures/modifier */
     public function update()
     {
         $culture = $this->findManageable($this->inputInt('id'));
@@ -145,7 +148,7 @@ class CultureController extends Controller
         return $this->cultureToArray($culture);
     }
 
-    /** API cultures.delete */
+    /** API POST /espace/cultures/supprimer */
     public function destroy()
     {
         $culture = $this->findManageable($this->inputInt('id'));

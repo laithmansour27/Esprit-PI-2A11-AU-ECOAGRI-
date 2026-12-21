@@ -78,8 +78,7 @@
 
   /** Adresse de l'image 3D d'une culture (dessin selon son nom, son statut et le sol de la parcelle). */
   function culture3dUrl(c, sol) {
-    return 'index.php?route=culture-3d&nom=' + encodeURIComponent(c.nom) +
-      '&statut=' + encodeURIComponent(c.statut) + '&sol=' + encodeURIComponent(sol);
+    return EcoApi.image3d({ nom: c.nom, statut: c.statut, sol: sol });
   }
 
   function renderCultures(cultures, sol) {

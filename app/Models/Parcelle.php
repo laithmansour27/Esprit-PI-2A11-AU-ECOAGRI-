@@ -1,7 +1,7 @@
 <?php
 
 /**
- * MODEL : classe Parcelle (table `parcelle`).
+ * MODEL : classe Parcelle (table `parcelles`).
  * Contient uniquement : déclaration des variables, constructeur, getters / setters.
  */
 class Parcelle

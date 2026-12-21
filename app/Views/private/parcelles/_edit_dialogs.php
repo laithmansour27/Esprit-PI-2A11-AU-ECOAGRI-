@@ -1,4 +1,4 @@
-<?php /* Vue partielle : fenêtres de modification (Front Office et Back Office). Variables : $typesSol, $statuts */ ?>
+<?php /* Vue partielle : fenêtres de modification (agriculteur et administrateur). Variables : $typesSol, $statuts */ ?>
 <dialog id="editParcelleDialog" class="parcelles-dialog" aria-labelledby="editParcelleTitle">
   <form id="editParcelleForm" novalidate>
     <h2 id="editParcelleTitle"><i class="fas fa-pen"></i> Modifier la parcelle</h2>
@@ -24,7 +24,7 @@
     </div>
     <div class="field">
       <label for="epLoc">Localisation / GPS</label>
-      <input type="text" id="epLoc" name="localisation" maxlength="255">
+      <input type="text" id="epLoc" name="localisation" maxlength="150">
     </div>
     <div class="field">
       <label for="epAgri">Nom de l'agriculteur</label>

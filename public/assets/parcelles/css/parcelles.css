@@ -1,3 +1,9 @@
+/* Intégration au layout commun : variables absentes de app.css */
+.parcelles-page {
+  --green-dark: #24583a;
+  --green-soft: #e8f0e5;
+  --shadow: 0 16px 40px rgba(32, 55, 42, .07);
+}
 /* Styles dédiés à la page Parcelles & Cultures — scopés pour ne pas modifier le thème ECOAGRI */
 .parcelles-page { color: #1f2f1f; }
 .parcelles-page *,

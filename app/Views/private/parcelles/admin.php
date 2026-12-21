@@ -1,15 +1,14 @@
 <?php
-/* Back Office Parcelles — variables : $user, $error, $parcelles (actives puis supprimées), $stats, $typesSol, $statuts */
-$pageTitle = 'Parcelles & cultures';
-$active = 'admin-parcelles';
-$mainClass = 'parcelles-page';
-$extraStyles = array('assets/parcelles/css/parcelles.css');
-$extraScripts = array('assets/parcelles/js/parcelles-common.js', 'assets/parcelles/js/admin-parcelles.js');
-require __DIR__ . '/../admin/_layout_top.php';
+/* View administrateur : registre de toutes les parcelles.
+   Variables : $error, $parcelles (actives puis supprimées), $stats, $typesSol, $statuts */
+require_once __DIR__ . '/_helpers.php';
 ?>
+<?= parcelles_icons() ?>
+<div class="parcelles-page admin-view">
+<?php if ($error): ?><p class="flash flash-error" role="alert"><?= h($error) ?></p><?php endif; ?>
 <section class="admin-page-head">
   <div>
-    <p class="eyebrow">BACK OFFICE · PARCELLES & CULTURES</p>
+    <p class="eyebrow">ADMINISTRATION · PARCELLES &amp; CULTURES</p>
     <h1>Parcelles &amp; cultures</h1>
     <p class="intro">Toutes les parcelles de la plateforme, leurs propriétaires et leurs cultures, avec l'historique des suppressions.</p>
   </div>
@@ -28,7 +27,6 @@ require __DIR__ . '/../admin/_layout_top.php';
     <h2><i class="fas fa-map-marked-alt"></i> Registre des parcelles <span class="admin-count"><?= count($parcelles) ?></span></h2>
     <?= table_tools('tblParcelles', 'Parcelle, propriétaire, culture…', array(
         'sol' => array('Sol', $typesSol),
-        'proprio' => array('Propriétaire', array('Attribuée', 'Non attribuée')),
         'etat' => array('État', array('Active', 'Supprimée')),
     )) ?>
   </div>
@@ -44,14 +42,10 @@ require __DIR__ . '/../admin/_layout_top.php';
         <tbody id="adminTableBody">
           <?php foreach ($parcelles as $p): ?>
             <?php $parcelleJson = json_encode(array_diff_key($p, array('cultures' => 1)), JSON_UNESCAPED_UNICODE); ?>
-            <tr data-sol="<?= h($p['sol']) ?>" data-proprio="<?= $p['owner'] ? 'Attribuée' : 'Non attribuée' ?>" data-etat="<?= $p['supprimee'] ? 'Supprimée' : 'Active' ?>"<?= $p['supprimee'] ? ' class="row-deleted"' : '' ?>>
+            <tr data-sol="<?= h($p['sol']) ?>" data-etat="<?= $p['supprimee'] ? 'Supprimée' : 'Active' ?>"<?= $p['supprimee'] ? ' class="row-deleted"' : '' ?>>
               <td><strong><?= h($p['nom']) ?></strong><small class="cell-sub"><i class="fas fa-map-marker-alt"></i> <?= h($p['localisation']) ?></small></td>
               <td>
-                <?php if ($p['owner']): ?>
-                  <?= h($p['owner']) ?><small class="cell-sub"><?= h($p['ownerEmail']) ?></small>
-                <?php else: ?>
-                  <?= badge('Non attribuée', 'neutral') ?>
-                <?php endif; ?>
+                <?= h($p['owner']) ?><small class="cell-sub"><?= h($p['ownerEmail']) ?></small>
                 <small class="cell-sub">Exploitant : <?= h($p['agriculteur']) ?></small>
               </td>
               <td class="num"><?= fnum($p['surface'], 2) ?> ha</td>
@@ -98,4 +92,5 @@ require __DIR__ . '/../admin/_layout_top.php';
 </section>
 
 <?php require __DIR__ . '/_edit_dialogs.php'; ?>
-<?php require __DIR__ . '/../admin/_layout_bottom.php'; ?>
+</div>
+<?= parcelles_js_config() ?>

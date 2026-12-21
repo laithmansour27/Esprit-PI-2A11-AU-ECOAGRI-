@@ -2,7 +2,7 @@
 
 /**
  * Erreur de validation ou de règle métier, avec le détail par champ.
- * Le Router la transforme en réponse JSON : { ok:false, error:"...", data:{ errors:{champ:message} } }
+ * ParcelleApiController la transforme en réponse JSON : { ok:false, error:"...", data:{ errors:{champ:message} } }
  */
 class ValidationException extends Exception
 {

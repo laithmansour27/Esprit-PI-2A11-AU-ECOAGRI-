@@ -98,8 +98,8 @@ window.ParcellesUI = (function () {
     }
 
     const locLength = length(d.localisation);
-    if (locLength < 3 || locLength > 255) {
-      errors.localisation = 'La localisation doit contenir entre 3 et 255 caractères.';
+    if (locLength < 3 || locLength > 150) {
+      errors.localisation = 'La localisation doit contenir entre 3 et 150 caractères.';
     }
 
     const agriLength = length(d.agriculteur);
@@ -289,10 +289,9 @@ window.ParcellesUI = (function () {
     olivier: [27, 30], agrume: [27, 30], autre: [14, 13]
   };
 
-  /** Image d'un plant (servie par la route culture-3d, mode plant). */
+  /** Image d'un plant (servie par /parcelles/image3d, mode plant). */
   function plantImageUrl(culture) {
-    return ('index.php?route=culture-3d&mode=plant&nom=' + encodeURIComponent(culture.nom) +
-      '&statut=' + encodeURIComponent(culture.statut)).replace(/'/g, '%27');
+    return EcoApi.image3d({ mode: 'plant', nom: culture.nom, statut: culture.statut }).replace(/'/g, '%27');
   }
 
   function cropState(culture) {

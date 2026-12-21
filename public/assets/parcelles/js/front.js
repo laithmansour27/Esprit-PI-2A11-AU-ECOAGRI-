@@ -49,20 +49,11 @@
   /* ---------- Agrandissement des images ---------- */
 
   const zoom = document.getElementById('pfZoom');
-  const header = document.querySelector('.site-header');
   let zoomFocus = null;
-
-  // La fenêtre commence juste sous la barre de navigation, qui reste ainsi visible
-  function syncNavHeight() {
-    if (header) document.documentElement.style.setProperty('--pf-nav-h', header.offsetHeight + 'px');
-  }
-  syncNavHeight();
-  window.addEventListener('resize', syncNavHeight);
 
   function openZoom(button) {
     const img = button.querySelector('img');
     if (!img || !zoom) return;
-    syncNavHeight();
     zoomFocus = button;
     const big = zoom.querySelector('img');
     big.src = img.currentSrc || img.src;
