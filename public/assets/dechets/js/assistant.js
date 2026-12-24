@@ -7,8 +7,7 @@
   const form = document.getElementById('assistantForm');
   const input = document.getElementById('assistantInput');
   const isWastePage = Boolean(document.getElementById('wasteForm'));
-  const wasteRoute = 'dechets';
-  const wasteUrl = section => `index.php?route=${wasteRoute}#${section}`;
+  const wasteUrl = section => `/espace/dechets#${section}`;
 
   function addMessage(text, sender) {
     const message = document.createElement('p');
@@ -34,14 +33,14 @@
     if (/offre|encherir|enchere|mise|ench[eè]re/.test(normalized)) {
       if (/offre|encherir|participer/.test(normalized) && !/creer|lancer|vendre|mettre/.test(normalized)) {
         return {
-          text: 'Pour faire une offre, choisissez une enchère en cours. Saisissez votre nom et un montant supérieur à la meilleure offre (ou au prix de départ), puis cliquez sur « Enchérir ». Les enchères durent 1 heure.',
+          text: 'Pour faire une offre, choisissez une enchère en cours et proposez un montant supérieur à la meilleure offre (ou au prix de départ), puis cliquez sur « Enchérir ». Les enchères durent 1 heure.',
             target: 'auctionList',
             link: { href: wasteUrl('auctionList'), label: 'Voir les enchères en cours' }
         };
       }
       if (/creer|lancer|vendre|mettre/.test(normalized)) {
         return {
-          text: 'Pour créer une enchère, indiquez le type de déchet, la quantité en kg, le prix de départ en DT et votre nom. Cliquez sur « Lancer l’enchère » : elle sera ouverte pendant 1 heure.',
+          text: 'Pour créer une enchère, choisissez un déchet que vous avez enregistré, indiquez son prix de départ en DT et cliquez sur « Lancer l’enchère ». Elle sera ouverte pendant 1 heure.',
             target: 'auctionForm',
             link: { href: wasteUrl('auctionForm'), label: 'Ouvrir le formulaire d’enchère' }
         };

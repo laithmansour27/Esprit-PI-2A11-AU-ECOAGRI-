@@ -1,37 +1,20 @@
 (function () {
-  // ----- Clés de stockage -----
-  const STORAGE_KEY = 'encheres_dechets_v1';
-  const DURATION_MS = 60 * 60 * 1000; // 1 heure
-
   // ----- État -----
   let auctions = [];
+  let wasteItems = [];
   let tickInterval = null;
 
   // ----- Helpers -----
   async function loadData() {
-    try {
-      const state = await EcoApi.state();
-      auctions = state.auctions || [];
-      (state.customWasteTypes || []).forEach(addWasteTypeOption);
-    } catch (_) {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      try {
-        auctions = stored ? JSON.parse(stored) : [];
-      } catch (e) {
-        auctions = [];
-      }
-    }
+    const state = await EcoApi.state();
+    auctions = Array.isArray(state.auctions) ? state.auctions : [];
+    wasteItems = Array.isArray(state.waste) ? state.waste : [];
     // Marquer comme terminées les enchères expirées
     auctions.forEach(a => {
       if (a.endTime <= Date.now() && a.status !== 'ended') {
         a.status = 'ended';
       }
     });
-    saveToStorage();
-  }
-
-  function saveToStorage() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(auctions));
   }
 
   function formatTime(ms) {
@@ -76,6 +59,28 @@
   const auctionListEl = document.getElementById('auctionList');
   const emptyEl = document.getElementById('emptyAuctions');
   const activeCountEl = document.getElementById('activeCount');
+  const currentUserId = String((window.DECHETS_CONFIG || {}).userId || '');
+  const wasteSelect = document.getElementById('aWasteId');
+
+  function renderWasteOptions() {
+    const selected = wasteSelect.value;
+    const listedWasteIds = new Set(auctions.map(auction => String(auction.wasteId)));
+    wasteSelect.innerHTML = '<option value="">— Sélectionner un déchet —</option>';
+
+    wasteItems.forEach(waste => {
+      const option = document.createElement('option');
+      option.value = waste.id;
+      option.textContent = `${waste.type} — ${Number(waste.quantite).toLocaleString('fr-FR')} kg` +
+        (listedWasteIds.has(String(waste.id)) ? ' — déjà aux enchères' : '');
+      option.disabled = listedWasteIds.has(String(waste.id));
+      wasteSelect.appendChild(option);
+    });
+
+    if (wasteItems.some(waste => String(waste.id) === selected)) {
+      wasteSelect.value = selected;
+    }
+    wasteSelect.disabled = wasteItems.every(waste => listedWasteIds.has(String(waste.id)));
+  }
 
   function render() {
     const sorted = [...auctions].sort((a, b) => {
@@ -89,6 +94,7 @@
     if (sorted.length === 0) {
       auctionListEl.innerHTML = '';
       emptyEl.style.display = 'block';
+      renderWasteOptions();
       return;
     }
     emptyEl.style.display = 'none';
@@ -99,6 +105,7 @@
       const isEnded = a.status === 'ended' || remaining <= 0;
       const isUrgent = !isEnded && remaining < 5 * 60 * 1000;
       const hasBid = a.bids.length > 0;
+      const isOwner = String(a.userId) === currentUserId;
       const lastBid = hasBid ? a.bids[a.bids.length - 1] : null;
       const currentPrice = hasBid ? lastBid.amount : a.startPrice;
       const bidHistory = hasBid
@@ -121,7 +128,7 @@
         <div class="auction-card ${isEnded ? 'ended' : ''} ${isEnded && hasBid ? 'winner' : ''}">
           <div class="card-header">
             <div class="card-title">
-              <i class="fas fa-leaf"></i>${a.type}
+              <i class="fas fa-leaf"></i>${escapeHtml(a.type)}
             </div>
             <span class="card-qty">${a.quantity} kg</span>
           </div>
@@ -147,23 +154,25 @@
             ? `<div class="winner-banner"><i class="fas fa-trophy"></i> Gagnant : <strong>${escapeHtml(lastBid.bidder)}</strong> — ${formatPrice(lastBid.amount)} DT</div>`
             : isEnded && !hasBid
               ? `<div class="no-winner-banner"><i class="fas fa-info-circle"></i> Aucune offre, enchère non attribuée</div>`
-              : `<form class="bid-form" data-id="${a.id}">
+              : isOwner
+                ? '<p class="current-bidder">Vous ne pouvez pas enchérir sur votre propre lot.</p>'
+                : `<form class="bid-form" data-id="${a.id}">
                    <input type="number" min="${currentPrice + 1}" step="1" placeholder="Offre min ${currentPrice + 1} DT" required>
-                   <input type="text" placeholder="Votre nom" required style="flex: 0 0 120px;">
                    <button type="submit"><i class="fas fa-gavel"></i> Enchérir</button>
                  </form>`
           }
 
-          <div class="card-actions">
+          ${isOwner ? `<div class="card-actions">
             <button class="btn-delete-auction" data-id="${a.id}" title="Supprimer l'enchère">
               <i class="fas fa-trash-alt"></i> Supprimer
             </button>
-          </div>
+          </div>` : ''}
         </div>
       `;
     });
 
     auctionListEl.innerHTML = html;
+    renderWasteOptions();
 
     // Attacher les écouteurs aux formulaires d'enchère
     auctionListEl.querySelectorAll('.bid-form').forEach(form => {
@@ -189,14 +198,8 @@
       return;
     }
 
-    const [amountInput, bidderInput] = form.querySelectorAll('input');
+    const amountInput = form.querySelector('input');
     const amount = parseFloat(amountInput.value);
-    const bidder = bidderInput.value.trim();
-
-    if (!bidder) {
-      showToast("Veuillez saisir votre nom.", true);
-      return;
-    }
 
     const lastAmount = auction.bids.length > 0
       ? auction.bids[auction.bids.length - 1].amount
@@ -209,119 +212,63 @@
 
     let bid;
     try {
-      bid = await EcoApi.bid({ id: auction.id, amount: amount, bidder: bidder, time: Date.now() });
+      bid = await EcoApi.bid({ id: auction.id, amount: amount });
     } catch (error) {
       showToast(error.message || 'Offre refusée.', true);
       return;
     }
     auction.bids.push(bid);
 
-    saveToStorage();
-    showToast(`Offre de ${formatPrice(amount)} DT par ${bidder} enregistrée !`);
+    showToast(`Offre de ${formatPrice(amount)} DT par ${bid.bidder} enregistrée !`);
     render();
   }
 
   async function deleteAuction(id) {
     if (!confirm('Supprimer définitivement cette enchère ?')) return;
-    try { await EcoApi.remove('auctions', id); } catch (_) { /* mode hors ligne */ }
+    try {
+      await EcoApi.remove('auctions', id);
+    } catch (error) {
+      showToast(error.message || 'Impossible de supprimer cette enchère.', true);
+      return;
+    }
     auctions = auctions.filter(a => a.id !== id);
-    saveToStorage();
     render();
   }
 
   // ----- Formulaire de création -----
   const auctionForm = document.getElementById('auctionForm');
-  const aType = document.getElementById('aType');
-  const aQuantite = document.getElementById('aQuantite');
   const aPrixDepart = document.getElementById('aPrixDepart');
-  const aVendeur = document.getElementById('aVendeur');
-  const CUSTOM_TYPES_KEY = 'dechets_agricoles_custom_types_v1';
-
-  function addWasteTypeOption(type) {
-    if (typeof type !== 'string' || !type.trim() || type.trim().toLowerCase() === 'autre') return;
-
-    const normalizedType = type.trim();
-    const alreadyExists = Array.from(aType.options).some(option =>
-      option.value.toLowerCase() === normalizedType.toLowerCase()
-    );
-    if (alreadyExists) return;
-
-    const option = document.createElement('option');
-    option.value = normalizedType;
-    option.textContent = normalizedType;
-    aType.insertBefore(option, aType.querySelector('option[value="Autre"]'));
-  }
-
-  function loadSavedWasteTypes() {
-    const stored = localStorage.getItem(CUSTOM_TYPES_KEY);
-    if (!stored) return;
-
-    try {
-      const types = JSON.parse(stored);
-      if (!Array.isArray(types)) throw new TypeError('Expected an array of waste type names.');
-      types.forEach(addWasteTypeOption);
-    } catch (error) {
-      console.error('Impossible de charger les types de déchets pour les enchères.', error);
-    }
-  }
-
-  window.addEventListener('ecoagri:waste-type-added', event => {
-    addWasteTypeOption(event.detail && event.detail.type);
-  });
-  loadSavedWasteTypes();
 
   auctionForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const type = aType.value;
-    const quantity = parseFloat(aQuantite.value);
+    const wasteId = wasteSelect.value;
     const startPrice = parseFloat(aPrixDepart.value);
-    const seller = aVendeur.value.trim();
 
-    if (!type) {
-      showToast("Sélectionnez un type de déchet.", true);
-      return;
-    }
-    if (isNaN(quantity) || quantity <= 0) {
-      showToast("Quantité invalide.", true);
+    if (!wasteId) {
+      showToast('Sélectionnez un déchet enregistré.', true);
       return;
     }
     if (isNaN(startPrice) || startPrice <= 0) {
       showToast("Prix de départ invalide.", true);
       return;
     }
-    if (!seller) {
-      showToast("Indiquez votre nom.", true);
-      return;
-    }
-
-    const now = Date.now();
-    const payload = {
-      type: type,
-      quantity: quantity,
-      startPrice: startPrice,
-      seller: seller,
-      startTime: now,
-      endTime: now + DURATION_MS
-    };
+    const payload = { wasteId: wasteId, startPrice: startPrice };
 
     let newAuction;
     try {
       newAuction = await EcoApi.create('auctions', payload);
-    } catch (_) {
-      newAuction = Object.assign({ id: 'A' + now + Math.random().toString(36).substring(2, 6), status: 'active', bids: [] }, payload);
+    } catch (error) {
+      showToast(error.message || 'Impossible de lancer cette enchère.', true);
+      return;
     }
     auctions.push(newAuction);
-    saveToStorage();
     render();
     showToast("Enchère lancée ! Elle se termine dans 1 heure.");
 
     // Reset
     auctionForm.reset();
-    aType.value = '';
-    aQuantite.value = '';
     aPrixDepart.value = '';
-    aVendeur.value = '';
   });
 
   // ----- Tick : mise à jour du timer et clôture -----
@@ -332,13 +279,11 @@
     auctions.forEach(a => {
       if (a.status === 'active' && a.endTime <= now) {
         a.status = 'ended';
-        EcoApi.update('auctions', { id: a.id, status: 'ended' }).catch(function () {});
         needsRender = true;
       }
     });
 
     if (needsRender) {
-      saveToStorage();
       render();
     } else {
       const cards = auctionListEl.querySelectorAll('.auction-card');
@@ -372,5 +317,14 @@
     tickInterval = setInterval(tick, 1000);
     window.addEventListener('beforeunload', () => clearInterval(tickInterval));
   }
-  boot();
+  boot().catch(error => {
+    console.error('Impossible de charger les enchères.', error);
+    showToast(error.message || 'Impossible de charger les enchères.', true);
+  });
+
+  window.addEventListener('ecoagri:waste-updated', function () {
+    loadData().then(render).catch(function (error) {
+      showToast(error.message || 'Impossible d’actualiser les déchets disponibles.', true);
+    });
+  });
 })();

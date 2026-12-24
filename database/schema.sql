@@ -162,11 +162,14 @@ CREATE TABLE commandes (
 -- ===== Module 5: Déchets agricoles =====
 -- Déchet 1-N Offre [deck]
 CREATE TABLE dechets (
-  id_dechet      INT AUTO_INCREMENT PRIMARY KEY,
-  type           VARCHAR(60) NOT NULL,
-  quantite_kg    DECIMAL(10,2) NOT NULL,
-  localisation   VARCHAR(150),
-  id_agriculteur INT NOT NULL,
+  id_dechet          INT AUTO_INCREMENT PRIMARY KEY,
+  type               VARCHAR(60) NOT NULL,
+  quantite_kg        DECIMAL(10,2) NOT NULL,
+  localisation       VARCHAR(150),
+  date_enregistrement DATE NULL,
+  statut             VARCHAR(40) NOT NULL DEFAULT 'En attente',
+  id_agriculteur     INT NOT NULL,
+  INDEX idx_dechets_agriculteur (id_agriculteur),
   FOREIGN KEY (id_agriculteur) REFERENCES agriculteurs(id_user)
 ) ENGINE=InnoDB;
 
@@ -179,6 +182,63 @@ CREATE TABLE offres (
   id_dechet        INT NOT NULL,
   FOREIGN KEY (id_acheteur) REFERENCES agriculteurs(id_user) ON DELETE SET NULL,
   FOREIGN KEY (id_dechet)   REFERENCES dechets(id_dechet) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE types_dechets (
+  id_type_dechet INT AUTO_INCREMENT PRIMARY KEY,
+  nom            VARCHAR(60) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE entreprises_traitement (
+  id_entreprise INT AUTO_INCREMENT PRIMARY KEY,
+  nom           VARCHAR(150) NOT NULL,
+  specialites   VARCHAR(255) NOT NULL,
+  region        VARCHAR(150),
+  telephone     VARCHAR(30),
+  email         VARCHAR(150),
+  adresse       VARCHAR(255),
+  actif         TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE suivis_dechets (
+  id_suivi             INT AUTO_INCREMENT PRIMARY KEY,
+  id_dechet            INT NOT NULL UNIQUE,
+  id_entreprise        INT NULL,
+  filiere              VARCHAR(60) NOT NULL,
+  responsable_id_user  INT NULL,
+  date_limite          DATE NOT NULL,
+  lieu_stockage        VARCHAR(255),
+  organisme_traitement VARCHAR(150),
+  statut               VARCHAR(30) NOT NULL DEFAULT 'Planifié',
+  date_collecte        DATE NULL,
+  FOREIGN KEY (id_dechet)           REFERENCES dechets(id_dechet) ON DELETE CASCADE,
+  FOREIGN KEY (id_entreprise)       REFERENCES entreprises_traitement(id_entreprise) ON DELETE SET NULL,
+  FOREIGN KEY (responsable_id_user) REFERENCES utilisateurs(id_user) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE encheres_dechets (
+  id_enchere      INT AUTO_INCREMENT PRIMARY KEY,
+  id_dechet       INT NOT NULL UNIQUE,
+  prix_depart     DECIMAL(10,2) NOT NULL,
+  vendeur         VARCHAR(100) NOT NULL,
+  start_ms        BIGINT UNSIGNED NOT NULL,
+  end_ms          BIGINT UNSIGNED NOT NULL,
+  statut          ENUM('active','ended') NOT NULL DEFAULT 'active',
+  id_agriculteur  INT NOT NULL,
+  INDEX idx_encheres_dechets_fin (end_ms),
+  FOREIGN KEY (id_dechet) REFERENCES dechets(id_dechet) ON DELETE CASCADE,
+  FOREIGN KEY (id_agriculteur) REFERENCES agriculteurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE offres_encheres_dechets (
+  id_offre       INT AUTO_INCREMENT PRIMARY KEY,
+  id_enchere     INT NOT NULL,
+  montant        DECIMAL(10,2) NOT NULL,
+  time_ms        BIGINT UNSIGNED NOT NULL,
+  id_agriculteur INT NOT NULL,
+  INDEX idx_offres_encheres_dechets_montant (id_enchere, montant),
+  FOREIGN KEY (id_enchere) REFERENCES encheres_dechets(id_enchere) ON DELETE CASCADE,
+  FOREIGN KEY (id_agriculteur) REFERENCES agriculteurs(id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ===== Module 6: Conseils et alertes =====

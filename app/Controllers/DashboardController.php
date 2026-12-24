@@ -50,6 +50,10 @@ class DashboardController extends GeneralController
             redirect('/espace/parcelles');
         }
 
+        if ($key === 'dechets' && isset($modules['dechets'])) {
+            redirect('/espace/dechets');
+        }
+
         if (!isset($modules[$key])) {
             http_response_code(403);
 
@@ -185,9 +189,12 @@ class DashboardController extends GeneralController
                 'SELECT
                     type AS Type,
                     quantite_kg AS `Quantité (kg)`,
-                    localisation AS Localisation
+                    localisation AS Localisation,
+                    date_enregistrement AS Date,
+                    statut AS Statut
                  FROM dechets
-                 WHERE id_agriculteur = ?',
+                 WHERE id_agriculteur = ?
+                 ORDER BY id_dechet DESC',
                 [$user['id_user']],
             ],
 

@@ -1,44 +1,11 @@
 (function () {
-  // ----- Stockage local -----
-  const STORAGE_KEY = 'dechets_agricoles_v1';
-  const CUSTOM_TYPES_KEY = 'dechets_agricoles_custom_types_v1';
-
-  // Données par défaut (exemples pour initialiser si vide)
-  const defaultWaste = [
-    { id: '1', type: 'Déchets verts', quantite: 250, date: '2025-03-10', statut: 'Tri' },
-    { id: '2', type: 'Résidus de culture', quantite: 180, date: '2025-03-12', statut: 'Recyclage' },
-    { id: '3', type: 'Fumier / lisier', quantite: 520, date: '2025-03-08', statut: 'Valorisation' },
-    { id: '4', type: 'Déchets plastiques', quantite: 45, date: '2025-03-14', statut: 'En attente' },
-    { id: '5', type: 'Emballages', quantite: 32, date: '2025-03-15', statut: 'Tri' }
-  ];
-
   let wasteList = [];
   let customTypes = [];
 
   async function loadData() {
-    try {
-      const state = await EcoApi.state();
-      wasteList = state.waste || [];
-      if (state.customWasteTypes && state.customWasteTypes.length) {
-        localStorage.setItem(CUSTOM_TYPES_KEY, JSON.stringify(state.customWasteTypes));
-      }
-    } catch (_) {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        try {
-          wasteList = JSON.parse(stored);
-        } catch (e) {
-          wasteList = [...defaultWaste];
-        }
-      } else {
-        wasteList = [...defaultWaste];
-      }
-    }
-    saveToStorage();
-  }
-
-  function saveToStorage() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(wasteList));
+    const state = await EcoApi.state();
+    wasteList = Array.isArray(state.waste) ? state.waste : [];
+    customTypes = Array.isArray(state.customWasteTypes) ? state.customWasteTypes : [];
   }
 
   // ----- Éléments du DOM -----
@@ -75,29 +42,7 @@
   }
 
   function loadCustomTypes() {
-    const stored = localStorage.getItem(CUSTOM_TYPES_KEY);
-    if (!stored) return;
-
-    try {
-      const parsed = JSON.parse(stored);
-      if (!Array.isArray(parsed) || parsed.some(type => typeof type !== 'string')) {
-        throw new TypeError('Expected an array of custom waste type names.');
-      }
-
-      const seen = new Set();
-      customTypes = parsed
-        .map(type => type.trim())
-        .filter(type => {
-          const normalized = type.toLowerCase();
-          if (!normalized || seen.has(normalized)) return false;
-          seen.add(normalized);
-          return true;
-        });
-    } catch (error) {
-      console.error('Impossible de charger les types de déchets personnalisés.', error);
-      customTypes = [];
-    }
-
+    customTypes = customTypes.filter(type => typeof type === 'string' && type.trim());
     customTypes.forEach(addCustomTypeOption);
   }
 
@@ -107,10 +52,9 @@
     );
     if (existingOption) return existingOption.value;
 
+    await EcoApi.saveWasteType(type);
     customTypes.push(type);
-    localStorage.setItem(CUSTOM_TYPES_KEY, JSON.stringify(customTypes));
     addCustomTypeOption(type);
-    try { await EcoApi.saveWasteType(type); } catch (_) { /* mode hors ligne */ }
     return type;
   }
 
@@ -226,18 +170,27 @@
     const statuts = ['En attente', 'Tri', 'Recyclage', 'Valorisation'];
     const currentIndex = statuts.indexOf(item.statut);
     const nextIndex = (currentIndex + 1) % statuts.length;
-    item.statut = statuts[nextIndex];
-    try { await EcoApi.update('waste', { id: id, statut: item.statut }); } catch (_) { /* mode hors ligne */ }
-    saveToStorage();
-    renderTable();
+    const statut = statuts[nextIndex];
+    try {
+      await EcoApi.update('waste', { id: id, statut: statut });
+      item.statut = statut;
+      renderTable();
+    } catch (error) {
+      alert(error.message || 'Impossible de modifier le statut.');
+    }
   }
 
   async function deleteWaste(id) {
     if (confirm('Confirmer la suppression de cet enregistrement ?')) {
-      try { await EcoApi.remove('waste', id); } catch (_) { /* mode hors ligne */ }
+      try {
+        await EcoApi.remove('waste', id);
+      } catch (error) {
+        alert(error.message || 'Impossible de supprimer ce déchet.');
+        return;
+      }
       wasteList = wasteList.filter(w => w.id !== id);
-      saveToStorage();
       renderTable();
+      window.dispatchEvent(new CustomEvent('ecoagri:waste-updated'));
     }
   }
 
@@ -287,6 +240,10 @@
       alert('Veuillez sélectionner un type de déchet.');
       return;
     }
+    if (isNaN(quantite) || quantite <= 0) {
+      alert('Veuillez saisir une quantité valide (supérieure à 0).');
+      return;
+    }
     if (selectedType === 'Autre') {
       type = customTypeInput.value.trim();
       if (!type || type.toLowerCase() === 'autre') {
@@ -294,24 +251,22 @@
         return;
       }
     }
-    if (isNaN(quantite) || quantite <= 0) {
-      alert('Veuillez saisir une quantité valide (supérieure à 0).');
-      return;
-    }
-    if (selectedType === 'Autre') {
-      type = await rememberCustomType(type);
-    }
 
     const payload = { type: type, quantite: quantite, date: date, statut: statut };
     let newWaste;
     try {
+      if (selectedType === 'Autre') {
+        type = await rememberCustomType(type);
+        payload.type = type;
+      }
       newWaste = await EcoApi.create('waste', payload);
-    } catch (_) {
-      newWaste = Object.assign({ id: Date.now().toString() + Math.random().toString(36).substring(2, 6) }, payload);
+    } catch (error) {
+      alert(error.message || 'Impossible d’enregistrer ce déchet.');
+      return;
     }
     wasteList.push(newWaste);
-    saveToStorage();
     renderTable();
+    window.dispatchEvent(new CustomEvent('ecoagri:waste-updated'));
     window.dispatchEvent(new CustomEvent('ecoagri:waste-type-added', {
       detail: { type: newWaste.type }
     }));
@@ -332,5 +287,8 @@
     updateCustomTypeField();
     renderTable();
   }
-  boot();
+  boot().catch(error => {
+    console.error('Impossible de charger les déchets agricoles.', error);
+    alert(error.message || 'Impossible de charger les déchets agricoles.');
+  });
 })();
