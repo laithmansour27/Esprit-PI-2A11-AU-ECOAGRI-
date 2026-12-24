@@ -1,0 +1,272 @@
+/* ECOAGRI - Gestion des utilisateurs : styles propres à la page.
+ * Tout est scopé pour ne pas écraser le shell commun (style.css). */
+
+.dashboard-main.users-page { padding-bottom: 2.5rem; }
+
+.users-page .page-header { margin-bottom: 1.6rem; }
+.users-page .page-header h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  margin-bottom: .4rem;
+  color: var(--dark);
+}
+.users-page .page-header .intro { margin-bottom: 0; }
+
+.users-page .content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.users-page .card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.6rem;
+  box-shadow: 0 8px 20px -12px rgba(32, 55, 42, .18);
+}
+
+.users-page .card-title {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 1.2rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid var(--line);
+}
+.users-page .card-title i { color: var(--green); }
+.users-page .count-badge {
+  margin-left: auto;
+  background: var(--green);
+  color: #fff;
+  padding: .2rem .7rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.users-page .field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.users-page .field {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-bottom: 1rem;
+}
+.users-page .field label {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+.users-page .field label small { font-weight: 500; color: var(--muted); }
+.users-page .field input,
+.users-page .field select {
+  width: 100%;
+  padding: .72rem .8rem;
+  border: 1px solid #cfdec5;
+  border-radius: 10px;
+  background: #f9fdf7;
+  font: inherit;
+  font-size: .92rem;
+  color: var(--dark);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.users-page .field input:focus,
+.users-page .field select:focus {
+  border-color: var(--green);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(76, 139, 76, .15);
+}
+
+.users-page .btn-primary {
+  width: 100%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  background: var(--green);
+  color: #fff;
+  border: 1px solid var(--green);
+  padding: .82rem 1rem;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: .4rem;
+  transition: background .2s ease, transform .2s ease;
+}
+.users-page .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+.users-page .table-responsive { overflow-x: auto; }
+.users-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+.users-page th {
+  background: #eef5e8;
+  color: var(--dark);
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+  padding: .85rem 1rem;
+  border-bottom: 2px solid #d4e6c8;
+}
+.users-page td {
+  padding: .85rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.users-page tbody tr:hover td { background: #f9fbf8; }
+
+.users-page .user-cell {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.users-page .avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4c8b4c, #2e6b2e);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: .85rem;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.users-page .user-name { font-weight: 700; color: var(--dark); }
+.users-page .user-date { font-size: .8rem; color: var(--muted); }
+.users-page .email-cell { font-size: .85rem; color: var(--dark); }
+.users-page .phone-cell { font-size: .8rem; color: var(--muted); }
+
+.users-page .role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .28rem .75rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.users-page .role-agriculteur { background: #d1e7dd; color: #0f5132; }
+.users-page .role-conseiller { background: #cfe2ff; color: #084298; }
+.users-page .role-acheteur { background: #fff3cd; color: #856404; }
+.users-page .role-admin { background: #f8d7da; color: #842029; }
+
+.users-page .action-buttons { display: flex; gap: .35rem; }
+.users-page .btn-icon {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: .4rem .55rem;
+  border-radius: 8px;
+  font-size: .9rem;
+  transition: background .15s ease;
+}
+.users-page .btn-icon.edit { color: var(--green); }
+.users-page .btn-icon.edit:hover { background: var(--green-soft); }
+.users-page .btn-icon.delete { color: #b02a37; }
+.users-page .btn-icon.delete:hover { background: #f8d7da; }
+
+.users-page .empty-message {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.users-page .empty-message i {
+  font-size: 2.2rem;
+  margin-bottom: .7rem;
+  color: #9fbea6;
+}
+
+/* Modale : hors de .dashboard-main pour que position:fixed fonctionne. */
+#editUserModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .5);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(3px);
+}
+#editUserModal.active { display: flex; }
+#editUserModal .modal-content {
+  background: #fff;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .2);
+  overflow: hidden;
+  animation: modalIn .3s ease;
+}
+@keyframes modalIn {
+  from { transform: scale(.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+#editUserModal .modal-header {
+  padding: 1.1rem 1.5rem;
+  background: var(--green-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+#editUserModal .modal-header h2 {
+  font-size: 1.1rem;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+}
+#editUserModal .modal-header h2 i { color: var(--green); }
+#editUserModal .close-btn {
+  background: transparent;
+  border: 0;
+  font-size: 1.7rem;
+  color: var(--muted);
+  cursor: pointer;
+  line-height: 1;
+}
+#editUserModal .modal-body {
+  padding: 1.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+#editUserModal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .8rem;
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+#editUserModal .btn-secondary {
+  background: transparent;
+  color: var(--muted);
+  border: 2px solid #cfdec5;
+  padding: .7rem 1.25rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#editUserModal .btn-secondary:hover { background: var(--green-soft); color: var(--dark); }
+#editUserModal .btn-primary { width: auto; margin-top: 0; }
+
+@media (max-width: 640px) {
+  .users-page .field-row { grid-template-columns: 1fr; }
+  .users-page .card { padding: 1.1rem; }
+}

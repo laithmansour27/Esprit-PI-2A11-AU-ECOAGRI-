@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion | ECOAGRI</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <div class="app-shell">
+    <header class="site-header container">
+      <a class="brand" href="./index.html" aria-label="ECOAGRI accueil"><img src="./logo.svg" width="29" height="36" alt="Logo ECOAGRI"><span>ecoagri.</span></a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav-list">
+          <li><a href="./index.html">Accueil</a></li>
+          <li><a href="./register.html">Créer un compte</a></li>
+        </ul>
+      </nav>
+      <a class="button small" href="./register.html">Créer un compte</a>
+    </header>
+
+    <main id="main" class="main-content">
+      <section class="auth-section container" aria-labelledby="login-title">
+        <div class="auth-story">
+          <p class="eyebrow">BIENVENUE CHEZ ECOAGRI</p>
+          <h1 id="login-title">Votre terre.<br><em>Votre espace.</em></h1>
+          <p>Connectez-vous avec le compte que vous venez de créer pour accéder à votre espace.</p>
+          <img src="./landscape.svg" alt="Illustration paysage agricole">
+        </div>
+        <article class="auth-card panel">
+          <span class="module-icon" aria-hidden="true">&#128274;</span>
+          <h2>Connexion</h2>
+          <p id="loginNotice" class="notice notice-success hidden" role="status"></p>
+          <p id="loginError" class="notice notice-error hidden" role="alert"></p>
+          <form id="loginForm" novalidate>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required minlength="6"></div>
+            <button class="button" type="submit">Se connecter &rarr;</button>
+          </form>
+          <p class="auth-switch">Pas encore de compte ? <a href="./register.html">Créer un compte</a></p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom"><span>&copy; 2026 ECOAGRI</span><span>La terre nous relie.</span></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const USERS_KEY = 'ecoagri_users';
+      const CURRENT_KEY = 'ecoagri_current_user';
+      const form = document.getElementById('loginForm');
+      const emailEl = document.getElementById('email');
+      const passEl = document.getElementById('password');
+      const errEl = document.getElementById('loginError');
+      const noticeEl = document.getElementById('loginNotice');
+
+      function getUsers() {
+        try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; }
+      }
+      function showError(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); noticeEl.classList.add('hidden'); }
+      function clearMessages() { errEl.textContent = ''; errEl.classList.add('hidden'); }
+
+      if (sessionStorage.getItem('ecoagri_registered') === '1') {
+        noticeEl.textContent = 'Compte créé avec succès. Connectez-vous avec votre nouvel email et mot de passe.';
+        noticeEl.classList.remove('hidden');
+        sessionStorage.removeItem('ecoagri_registered');
+        const lastEmail = sessionStorage.getItem('ecoagri_last_email');
+        if (lastEmail) { emailEl.value = lastEmail; sessionStorage.removeItem('ecoagri_last_email'); passEl.focus(); }
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        clearMessages();
+        const email = emailEl.value.trim().toLowerCase();
+        const password = passEl.value;
+        if (!email || !password) { showError('Veuillez saisir votre email et votre mot de passe.'); return; }
+
+        if (window.location.protocol === 'file:') {
+          showError('Ouvrez cette page via XAMPP : http://localhost/ecoagri3/login.html (pas en double-cliquant le fichier).');
+          return;
+        }
+
+        // Try DB/PHP auth first
+        try {
+          const res = await fetch('./login_auth.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json().catch(() => null);
+          if (data && data.ok) {
+            localStorage.setItem(CURRENT_KEY, JSON.stringify({ email, nom: (data.user && data.user.nom) || '', role: (data.user && data.user.role) || '' }));
+            window.location.href = data.redirect || './dashboard.php';
+            return;
+          }
+          if (data && !data.ok && data.error) {
+            showError(data.error);
+            return;
+          }
+          showError('Reponse serveur invalide. Verifiez qu\'Apache/PHP est demarre.');
+          return;
+        } catch (_) {
+          showError('Serveur indisponible. Demarrez Apache/MySQL dans XAMPP et ouvrez http://localhost/ecoagri3/login.html.');
+          return;
+        }
+
+        const users = getUsers();
+        const user = users.find(function (u) { return u.email === email && u.password === password; });
+        if (!user) { showError('Email ou mot de passe incorrect. Si vous venez de créer un compte, vérifiez vos informations.'); return; }
+        localStorage.setItem(CURRENT_KEY, JSON.stringify({ email: user.email, prenom: user.prenom, nom: user.nom, role: user.role }));
+        window.location.href = './dashboard.html';
+      });
+    })();
+  </script>
+</body>
+</html>

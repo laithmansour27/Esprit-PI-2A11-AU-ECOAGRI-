@@ -1,0 +1,128 @@
+/* ECOAGRI - Vue d'ensemble : styles propres au tableau de bord.
+ * Tout est scopé sous .dashboard-view pour ne pas écraser le shell commun. */
+
+.dashboard-main.dashboard-view { padding-bottom: 2.5rem; }
+
+.dashboard-view .welcome-section { margin-bottom: 1.8rem; }
+.dashboard-view .welcome-section h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  margin-bottom: .4rem;
+  color: var(--dark);
+}
+.dashboard-view .welcome-section .intro { margin-bottom: 0; }
+
+/* Indicateurs */
+.dashboard-view .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2.2rem;
+}
+.dashboard-view .kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(32, 55, 42, .025);
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  animation: rise-in .55s both;
+}
+.dashboard-view .kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: #cbd9c9;
+}
+.dashboard-view .kpi-card:nth-child(2) { animation-delay: .08s; }
+.dashboard-view .kpi-card:nth-child(3) { animation-delay: .16s; }
+.dashboard-view .kpi-card:nth-child(4) { animation-delay: .24s; }
+
+.dashboard-view .kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+.dashboard-view .kpi-info { min-width: 0; }
+.dashboard-view .kpi-info .muted {
+  margin: 0 0 .15rem;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.dashboard-view .kpi-info h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--dark);
+}
+
+/* Accès rapide */
+.dashboard-view .section-title {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+.dashboard-view .section-title i { color: var(--green); }
+
+.dashboard-view .module-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.dashboard-view .module-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  animation: rise-in .55s both;
+}
+.dashboard-view .module-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: #9fbea6;
+}
+.dashboard-view .module-card:nth-child(2) { animation-delay: .06s; }
+.dashboard-view .module-card:nth-child(3) { animation-delay: .12s; }
+.dashboard-view .module-card:nth-child(4) { animation-delay: .18s; }
+.dashboard-view .module-card:nth-child(5) { animation-delay: .24s; }
+.dashboard-view .module-card:nth-child(6) { animation-delay: .3s; }
+
+.dashboard-view .module-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.dashboard-view .module-icon--market { background: #fff3cd; color: #856404; }
+.dashboard-view .module-icon--parcelles { background: #d1e7dd; color: #0f5132; }
+.dashboard-view .module-icon--irrigation { background: #cfe2ff; color: #084298; }
+.dashboard-view .module-icon--equipements { background: #e2e3e5; color: #41464b; }
+.dashboard-view .module-icon--dechets { background: #f8d7da; color: #842029; }
+.dashboard-view .module-icon--conseils { background: #f0f7ea; color: #2e6b2e; }
+
+.dashboard-view .module-text { min-width: 0; }
+.dashboard-view .module-text h3 { margin-bottom: .25rem; font-size: 1.05rem; }
+.dashboard-view .module-text p { margin: 0; font-size: .85rem; color: var(--muted); line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .dashboard-view .kpi-grid,
+  .dashboard-view .module-grid { grid-template-columns: 1fr; }
+}

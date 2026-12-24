@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module | ECOAGRI</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="dashboard-body">
+    <aside class="sidebar" aria-label="Navigation laterale">
+    <a class="brand" href="./index.html" aria-label="ECOAGRI accueil"><img src="./logo.svg" width="29" height="36" alt="Logo ECOAGRI"><span>ecoagri.</span></a>
+    <p class="sidebar-label">MON ESPACE</p>
+    <nav aria-label="Navigation de l'espace">
+      <ul class="nav-list" style="flex-direction:column;gap:.25rem;">
+        <li><a href="./index.html"><span>Accueil</span></a></li>
+        <li><a href="./dashboard.html"><span>Vue D'ensemble</span></a></li>
+        <li><a href="./parcelles.html"><span>Parcelles et Cultures</span></a></li>
+        <li><a href="./irrigation.html"><span>Irrigation</span></a></li>
+        <li><a href="./marketplace.html"><span>Marketplace</span></a></li>
+        <li><a href="./dechets.html"><span>Dechets Agricoles</span></a></li>
+        <li><a href="./conseils.html"><span>Conseils et Alertes</span></a></li>
+        <li><a href="./users.html"><span>utilisateurs</span></a></li>
+        <li><a href="./equipements.html"><span>Equipements</span></a></li>
+        <li><a href="./profile.html"><span>Profil</span></a></li>
+        <li><a href="./index.html" class="logout"><span>Se deconnecter</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+  <div class="dashboard-shell">
+    <header class="dashboard-header">
+      <span>Espace de gestion <span class="muted">/ Module</span></span>
+      <a class="profile" href="./profile.html"><div><strong>Utilisateur</strong><small>Agriculteur</small></div><span class="avatar">U</span></a>
+    </header>
+    <main class="dashboard-main" id="main">
+      <p class="eyebrow">MODULE</p>
+      <h1>Module</h1>
+      <p class="intro">Aperçu statique des informations du module.</p>
+      <section class="panel data-panel" aria-labelledby="records-title">
+        <div class="table-toolbar"><div><h2 id="records-title">Enregistrements</h2><p class="muted">3 éléments</p></div></div>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th scope="col">Nom</th><th scope="col">Type</th><th scope="col">Statut</th></tr></thead>
+            <tbody>
+              <tr><td>Élément A</td><td>Exemple</td><td>Actif</td></tr>
+              <tr><td>Élément B</td><td>Exemple</td><td>Actif</td></tr>
+              <tr><td>Élément C</td><td>Exemple</td><td>En attente</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+
+

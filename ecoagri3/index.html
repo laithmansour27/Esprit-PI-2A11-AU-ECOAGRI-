@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECOAGRI | Accueil</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <div class="app-shell">
+    <header class="site-header container">
+      <a class="brand" href="./index.html" aria-label="ECOAGRI accueil"><img src="./logo.svg" width="29" height="36" alt="Logo ECOAGRI"><span>ecoagri.</span></a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav-list">
+          <li><a class="active" aria-current="page" href="./index.html">Accueil</a></li>
+          <li><a href="#auth-access">Marketplace</a></li>
+          <li><a href="./login.html">Connexion</a></li>
+        </ul>
+      </nav>
+      <a class="button small" href="./register.html">Creer un compte</a>
+    </header>
+
+    <main id="main" class="main-content">
+      <section class="hero container">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span> LA TERRE NOUS RELIE</div>
+          <h1>Cultivons mieux.<br>Preservons <em>demain.</em></h1>
+          <p>Une plateforme simple et moderne pour explorer la marketplace, suivre les parcelles et gerer l'activite agricole.</p>
+          <div class="actions">
+            <a class="button" href="./register.html">Rejoindre la communaute</a>
+            <a class="text-link" href="#auth-access">Explorer la marketplace &rarr;</a>
+          </div>
+        </div>
+        <div class="hero-art"><img class="landscape" src="./landscape.svg" alt="Paysage agricole illustre"></div>
+      </section>
+      <section class="section container">
+        <div class="section-heading"><div><div class="eyebrow">FONCTIONNALITES</div><h2>Une plateforme agricole claire et moderne.</h2></div><p>Decouvrez les espaces principaux d'ECOAGRI.</p></div>
+        <div class="module-grid">
+          <article class="panel" style="padding:24px;"><h3>Marketplace</h3><p class="muted">Achetez et vendez des produits agricoles en toute simplicite.</p><a class="text-link" href="#auth-access">Explorer &rarr;</a></article>
+          <article class="panel" style="padding:24px;"><h3>Parcelles &amp; cultures</h3><p class="muted">Visualisez vos parcelles, cultures et informations d'exploitation.</p><a class="text-link" href="#auth-access">Voir &rarr;</a></article>
+          <article class="panel" style="padding:24px;"><h3>Tableau de bord</h3><p class="muted">Consultez une vue d'ensemble claire de votre activite agricole.</p><a class="text-link" href="#auth-access">Ouvrir &rarr;</a></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bottom"><span>&copy; 2026 ECOAGRI</span><span>La terre nous relie.</span></div>
+    </footer>
+  </div>
+
+  <div id="auth-access" class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-access-title">
+    <a href="#" class="modal-backdrop" aria-label="Fermer"></a>
+    <div class="modal-card panel">
+      <a href="#" class="modal-close" aria-label="Fermer">&times;</a>
+      <p class="eyebrow">ACCES</p>
+      <h2 id="auth-access-title">Acceder a votre espace</h2>
+      <p class="muted">Choisissez une option pour continuer.</p>
+      <div class="modal-actions">
+        <a class="button" href="./register.html">Creer un compte</a>
+        <a class="button button-outline" href="./login.html">Se connecter</a>
+      </div>
+      <p class="auth-switch">Deja un compte ? <a href="./login.html">Connectez-vous</a></p>
+    </div>
+  </div>
+</body>
+</html>
