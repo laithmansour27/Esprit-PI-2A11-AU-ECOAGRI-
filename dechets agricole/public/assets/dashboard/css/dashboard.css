@@ -1,0 +1,268 @@
+/* ECOAGRI - Vue d'ensemble : styles propres au tableau de bord.
+ * Tout est scopé sous .dashboard-view pour ne pas écraser le shell commun. */
+
+.dashboard-main.dashboard-view { padding-bottom: 2.5rem; }
+
+.dashboard-view .welcome-section { margin-bottom: 1.8rem; }
+.dashboard-view .welcome-section h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  margin-bottom: .4rem;
+  color: var(--dark);
+}
+.dashboard-view .welcome-section .intro { margin-bottom: 0; }
+
+/* Indicateurs */
+.dashboard-view .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2.2rem;
+}
+.dashboard-view .kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(32, 55, 42, .025);
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  animation: rise-in .55s both;
+}
+.dashboard-view .kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: #cbd9c9;
+}
+.dashboard-view .kpi-card:nth-child(2) { animation-delay: .08s; }
+.dashboard-view .kpi-card:nth-child(3) { animation-delay: .16s; }
+.dashboard-view .kpi-card:nth-child(4) { animation-delay: .24s; }
+
+.dashboard-view .kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+.dashboard-view .kpi-info { min-width: 0; }
+.dashboard-view .kpi-info .muted {
+  margin: 0 0 .15rem;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.dashboard-view .kpi-info h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--dark);
+}
+
+/* Accès rapide */
+.dashboard-view .section-title {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+.dashboard-view .section-title i { color: var(--green); }
+
+.dashboard-view .module-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.dashboard-view .module-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  animation: rise-in .55s both;
+}
+.dashboard-view .module-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: #9fbea6;
+}
+.dashboard-view .module-card:nth-child(2) { animation-delay: .06s; }
+.dashboard-view .module-card:nth-child(3) { animation-delay: .12s; }
+.dashboard-view .module-card:nth-child(4) { animation-delay: .18s; }
+.dashboard-view .module-card:nth-child(5) { animation-delay: .24s; }
+.dashboard-view .module-card:nth-child(6) { animation-delay: .3s; }
+
+.dashboard-view .module-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.dashboard-view .module-icon--market { background: #fff3cd; color: #856404; }
+.dashboard-view .module-icon--parcelles { background: #d1e7dd; color: #0f5132; }
+.dashboard-view .module-icon--irrigation { background: #cfe2ff; color: #084298; }
+.dashboard-view .module-icon--equipements { background: #e2e3e5; color: #41464b; }
+.dashboard-view .module-icon--dechets { background: #f8d7da; color: #842029; }
+.dashboard-view .module-icon--conseils { background: #f0f7ea; color: #2e6b2e; }
+
+.dashboard-view .module-text { min-width: 0; }
+.dashboard-view .module-text h3 { margin-bottom: .25rem; font-size: 1.05rem; }
+.dashboard-view .module-text p { margin: 0; font-size: .85rem; color: var(--muted); line-height: 1.45; }
+
+.dashboard-view .user-roles-panel {
+  margin-bottom: 2rem;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(32, 55, 42, .035);
+  animation: rise-in .55s .12s both;
+}
+.dashboard-view .user-roles-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.3rem;
+}
+.dashboard-view .user-roles-heading .eyebrow { margin-bottom: .35rem; }
+.dashboard-view .user-roles-heading h2 { margin: 0; font-size: 1.3rem; }
+.dashboard-view .user-roles-total {
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: .82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.dashboard-view .user-roles-content {
+  display: grid;
+  grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+.dashboard-view .user-roles-chart {
+  display: grid;
+  place-items: center;
+  width: min(230px, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--user-roles-chart);
+  animation: user-chart-enter .7s .2s both;
+}
+.dashboard-view .user-roles-chart-center {
+  display: flex;
+  width: 62%;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(32, 55, 42, .1);
+}
+.dashboard-view .user-roles-chart-center strong { color: var(--dark); font-size: 2rem; line-height: 1.1; }
+.dashboard-view .user-roles-chart-center span { color: var(--muted); font-size: .76rem; font-weight: 600; }
+.dashboard-view .user-roles-table { width: 100%; border-collapse: collapse; }
+.dashboard-view .user-roles-table th,
+.dashboard-view .user-roles-table td { padding: .75rem .65rem; border-bottom: 1px solid var(--line); text-align: left; }
+.dashboard-view .user-roles-table th { color: var(--muted); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+.dashboard-view .user-roles-table td { color: var(--dark); font-size: .88rem; font-weight: 600; }
+.dashboard-view .user-roles-table tr:last-child td { border-bottom: 0; }
+.dashboard-view .user-role-dot {
+  display: inline-block;
+  width: .65rem;
+  height: .65rem;
+  margin-right: .55rem;
+  border-radius: 50%;
+  background: var(--role-color);
+  vertical-align: middle;
+}
+.dashboard-view .auction-winners-panel {
+  margin-bottom: 2rem;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(32, 55, 42, .035);
+  animation: rise-in .55s .18s both;
+}
+.dashboard-view .auction-winners-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.dashboard-view .auction-winners-heading .eyebrow { margin-bottom: .35rem; }
+.dashboard-view .auction-winners-heading h2 { margin: 0; font-size: 1.3rem; }
+.dashboard-view .auction-winners-total {
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  background: #f0f7ea;
+  color: #2e6b2e;
+  font-size: .82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.dashboard-view .auction-winners-table-wrap { overflow-x: auto; }
+.dashboard-view .auction-winners-table { width: 100%; border-collapse: collapse; }
+.dashboard-view .auction-winners-table th,
+.dashboard-view .auction-winners-table td {
+  padding: .8rem .65rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.dashboard-view .auction-winners-table th {
+  color: var(--muted);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.dashboard-view .auction-winners-table td { color: var(--dark); font-size: .86rem; font-weight: 600; }
+.dashboard-view .auction-winners-table tr:last-child td { border-bottom: 0; }
+.dashboard-view .auction-demo-badge {
+  display: inline-block;
+  margin-left: .4rem;
+  padding: .15rem .45rem;
+  border-radius: 999px;
+  background: #fff3cd;
+  color: #765900;
+  font-size: .65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.dashboard-view .auction-winners-empty { margin: 0; color: var(--muted); font-size: .9rem; }
+
+@keyframes user-chart-enter {
+  from { opacity: 0; transform: scale(.88) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@media (max-width: 640px) {
+  .dashboard-view .kpi-grid,
+  .dashboard-view .module-grid { grid-template-columns: 1fr; }
+  .dashboard-view .user-roles-content { grid-template-columns: 1fr; }
+  .dashboard-view .user-roles-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-view .auction-winners-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-view .user-roles-table th,
+  .dashboard-view .user-roles-table td,
+  .dashboard-view .auction-winners-table th,
+  .dashboard-view .auction-winners-table td { padding: .65rem .35rem; font-size: .78rem; }
+}
