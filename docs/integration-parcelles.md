@@ -72,9 +72,9 @@ Le code des modules de Sami et Ons n'est pas modifié. Seuls ces points de racco
 - **Base commune déjà installée** : exécuter une fois `database/migrations/2026-12-21-integration-parcelles.sql`. Les données existantes sont conservées. Sans cette migration, la page Parcelles et le tableau de bord ne peuvent pas lire les parcelles.
 - **Données de démonstration** (facultatif) : `database/seeds/parcelles-demo.sql`.
 
-La connexion se règle dans `app/config/config.php`, qui n'est pas versionné. Pour
-créer ce fichier, copiez `app/config/config.example.php` vers
-`app/config/config.php`, puis adaptez les identifiants de la base :
+En l'absence de `app/config/config.php`, l'application utilise automatiquement
+`app/config/config.example.php`, avec les paramètres de développement XAMPP. Pour
+personnaliser la connexion, copiez le fichier d'exemple puis modifiez les identifiants :
 
 ```bat
 copy app\config\config.example.php app\config\config.php

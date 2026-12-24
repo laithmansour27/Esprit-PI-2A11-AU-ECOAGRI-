@@ -16,8 +16,11 @@ spl_autoload_register(static function (string $class): void {
 
 $configFile = __DIR__ . '/config/config.php';
 if (!is_file($configFile)) {
+    $configFile = __DIR__ . '/config/config.example.php';
+}
+if (!is_file($configFile)) {
     http_response_code(500);
-    exit('Configuration manquante : app/config/config.php');
+    exit('Configuration manquante : app/config/config.php ou app/config/config.example.php');
 }
 $GLOBALS['config'] = require $configFile;
 
