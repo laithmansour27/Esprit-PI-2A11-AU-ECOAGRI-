@@ -33,3 +33,13 @@ Le module réutilise la table commune `dechets` et préserve la table `offres`
 du marketplace. La migration ajoute les champs de suivi et les tables de
 traitement et d’enchères sans importer la base autonome ni toucher aux autres
 modules.
+
+INTÉGRATION DU MARKETPLACE
+
+Après l’import de `database/schema.sql` et la configuration de
+`app/config/config.php`, exécuter une fois :
+  php database/migrate.php
+
+Cette migration ajoute les tables et colonnes du Marketplace à la base
+existante. Le module est accessible sur `/marketplace` et réutilise les
+comptes, sessions et routes d’authentification de la plateforme.
