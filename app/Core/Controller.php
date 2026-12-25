@@ -34,7 +34,7 @@ abstract class Controller
             $data['currentPage'] = 'marketplace';
             $data['extraCss'] = array_values(array_unique(array_merge(
                 $data['extraCss'] ?? [],
-                ['css/marketplace-dashboard.css']
+                ['css/marketplace-dashboard.css', 'css/marketplace.css']
             )));
             $data['extraJs'] = array_values(array_unique(array_merge(
                 $data['extraJs'] ?? [],
