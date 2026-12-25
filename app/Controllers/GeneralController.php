@@ -231,7 +231,7 @@ abstract class GeneralController
                 'name' => 'Marketplace',
                 'icon' => '▧',
                 'description' => 'Découvrez les produits agricoles validés de la communauté.',
-                'roles' => ['agriculteur', 'administrateur'],
+                'roles' => ['agriculteur', 'acheteur', 'administrateur'],
             ],
             'equipements' => [
                 'name' => 'Équipements & maintenances',

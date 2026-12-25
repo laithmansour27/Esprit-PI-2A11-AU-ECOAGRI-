@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/conseils_helpers.php';
+require __DIR__ . '/marketplace_helpers.php';
 
 spl_autoload_register(static function (string $class): void {
-    foreach (['Controllers', 'Models'] as $folder) {
+    foreach (['Core', 'Controllers', 'Models'] as $folder) {
         $file = __DIR__ . '/' . $folder . '/' . $class . '.php';
         if (is_file($file)) {
             require_once $file;

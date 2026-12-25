@@ -58,6 +58,10 @@ class DashboardController extends GeneralController
             redirect('/espace/dechets');
         }
 
+        if ($key === 'marketplace' && isset($modules['marketplace'])) {
+            redirect('/marketplace');
+        }
+
         if (!isset($modules[$key])) {
             http_response_code(403);
 
