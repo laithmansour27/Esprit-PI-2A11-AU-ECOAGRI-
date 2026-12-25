@@ -10,7 +10,6 @@ This project was developed at **Esprit School of Engineering – Tunisia** (Acad
 - Waste management and auctions
 - Publications management (add, edit, delete, list)
 - Replies management for each publication
-- Irrigation management with parcel-based records; farmers manage their operations, advisers have read-only access, and administrators manage water sources
 - Dashboard for administration
 - Responsive front office and back office
 
