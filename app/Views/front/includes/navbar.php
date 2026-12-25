@@ -16,10 +16,6 @@
     <?php
     $navItems = [
       'marketplace' => ['label' => 'Marketplace', 'key' => 'marketplace'],
-      'parcelles'   => ['label' => 'Parcelles & cultures', 'key' => 'parcelles'],
-      'irrigation'  => ['label' => 'Irrigation', 'key' => 'irrigation'],
-      'dechets'     => ['label' => 'Déchets agricoles', 'key' => 'dechets'],
-      'conseils'    => ['label' => 'Conseils & alertes', 'key' => 'conseils'],
     ];
     foreach ($navItems as $slug => $item): ?>
       <a class="<?= ($currentPage ?? '') === $slug ? 'active' : '' ?>"
@@ -39,9 +35,8 @@
           <span class="notif-badge-dot"><?= $unreadNotifCount ?></span>
         <?php endif; ?>
       </a>
-      <a class="button small" href="<?= e(url('/dashboard')) ?>">Mon espace ↗</a>
       <div class="profile-dropdown-wrapper">
-        <button type="button" class="profile-menu-trigger" aria-expanded="false" aria-haspopup="true" aria-label="Menu profil de <?= e($currentUser['nom']) ?>" title="Menu profil">
+        <button type="button" class="profile-menu-trigger" aria-expanded="false" aria-haspopup="true" aria-label="Menu du compte de <?= e($currentUser['nom']) ?>" title="Menu du compte">
           <?php if ($userAvatar): ?>
             <img src="<?= e($userAvatar) ?>" alt="<?= e($currentUser['nom']) ?>" class="avatar avatar-cover">
           <?php else: ?>
@@ -55,17 +50,11 @@
             <small><?= e($currentUser['email'] ?? '') ?></small>
             <span class="profile-dropdown-role"><?= e(ucfirst($currentUser['nom_role'] ?? 'Membre')) ?></span>
           </div>
-          <a href="<?= e(url('/profil')) ?>" class="profile-dropdown-item" role="menuitem">
-            <span aria-hidden="true">👤</span> Mon profil
-          </a>
           <a href="<?= e(url('/favoris')) ?>" class="profile-dropdown-item" role="menuitem">
             <span aria-hidden="true">❤️</span> Mes favoris
           </a>
           <a href="<?= e(url('/notifications')) ?>" class="profile-dropdown-item" role="menuitem">
             <span aria-hidden="true">🔔</span> Notifications <?= $unreadNotifCount > 0 ? "({$unreadNotifCount})" : '' ?>
-          </a>
-          <a href="<?= e(url('/dashboard')) ?>" class="profile-dropdown-item" role="menuitem">
-            <span aria-hidden="true">▥</span> Mon espace
           </a>
           <div class="profile-dropdown-divider"></div>
           <form method="post" action="<?= e(url('/deconnexion')) ?>" class="form-inline-reset">

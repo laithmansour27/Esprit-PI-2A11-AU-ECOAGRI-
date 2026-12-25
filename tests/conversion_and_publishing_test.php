@@ -1,9 +1,13 @@
 <?php
-// Test suite for Conversion Optimization (WhatsApp & Orders) and Product Publishing Validation
+// Test suite for Marketplace conversion helpers and buyer order transactions.
 session_save_path(sys_get_temp_dir());
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 echo "=== Running Conversion & Publishing Optimization Tests ===\n";
+
+$uc = new MarketplaceController();
+$pc = new MarketplaceController();
+$mc = new MarketplaceController();
 
 // 1. WhatsApp Phone & URL Generation Tests
 echo "--- Testing WhatsApp Helpers ---\n";
@@ -39,40 +43,37 @@ echo "✓ WhatsApp phone formatting & message generation passed\n";
 // 2. Order / Reservation Request Flow Tests
 echo "--- Testing Order / Reservation Requests ---\n";
 
-$buyerUser = User::byEmail('acheteur@ecoagri.tn');
+$buyerUser = $uc->byEmail('acheteur@ecoagri.tn');
 $buyerId = (int)$buyerUser['id_user'];
 $_SESSION['user'] = $buyerUser;
 
-$publicProducts = Product::allPublic(1);
-$testProductId = !empty($publicProducts) ? (int)$publicProducts[0]['id_produit'] : 0;
-if ($testProductId <= 0) {
-    $farmerUser = User::byEmail('agriculteur@ecoagri.tn');
-    $testProductId = Product::create([
-        'nom' => 'Produit Test Commande',
-        'categorie' => 'Légumes',
-        'description' => 'Produit agricole de test.',
-        'prix' => 3.5,
-        'stock' => 50,
-        'id_agriculteur' => (int)$farmerUser['id_user'],
-    ]);
-}
+$farmerUser = $uc->byEmail('agriculteur@ecoagri.tn');
+$testProductId = $pc->createFromData([
+    'nom' => 'Produit Test Commande',
+    'categorie' => 'Légumes',
+    'description' => 'Produit agricole de test.',
+    'prix' => 3.5,
+    'stock' => 50,
+    'id_agriculteur' => (int)$farmerUser['id_user'],
+]);
+$createdTestProduct = true;
 
-// Validation checks on Order::create
+// Validation checks on MarketplaceController::createOrder
 $validationErrorsCaught = 0;
 try {
-    Order::create(['id_produit' => 0, 'id_acheteur' => $buyerId, 'quantite' => 1, 'telephone' => '20111222']);
+    $mc->createOrder(['id_produit' => 0, 'id_acheteur' => $buyerId, 'quantite' => 1, 'telephone' => '20111222']);
 } catch (InvalidArgumentException $e) { $validationErrorsCaught++; }
 
 try {
-    Order::create(['id_produit' => $testProductId, 'id_acheteur' => 0, 'quantite' => 1, 'telephone' => '20111222']);
+    $mc->createOrder(['id_produit' => $testProductId, 'id_acheteur' => 0, 'quantite' => 1, 'telephone' => '20111222']);
 } catch (InvalidArgumentException $e) { $validationErrorsCaught++; }
 
 try {
-    Order::create(['id_produit' => $testProductId, 'id_acheteur' => $buyerId, 'quantite' => 0, 'telephone' => '20111222']);
+    $mc->createOrder(['id_produit' => $testProductId, 'id_acheteur' => $buyerId, 'quantite' => 0, 'telephone' => '20111222']);
 } catch (InvalidArgumentException $e) { $validationErrorsCaught++; }
 
 try {
-    Order::create(['id_produit' => $testProductId, 'id_acheteur' => $buyerId, 'quantite' => 2, 'telephone' => '123']);
+    $mc->createOrder(['id_produit' => $testProductId, 'id_acheteur' => $buyerId, 'quantite' => 2, 'telephone' => '123']);
 } catch (InvalidArgumentException $e) { $validationErrorsCaught++; }
 
 if ($validationErrorsCaught !== 4) {
@@ -81,7 +82,7 @@ if ($validationErrorsCaught !== 4) {
 echo "✓ Order input validations passed (4/4)\n";
 
 // Successful order creation
-$orderId = Order::create([
+$orderId = $mc->createOrder([
     'id_produit' => $testProductId,
     'id_acheteur' => $buyerId,
     'quantite' => 15,
@@ -93,9 +94,9 @@ if ($orderId <= 0) {
     throw new RuntimeException("Failed to create reservation order");
 }
 
-$userOrders = Order::forUser($buyerId, 'acheteur');
+$userOrders = $mc->ordersForUser($buyerId, 'acheteur');
 if (count($userOrders) === 0) {
-    throw new RuntimeException("Created order not found in Order::forUser");
+    throw new RuntimeException("Created order not found in ordersForUser");
 }
 
 $createdOrder = $userOrders[0];
@@ -105,42 +106,24 @@ if ($createdOrder['statut'] !== 'en_attente') {
 echo "✓ Order creation and retrieval passed (Order #$orderId)\n";
 
 // Status transitions
-$cancelled = Order::updateStatus($orderId, 'annulee', $buyerId, 'acheteur');
+$cancelled = $mc->updateOrderStatusById($orderId, 'annulee', $buyerId, 'acheteur');
 if (!$cancelled) {
     throw new RuntimeException("Buyer should be able to cancel their own order");
 }
 
-$ordersAfterCancel = Order::forUser($buyerId, 'acheteur');
+$ordersAfterCancel = $mc->ordersForUser($buyerId, 'acheteur');
 if ($ordersAfterCancel[0]['statut'] !== 'annulee') {
     throw new RuntimeException("Order status should now be 'annulee'");
 }
 
-$confirmedByAdmin = Order::updateStatus($orderId, 'confirmee', 999, 'administrateur');
+$confirmedByAdmin = $mc->updateOrderStatusById($orderId, 'confirmee', 999, 'administrateur');
 if (!$confirmedByAdmin) {
     throw new RuntimeException("Administrator should be able to update order status");
 }
-Database::connection()->prepare('DELETE FROM commandes_produits WHERE id_commande = ?')->execute([$orderId]);
+config::getConnexion()->prepare('DELETE FROM commandes_produits WHERE id_commande = :id')->execute([':id' => $orderId]);
+if (!empty($createdTestProduct)) {
+    $pc->productSupprimer($testProductId, (int)$farmerUser['id_user'], 'administrateur');
+}
 echo "✓ Order status workflow transitions passed\n";
 
-// 3. Product Publishing Validation & Form Retention Tests
-echo "--- Testing Product Publishing Validation & Form Retention ---\n";
-
-// Emulate short description validation failure
-$_POST = [
-    'nom' => 'Huile d’olive',
-    'categorie' => 'Produits du terroir',
-    'description' => 'Cour', // less than 5 characters
-    'prix' => '25',
-    'stock' => '50',
-    'unite' => 'litre',
-    'localisation' => 'Sfax',
-    'telephone' => '98450120'
-];
-
-$_SESSION['old_product_form'] = $_POST;
-if (empty($_SESSION['old_product_form']) || $_SESSION['old_product_form']['nom'] !== 'Huile d’olive') {
-    throw new RuntimeException("Form data was not preserved on validation error");
-}
-
-echo "✓ Form retention on validation error passed\n";
-echo "=== All Conversion & Publishing Optimization Tests Passed Successfully! ===\n";
+echo "=== All Marketplace Conversion Tests Passed Successfully! ===\n";

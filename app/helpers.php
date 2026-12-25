@@ -67,11 +67,6 @@ function user_avatar_url(?string $photo): ?string
     return resolve_upload_url($photo, 'avatars');
 }
 
-function plot_image_url(?string $image): ?string
-{
-    return resolve_upload_url($image, 'parcelles');
-}
-
 function redirect(string $path): void
 {
     if (!headers_sent()) {
@@ -154,11 +149,6 @@ function product_detail_url(int $productId): string
     return url('/marketplace/produit?id=' . $productId);
 }
 
-function product_edit_url(int $productId): string
-{
-    return url('/marketplace/modifier?id=' . $productId);
-}
-
 function seller_profile_url(int $sellerId): string
 {
     return url('/vendeur?id=' . $sellerId);
@@ -191,7 +181,7 @@ function marketplace_query_url(array $overrides = [], array $remove = []): strin
     return url('/marketplace') . ($qs !== '' ? '&' . $qs : '');
 }
 
-function sanitize_internal_redirect(?string $target, string $fallback = '/module?key=marketplace'): string
+function sanitize_internal_redirect(?string $target, string $fallback = '/marketplace'): string
 {
     $target = trim((string)$target);
     if ($target === '' || !str_starts_with($target, '/') || str_starts_with($target, '//')) {

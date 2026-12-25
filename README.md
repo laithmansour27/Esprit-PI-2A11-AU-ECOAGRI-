@@ -1,6 +1,6 @@
 # ECOAGRI
 
-**ECOAGRI** is a Tunisian agricultural management and direct marketplace web platform built in **PHP 8+ / MySQL** following a clean **MVC architecture**. It connects farmers (`agriculteur`), buyers (`acheteur`), agricultural advisors (`conseiller`), and administrators (`administrateur`) through a public Front Office and role-based Back Office.
+**ECOAGRI Marketplace** is a Tunisian agricultural trading platform built in **PHP 8+ / MySQL** following an **MVC architecture**. It provides public agricultural listings and buyer-facing Marketplace interactions; dashboard and administration pages are not included.
 
 ---
 
@@ -8,7 +8,7 @@
 
 - **Backend**: PHP 8+ (PDO, prepared statements, sessions, CSRF protection, binary MIME image upload checks)
 - **Database**: MySQL / MariaDB (InnoDB, `utf8mb4`)
-- **Frontend**: Semantic HTML5, vanilla CSS ([public/assets/css/app.css](public/assets/css/app.css)), vanilla JavaScript ([public/assets/js/](public/assets/js)) — no external build step or CDN JS framework required
+- **Frontend**: Semantic HTML5 and a consolidated vanilla CSS/JavaScript bundle at `public/assets/js/marketplace.bundle.js` — no external build step or CDN JavaScript framework required
 - **Server Support**: Apache (via `.htaccess` / XAMPP) or PHP built-in development server
 
 ---
@@ -62,18 +62,18 @@ ECOAGRI follows a strict **MVC separation** with dedicated declaration and imple
 - `config.php` & `app/bootstrap.php`: Database singleton accessor, autoloader (`Core/`, `Controllers/`, `Models/`), session initialization, and helpers.
 - `app/routes.php`: Centralized route table mapping HTTP `GET`/`POST` routes to Controller actions.
 - `app/Core/`: Shared infrastructure (`Auth.php`, `Controller.php`, `Database.php`, `Router.php`, `Session.php`).
-- `app/Models/` & `app/Models/impl/`:
-  - `app/Models/*.php`: Entity properties, constructors, getters/setters, and static Model facade declarations (no SQL/PDO).
-  - `app/Models/impl/*Impl.php`: Prepared SQL queries, joins, transactions, and domain persistence using `Database::connection()`.
-- `app/Controllers/` & `app/Controllers/impl/`:
-  - Request parsing, CSRF/role/ownership authorization, input/upload validation, Model coordination, redirects, and View rendering (no raw SQL/PDO; `ProductController.php` / `ProductControllerImpl.php` remain as non-PDO compatibility wrappers delegating to `Product`).
-- `app/Views/front/` & `app/Views/back/`: Presentation-only HTML templates and shared partials/layouts receiving prepared data from Controllers.
-- `public/assets/` & `public/uploads/`: Frontend CSS/JS/SVG assets and gitignored user-uploaded images (`avatars/`, `parcelles/`, `products/`).
-- `tests/`: Automated smoke, route, security, parcel, and marketplace regression tests.
+- `app/Models/`: Marketplace entities and persistence models.
+- `app/Controllers/MarketplaceController.php`: Marketplace and authentication request handling, validation, authorization, and view rendering.
+- `app/Models/MarketplaceModel.php`: Marketplace persistence models.
+- `app/Views/front/`: Public Marketplace, product, seller, authentication, favorites, and notification pages.
+- `public/assets/` & `public/uploads/`: Frontend CSS/JS/SVG assets and user-uploaded marketplace images.
+- `tests/`: Automated smoke, route, security, account, and marketplace regression tests.
 
 ---
 
 ## How to Run the Application
+
+The active application is Marketplace-only: the root URL opens `/marketplace`. Dashboard and administration pages and routes have been removed. Database tables and existing uploads are retained; this cleanup removes application files, not stored user data.
 
 ### Option 1 — XAMPP / Apache
 1. Start Apache and MySQL in the XAMPP Control Panel.
@@ -91,14 +91,11 @@ Then open `http://127.0.0.1:8000/` in your browser.
 
 ## Main Features
 
-- **Authentication, Security & RBAC**: Registration (`agriculteur`, `acheteur`, `conseiller`), login (including quick demo access links on `/connexion`), `password_hash()` authentication, session regeneration & inactivity timeout, CSRF tokens on all `POST` actions, and role-based route protection.
+- **Authentication & Security**: Seller and buyer registration and login, `password_hash()` authentication, session regeneration & inactivity timeout, CSRF tokens on all `POST` actions, and role checks for buyer interactions.
 - **4-Category Hierarchical Marketplace**:
   - Four main categories (`Produits agricoles`, `Animaux & Élevage`, `Équipements agricoles`, `Déchets & Sous-produits agricoles`) paired with relational product types and customizable `"Autres ..."` options.
-  - 4-step Back Office publishing and editing workflow with dynamic category-specific technical attributes, multi-image gallery & primary image management, AI-assisted benchmark pricing (`/marketplace/assistant-prix`), draft/published/reserved/sold statuses, and listing duplication.
-  - Front Office catalog (`/marketplace`) with two-step main category → product type pill drilldown, governorate/delegation filters, price/mode/condition filters, product detail pages, seller profiles, favorites, comments/Q&A, and notifications.
+  - Public catalog (`/marketplace`) with main-category → product-type filtering, governorate/delegation filters, price/mode/condition filters, product detail pages, seller profiles, favorites, comments/Q&A, and notifications.
 - **Transactions, Offers & Auctions**: Direct COD orders with 7-stage status history, price negotiations/offers, and live agricultural auctions with anti-self-bid validation and outbid notifications.
-- **Farm, Parcel & Resource Management**: Plots (`parcelles`), crops, tasks calendar, irrigation logs, agricultural expenses, harvests, direct Harvest → Marketplace conversion, waste tracking, and agronomic advice modules.
-- **Administration Dashboard**: User & avatar management, seller verification, marketplace category & product type CRUD (`/module?key=categories` / `/admin/categories`), review/comment moderation, and platform analytics/reports.
 
 ---
 
@@ -106,4 +103,4 @@ Then open `http://127.0.0.1:8000/` in your browser.
 
 - Run PHP syntax check across files: `php -l <file.php>`
 - Run isolated route & smoke suite: `php tests/smoke.php`
-- Run route & RBAC verification: `php tests/route_audit_test.php`
+- Run marketplace route & RBAC verification: `php tests/route_audit_test.php`

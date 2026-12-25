@@ -40,7 +40,6 @@
   $catIcon        = $categories[$pCat]['icon'] ?? '▧';
   $schema         = $familySchemas[$pFamily] ?? [];
   $dispoMeta      = $availabilities[$pDispo] ?? $availabilities['disponible'];
-  $listStMeta     = $listingStatuses[$pListingStatus] ?? $listingStatuses['publiee'];
   $modeMeta       = $sellingModes[$pMode] ?? $sellingModes['prix_fixe'];
   $waUrl          = whatsapp_inquiry_url($pTel, $pNom, $sellerName, $pPrix, $pUnite);
   $primaryImgUrl  = !empty($images[0]['chemin_image'])
@@ -98,28 +97,6 @@
                   <button type="button" class="detail-thumb-btn <?= $idx === 0 ? 'active' : '' ?>" data-gallery-src="<?= e($thumbUrl) ?>">
                     <img src="<?= e($thumbUrl) ?>" alt="<?= e($pNom) ?> photo <?= $idx + 1 ?>">
                   </button>
-                  <?php if ($isOwnerOrAdmin): ?>
-                    <div class="thumb-owner-controls">
-                      <?php if (empty($img['est_principale'])): ?>
-                        <form method="post" action="<?= e(url('/marketplace/images/principale')) ?>" class="form-inline-reset">
-                          <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
-                          <input type="hidden" name="id_produit" value="<?= $pId ?>">
-                          <input type="hidden" name="id_image" value="<?= (int)$img['id_image'] ?>">
-                          <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
-                          <button type="submit" class="mini-action-btn" title="Définir comme principale">★</button>
-                        </form>
-                      <?php else: ?>
-                        <span class="mini-badge-primary">Principale</span>
-                      <?php endif; ?>
-                      <form method="post" action="<?= e(url('/marketplace/images/supprimer')) ?>" class="form-inline-reset" data-confirm="Supprimer cette photo ?">
-                        <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
-                        <input type="hidden" name="id_produit" value="<?= $pId ?>">
-                        <input type="hidden" name="id_image" value="<?= (int)$img['id_image'] ?>">
-                        <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
-                        <button type="submit" class="mini-action-btn danger" title="Supprimer">✕</button>
-                      </form>
-                    </div>
-                  <?php endif; ?>
                 </div>
               <?php endif; ?>
             <?php endforeach; ?>
@@ -170,9 +147,6 @@
         <div class="modal-badges-row">
           <span class="badge-dispo <?= e($modeMeta['badge']) ?>"><?= $modeMeta['icon'] ?> <?= e($modeMeta['label']) ?></span>
           <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['label']) ?></span>
-          <?php if ($isOwnerOrAdmin): ?>
-            <span class="badge-dispo <?= e($listStMeta['badge']) ?>"><?= $listStMeta['icon'] ?> <?= e($listStMeta['label']) ?></span>
-          <?php endif; ?>
         </div>
 
         <h1 class="detail-page-title"><?= e($pNom) ?></h1>
@@ -244,12 +218,6 @@
                   <?= $pMode === 'location' ? 'Demander la location ↗' : 'Commander maintenant (Paiement à la livraison) ↗' ?>
                 </button>
               </form>
-            <?php else: ?>
-              <p class="info-callout-box">
-                Vous êtes le propriétaire de cette annonce.
-                <a href="<?= e(product_edit_url($pId)) ?>">Modifier l’annonce ↗</a> ·
-                <a href="<?= e(url('/module?key=marketplace')) ?>">Gérer dans mon espace ↗</a>
-              </p>
             <?php endif; ?>
           <?php else: ?>
             <p class="info-callout-box">Cette annonce n’est actuellement plus disponible à la commande directe (<?= e($dispoMeta['label']) ?>).</p>
@@ -282,8 +250,6 @@
                 </label>
                 <button type="submit" class="button full-width">🤝 Envoyer mon offre de prix ↗</button>
               </form>
-            <?php else: ?>
-              <p class="info-callout-box">Consultez les offres reçues dans votre <a href="<?= e(url('/module') . '&key=marketplace#offersSection') ?>">espace vendeur</a>.</p>
             <?php endif; ?>
           <?php endif; ?>
 
@@ -340,14 +306,7 @@
               <p class="info-callout-box">
                 <?php if (!empty($auction['id_gagnant'])): ?>
                   Enchère remportée par <strong><?= e($auction['gagnant_nom'] ?? 'Acheteur') ?></strong> à <strong><?= e(number_format((float)$auction['prix_actuel'], 2, ',', ' ')) ?> DT</strong>.
-                  <?php if (empty($auction['achat_confirme']) && ($currentUserId === $sellerId || $currentUserId === (int)$auction['id_gagnant'])): ?>
-                    <form method="post" action="<?= e(url('/marketplace/enchere/confirmer-vente')) ?>" class="toolbar-spaced">
-                      <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
-                      <input type="hidden" name="id_enchere" value="<?= (int)$auction['id_enchere'] ?>">
-                      <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
-                      <button type="submit" class="button small">✓ Confirmer la commande (Paiement à la livraison)</button>
-                    </form>
-                  <?php elseif (!empty($auction['achat_confirme'])): ?>
+                  <?php if (!empty($auction['achat_confirme'])): ?>
                     <br><strong>✓ Transaction confirmée.</strong>
                   <?php endif; ?>
                 <?php else: ?>

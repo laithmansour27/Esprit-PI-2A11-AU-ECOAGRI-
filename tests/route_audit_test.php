@@ -9,16 +9,18 @@ if (isset($argv[1])) {
     session_save_path(sys_get_temp_dir());
     require dirname(__DIR__) . '/app/bootstrap.php';
 
-    $farmer = User::byEmail('agriculteur@ecoagri.tn');
-    $buyer  = User::byEmail('acheteur@ecoagri.tn');
-    $admin  = User::byEmail('admin@ecoagri.tn');
+    $uc = new MarketplaceController();
+    $pc = new MarketplaceController();
+    $farmer = $uc->byEmail('agriculteur@ecoagri.tn');
+    $buyer  = $uc->byEmail('acheteur@ecoagri.tn');
+    $admin  = $uc->byEmail('admin@ecoagri.tn');
     $farmerId = (int)($farmer['id_user'] ?? 4);
     $buyerId  = (int)($buyer['id_user'] ?? 5);
 
     // Find a valid farmer product & auction if any exist
-    $public = Product::allPublic(5);
+    $public = $pc->allPublic(5);
     $anyProdId = !empty($public) ? (int)$public[0]['id_produit'] : 78;
-    $farmerProds = Product::bySeller($farmerId, 0, 1);
+    $farmerProds = $pc->bySeller($farmerId, 0, 1);
     $farmerProdId = !empty($farmerProds) ? (int)$farmerProds[0]['id_produit'] : $anyProdId;
 
     $dispatchGet = static function (string $route, array $query = [], ?array $sessionUser = null): array {
@@ -40,25 +42,21 @@ if (isset($argv[1])) {
         $u1 = url('/marketplace/produit&id=80');
         $u2 = url('/marketplace/produit?id=80');
         assert($u1 === $u2, "url() must normalize '&id=' to same URL as '?id=': {$u1} vs {$u2}");
-        $u3 = url('/module&key=marketplace#offersSection');
-        $u4 = url('/module?key=marketplace#offersSection');
-        assert($u3 === $u4 && str_ends_with($u3, '#offersSection'), "url() must preserve fragment and normalize '&key=': {$u3}");
+        $u3 = url('/marketplace&categorie=Fruits#catalogue');
+        $u4 = url('/marketplace?categorie=Fruits#catalogue');
+        assert($u3 === $u4 && str_ends_with($u3, '#catalogue'), "url() must preserve fragments and normalize query separators: {$u3}");
         echo "PASS url_normalization\n";
         exit(0);
     }
 
     if ($case === 'public_routes') {
         $publicCases = [
-            ['/', [], 'Cultivons mieux'],
-            ['/projet', [], 'ecoagri'],
-            ['/services', [], 'Nos solutions'],
             ['/marketplace', [], 'Catalogue agricole'],
             ['/marketplace/produit', ['id' => (string)$anyProdId], 'Description'],
             ['/produit', ['id' => (string)$anyProdId], 'Description'],
             ['/enchere', ['id' => (string)$anyProdId], 'Description'],
             ['/vendeur', ['id' => (string)$farmerId], $farmer['nom']],
             ['/encheres', [], 'Enchères'],
-            ['/contact', [], 'CONTACT & ASSISTANCE'],
             ['/connexion', [], 'Connexion'],
             ['/inscription', [], 'csrf'],
         ];
@@ -74,73 +72,42 @@ if (isset($argv[1])) {
         exit(0);
     }
 
-    if ($case === 'edit_and_member_routes') {
-        // Owner can access GET /marketplace/modifier?id=...
-        $resOwner = $dispatchGet('/marketplace/modifier', ['id' => (string)$farmerProdId], $farmer);
-        assert($resOwner['code'] === 200 && str_contains($resOwner['html'], 'Modifier'), 'Owner GET /marketplace/modifier must load edit form');
-
+    if ($case === 'member_routes') {
         // Member pages load cleanly
         foreach ([['/favoris', [], 'Mes produits favoris'], ['/notifications', [], 'Notifications']] as [$r, $q, $needle]) {
             $res = $dispatchGet($r, $q, $buyer);
             assert($res['code'] === 200 && str_contains($res['html'], $needle), "Route {$r} failed for logged user");
         }
-        echo "PASS edit_and_member_routes\n";
-        exit(0);
-    }
-
-    if ($case === 'admin_routes') {
-        // Admin routes load cleanly with admin user
-        $adminRoutes = [
-            ['/admin/categories', [], 'Catégories Marketplace'],
-            ['/categories', [], 'Catégories Marketplace'],
-            ['/module', ['key' => 'categories'], 'Catégories Marketplace'],
-            ['/admin/avis', [], 'Modération des avis vendeurs'],
-            ['/module', ['key' => 'avis'], 'Modération des avis vendeurs'],
-            ['/admin/rapports', [], 'Volume commandes'],
-            ['/rapports', [], 'Volume commandes'],
-            ['/module', ['key' => 'rapports'], 'Volume commandes'],
-            ['/admin/parametres', [], 'vérification des comptes vendeurs'],
-            ['/parametres', [], 'vérification des comptes vendeurs'],
-            ['/module', ['key' => 'parametres'], 'vérification des comptes vendeurs'],
-        ];
-        foreach ($adminRoutes as [$r, $q, $needle]) {
-            $res = $dispatchGet($r, $q, $admin);
-            assert($res['code'] === 200, "Admin route {$r} expected 200, got {$res['code']}");
-            assert(!str_contains($res['html'], 'Warning:') && !str_contains($res['html'], 'Fatal error:'), "PHP error in admin route {$r}");
-            assert(stripos($res['html'], $needle) !== false, "Admin route {$r} missing expected content");
-        }
-
-        // Non-admin buyer must receive 403 on admin module keys
-        foreach (['categories', 'avis', 'rapports', 'parametres', 'utilisateurs'] as $restrictedKey) {
-            $resForbidden = $dispatchGet('/module', ['key' => $restrictedKey], $buyer);
-            assert($resForbidden['code'] === 403, "Buyer MUST get 403 on /module?key={$restrictedKey}");
-        }
-        echo "PASS admin_routes & RBAC enforcement\n";
+        echo "PASS member_routes\n";
         exit(0);
     }
 
     if ($case === 'redirect_routes_registration') {
         $routes = require dirname(__DIR__) . '/app/routes.php';
         $expectedGetRoutes = [
-            '/', '/projet', '/services', '/contact', '/marketplace', '/marketplace/produit', '/produit',
-            '/marketplace/publier', '/publier', '/marketplace/modifier', '/produit/modifier',
-            '/mes-annonces', '/offres', '/mes-offres', '/encheres', '/enchere',
-            '/commandes', '/mes-commandes', '/vendeur', '/favoris', '/notifications',
-            '/utilisateurs', '/profil', '/dashboard', '/module',
-            '/admin/categories', '/categories', '/admin/avis', '/admin/rapports', '/rapports',
-            '/admin/parametres', '/parametres', '/admin/commandes', '/admin/offres', '/admin/encheres',
+            'GET /', 'GET /marketplace', 'GET /marketplace/produit', 'GET /produit',
+            'GET /encheres', 'GET /enchere', 'GET /vendeur', 'GET /favoris', 'GET /notifications',
+            'GET /connexion', 'GET /inscription', 'GET /deconnexion',
         ];
-        foreach ($expectedGetRoutes as $r) {
-            assert(isset($routes["GET {$r}"]), "Missing GET route registration: {$r}");
-            [$cls, $act] = $routes["GET {$r}"];
-            assert(class_exists($cls) && method_exists($cls, $act), "Invalid handler {$cls}::{$act} for {$r}");
+        foreach ($expectedGetRoutes as $route) {
+            assert(isset($routes[$route]), "Missing route registration: {$route}");
+            [$cls, $act] = $routes[$route];
+            assert(class_exists($cls) && method_exists($cls, $act), "Invalid handler {$cls}::{$act} for {$route}");
         }
-        echo "PASS all " . count($expectedGetRoutes) . " GET routes map cleanly to Controller methods\n";
+        foreach ([
+            'GET /dashboard', 'GET /module', 'GET /marketplace/publier', 'GET /marketplace/modifier',
+            'GET /admin/categories', 'GET /admin/avis', 'GET /admin/rapports',
+            'POST /marketplace/publier', 'POST /marketplace/modifier', 'POST /marketplace/commande/statut',
+        ] as $removedRoute) {
+            assert(!isset($routes[$removedRoute]), "Dashboard route must not be registered: {$removedRoute}");
+        }
+        assert(!is_dir(dirname(__DIR__) . '/app/Views/back'), 'Dashboard views directory must be removed');
+        echo "PASS public Marketplace routes registered and dashboard routes removed\n";
         exit(0);
     }
 
     if ($case === 'not_found_routes') {
-        foreach ([['/route-inexistante-404', []], ['/marketplace/produit', ['id' => '999999']], ['/vendeur', ['id' => '999999']], ['/marketplace/modifier', ['id' => '999999']]] as [$r, $q]) {
+        foreach ([['/route-inexistante-404', []], ['/marketplace/produit', ['id' => '999999']], ['/vendeur', ['id' => '999999']], ['/dashboard', []]] as [$r, $q]) {
             $res = $dispatchGet($r, $q, $admin);
             assert($res['code'] === 404, "Expected 404 for {$r}");
             assert(str_contains($res['html'], 'introuvable'), "Expected 404 view for {$r}");
@@ -156,8 +123,7 @@ $cases = [
     'url_normalization',
     'redirect_routes_registration',
     'public_routes',
-    'edit_and_member_routes',
-    'admin_routes',
+    'member_routes',
     'not_found_routes',
 ];
 

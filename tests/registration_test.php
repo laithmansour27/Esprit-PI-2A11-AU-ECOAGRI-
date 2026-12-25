@@ -45,7 +45,7 @@ $html = testPost([
     'password_confirmation' => 'Secret1234!',
     'role' => 'administrateur',
 ]);
-if (!str_contains($html, 'Veuillez choisir un profil valide (agriculteur, conseiller ou acheteur).')) {
+if (!str_contains($html, 'Veuillez choisir un profil valide (agriculteur ou acheteur).')) {
     throw new RuntimeException('Failed: Invalid role administrateur was not caught.');
 }
 echo "PASS: Invalid role (administrateur) rejected correctly\n";
@@ -58,7 +58,7 @@ $html = testPost([
     'password_confirmation' => 'Secret1234!',
     'role' => '',
 ]);
-if (!str_contains($html, 'Veuillez choisir un profil valide (agriculteur, conseiller ou acheteur).')) {
+if (!str_contains($html, 'Veuillez choisir un profil valide (agriculteur ou acheteur).')) {
     throw new RuntimeException('Failed: Empty role was not caught.');
 }
 echo "PASS: Empty role rejected correctly\n";
@@ -68,7 +68,7 @@ $html = testPost([
     'nom' => 'Jean Dupont',
     'email' => 'jean@example.com',
     'password' => 'Secret1234!',
-    'role' => 'conseiller',
+    'role' => 'acheteur',
 ]);
 if (!str_contains($html, 'Les mots de passe ne correspondent pas.')) {
     throw new RuntimeException('Failed: Missing confirmation was not caught.');
@@ -81,7 +81,7 @@ $html = testPost([
     'email' => 'jean@example.com',
     'password' => '123',
     'password_confirmation' => '123',
-    'role' => 'conseiller',
+    'role' => 'acheteur',
 ]);
 if (!str_contains($html, 'Indiquez un nom valide, un e-mail et un mot de passe de 8 à 72 caractères.')) {
     throw new RuntimeException('Failed: Short password was not caught.');

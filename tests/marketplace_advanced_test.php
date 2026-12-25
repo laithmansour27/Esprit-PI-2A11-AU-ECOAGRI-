@@ -7,10 +7,14 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 echo "=== DÉBUT DES TESTS MARKETPLACE AVANCÉS (PHASES 5-16) ===\n";
 
-$pdo = Database::connection();
-$farmer = User::byEmail('agriculteur@ecoagri.tn');
-$buyer  = User::byEmail('acheteur@ecoagri.tn');
-$admin  = User::byEmail('admin@ecoagri.tn');
+$pdo = config::getConnexion();
+$uc = new MarketplaceController();
+$pc = new MarketplaceController();
+$mc = new MarketplaceController();
+
+$farmer = $uc->byEmail('agriculteur@ecoagri.tn');
+$buyer  = $uc->byEmail('acheteur@ecoagri.tn');
+$admin  = $uc->byEmail('admin@ecoagri.tn');
 $farmerId = (int)$farmer['id_user'];
 $buyerId  = (int)$buyer['id_user'];
 $adminId  = (int)$admin['id_user'];
@@ -20,14 +24,14 @@ $createdOrders   = [];
 $createdFiles    = [];
 
 // Cleanup helper
-$cleanup = static function () use ($pdo, &$createdProducts, &$createdOrders, &$createdFiles, $farmerId): void {
+$cleanup = static function () use ($pdo, $pc, &$createdProducts, &$createdOrders, &$createdFiles, $farmerId): void {
     foreach ($createdOrders as $oid) {
-        $pdo->prepare('DELETE FROM avis_vendeurs WHERE id_commande = ?')->execute([$oid]);
-        $pdo->prepare('DELETE FROM commandes_historique WHERE id_commande = ?')->execute([$oid]);
-        $pdo->prepare('DELETE FROM commandes_produits WHERE id_commande = ?')->execute([$oid]);
+        $pdo->prepare('DELETE FROM avis_vendeurs WHERE id_commande = :id')->execute([':id' => $oid]);
+        $pdo->prepare('DELETE FROM commandes_historique WHERE id_commande = :id')->execute([':id' => $oid]);
+        $pdo->prepare('DELETE FROM commandes_produits WHERE id_commande = :id')->execute([':id' => $oid]);
     }
     foreach ($createdProducts as $pid) {
-        Product::delete($pid, $farmerId, 'administrateur');
+        $pc->productSupprimer($pid, $farmerId, 'administrateur');
     }
     foreach ($createdFiles as $f) {
         if (is_file($f)) {
@@ -38,7 +42,7 @@ $cleanup = static function () use ($pdo, &$createdProducts, &$createdOrders, &$c
 
 try {
     // 1. Phase 5: Dynamic category attributes & strict JSON validation
-    $wasteCheck = Product::validateAttributes('Déchets & Sous-produits agricoles', [
+    $wasteCheck = $pc->validateAttributes('Déchets & Sous-produits agricoles', [
         'intended_use' => 'Engrais / Compost',
         'processing_condition' => 'Composté',
         'logistics_option' => 'Collecte sur place',
@@ -48,7 +52,7 @@ try {
     assert(!isset($wasteCheck['clean']['brand']), 'Irrelevant equipment attributes must be stripped for waste category');
     assert(($wasteCheck['clean']['intended_use'] ?? '') === 'Engrais / Compost', 'Waste attribute preserved');
 
-    $badEquipCheck = Product::validateAttributes('Équipements agricoles', [
+    $badEquipCheck = $pc->validateAttributes('Équipements agricoles', [
         'manufacturing_year' => 'not-a-number',
         'condition' => 'InvalidCondition',
     ]);
@@ -56,7 +60,7 @@ try {
     echo "PASS: Phase 5 attributs dynamiques & validation JSON par catégorie\n";
 
     // 2. Phase 6: Listing lifecycle statuses, upload binary security & multi-image gallery
-    $draftId = Product::create([
+    $draftId = $pc->createFromData([
         'nom' => 'Tracteur Test Brouillon 4RM',
         'categorie' => 'Équipements & Matériel agricole',
         'description' => 'Tracteur test complet pour validation brouillon et galerie.',
@@ -74,11 +78,11 @@ try {
     ]);
     $createdProducts[] = $draftId;
 
-    $searchBeforePublish = Product::search(['keyword' => 'Tracteur Test Brouillon 4RM']);
+    $searchBeforePublish = $pc->search(['keyword' => 'Tracteur Test Brouillon 4RM']);
     assert($searchBeforePublish['total'] === 0, 'Draft listings must NOT appear in public SQL search');
 
-    Product::updateListingStatus($draftId, 'publiee', $farmerId, 'agriculteur');
-    $searchAfterPublish = Product::search(['keyword' => 'Tracteur Test Brouillon 4RM', 'gouvernorat' => 'Béja', 'delegation' => 'Téboursouk']);
+    $pc->productUpdateListingStatus($draftId, 'publiee', $farmerId, 'agriculteur');
+    $searchAfterPublish = $pc->search(['keyword' => 'Tracteur Test Brouillon 4RM', 'gouvernorat' => 'Béja', 'delegation' => 'Téboursouk']);
     assert($searchAfterPublish['total'] === 1, 'Published listing must appear in filtered SQL search');
 
     // Verify executable/spoofed .jpg upload is rejected by Controller binary signature check
@@ -94,7 +98,7 @@ try {
     ];
     $spoofRejected = false;
     try {
-        (new MarketplaceController())->handleImageUpload('test_spoof', 'products', 'sec');
+        $mc->handleImageUpload('test_spoof', 'products', 'sec');
     } catch (InvalidArgumentException $e) {
         $spoofRejected = true;
     }
@@ -108,26 +112,26 @@ try {
     $img2 = 'test_multi_2_' . bin2hex(random_bytes(3)) . '.png';
     file_put_contents($pDir . '/' . $img1, $pngData);
     file_put_contents($pDir . '/' . $img2, $pngData);
-    Product::addImages($draftId, [$img1, $img2], true);
-    $gallery = Product::images($draftId);
+    $pc->addImages($draftId, [$img1, $img2], true);
+    $gallery = $pc->images($draftId);
     assert(count($gallery) === 2, 'Product must have 2 gallery images');
-    Product::setPrimaryImage($draftId, (int)$gallery[1]['id_image'], $farmerId, 'agriculteur');
-    $refreshedDraft = Product::find($draftId);
+    $pc->productSetPrimaryImage($draftId, (int)$gallery[1]['id_image'], $farmerId, 'agriculteur');
+    $refreshedDraft = $pc->afficherParId($draftId);
     assert(($refreshedDraft['image'] ?? '') === $img2, 'Primary image must update to selected second image');
-    Product::incrementViews($draftId);
-    $refreshedDraft2 = Product::find($draftId);
+    $pc->incrementViews($draftId);
+    $refreshedDraft2 = $pc->afficherParId($draftId);
     assert((int)$refreshedDraft2['vues'] >= 1, 'Product views counter must increment');
     echo "PASS: Phase 6 multi-images, sécurité binaire, vues & cycle de vie brouillon/publiée\n";
 
     // 3. Phase 7: Homepage 8 sections + SQL filter/pagination checks
-    $sections = Product::homepageSections($buyer);
+    $sections = $pc->homepageSections($buyer);
     foreach (['featured', 'recent', 'auctions_ending', 'best_deals', 'nearby', 'verified_sellers', 'seasonal', 'recommended'] as $secKey) {
         assert(array_key_exists($secKey, $sections), "Homepage section '{$secKey}' must exist");
     }
     echo "PASS: Phase 7 sections d'accueil (8/8) et recherche SQL filtrée\n";
 
-    // 4. Phase 9: Auction engine rules (self-bid block, outbid notifications, late-bid block, confirm before sold)
-    $aucProdId = Product::create([
+    // 4. Phase 9: Auction engine rules
+    $aucProdId = $pc->createFromData([
         'nom' => 'Lot Brebis Enchère Test',
         'categorie' => 'Ovins (Moutons & Agneaux)',
         'description' => 'Enchère test pour vérification transactionnelle complète.',
@@ -140,40 +144,39 @@ try {
         'id_agriculteur' => $farmerId,
     ]);
     $createdProducts[] = $aucProdId;
-    $encId = Auction::createOrUpdateForProduct($aucProdId, 500.00, 25.00, date('Y-m-d H:i:s', strtotime('-1 hour')), date('Y-m-d H:i:s', strtotime('+1 hour')));
+    $encId = $mc->createOrUpdateAuction($aucProdId, 500.00, 25.00, date('Y-m-d H:i:s', strtotime('-1 hour')), date('Y-m-d H:i:s', strtotime('+1 hour')));
 
     $selfBidBlocked = false;
-    try { Auction::placeBid($aucProdId, $farmerId, 520); } catch (InvalidArgumentException $e) { $selfBidBlocked = true; }
+    try { $mc->placeAuctionBid($aucProdId, $farmerId, 520); } catch (InvalidArgumentException $e) { $selfBidBlocked = true; }
     assert($selfBidBlocked, 'Seller cannot bid on own auction');
 
     $lowBidBlocked = false;
-    try { Auction::placeBid($aucProdId, $buyerId, 450); } catch (InvalidArgumentException $e) { $lowBidBlocked = true; }
+    try { $mc->placeAuctionBid($aucProdId, $buyerId, 450); } catch (InvalidArgumentException $e) { $lowBidBlocked = true; }
     assert($lowBidBlocked, 'Bid below starting price must fail');
 
-    $bidRes1 = Auction::placeBid($aucProdId, $buyerId, 500);
+    $bidRes1 = $mc->placeAuctionBid($aucProdId, $buyerId, 500);
     assert((float)$bidRes1['amount'] === 500.0, 'First valid bid at starting price accepted');
-    $bidRes2 = Auction::placeBid($aucProdId, $adminId, 550);
+    $bidRes2 = $mc->placeAuctionBid($aucProdId, $adminId, 550);
     assert((float)$bidRes2['amount'] === 550.0, 'Higher outbid accepted');
-    assert(Notification::unreadCount($buyerId) >= 1, 'Outbid buyer receives notification');
+    assert($mc->unreadNotificationCount($buyerId) >= 1, 'Outbid buyer receives notification');
 
-    // Simulate expired server time on auction -> sync closes it and blocks late bid without auto-marking sold
-    $pdo->prepare('UPDATE encheres SET date_fin = ? WHERE id_enchere = ?')->execute([date('Y-m-d H:i:s', strtotime('-5 minutes')), $encId]);
+    $pdo->prepare('UPDATE encheres SET date_fin = :df WHERE id_enchere = :id')->execute([':df' => date('Y-m-d H:i:s', strtotime('-5 minutes')), ':id' => $encId]);
     $lateBidBlocked = false;
-    try { Auction::placeBid($aucProdId, $buyerId, 600); } catch (InvalidArgumentException $e) { $lateBidBlocked = true; }
+    try { $mc->placeAuctionBid($aucProdId, $buyerId, 600); } catch (InvalidArgumentException $e) { $lateBidBlocked = true; }
     assert($lateBidBlocked, 'Closed/expired auction MUST reject late bids');
 
-    $closedAuc = Auction::forProduct($aucProdId);
+    $closedAuc = $mc->auctionForProduct($aucProdId);
     assert(($closedAuc['statut'] ?? '') === 'terminee' && (int)$closedAuc['id_gagnant'] === $adminId, 'Winning bidder must be identified');
-    $aucProdRow = Product::find($aucProdId);
+    $aucProdRow = $pc->afficherParId($aucProdId);
     assert(($aucProdRow['statut_annonce'] ?? '') === 'publiee', 'Product must NOT be auto-marked sold until purchase confirmed');
 
-    $aucOrderId = Auction::confirmPurchase($encId, $farmerId, 'agriculteur');
+    $aucOrderId = $mc->confirmAuctionOrder($encId, $farmerId, 'agriculteur');
     $createdOrders[] = $aucOrderId;
     assert($aucOrderId > 0, 'Confirming auction purchase creates Cash-on-Delivery order');
     echo "PASS: Phase 9 moteur d'enchères (anti auto-enchère, surenchère, anti-retard, confirmation vente)\n";
 
     // 5. Phase 10: Negotiation & Offer Management + Conflict Prevention
-    $negProdId = Product::create([
+    $negProdId = $pc->createFromData([
         'nom' => 'Lot Huile Négociation Test',
         'categorie' => 'Produits du terroir & Huiles',
         'description' => 'Huile vierge pour test négociation.',
@@ -188,23 +191,23 @@ try {
     $createdProducts[] = $negProdId;
 
     $selfOfferBlocked = false;
-    try { Negotiation::submit($negProdId, $farmerId, 20, 5); } catch (InvalidArgumentException $e) { $selfOfferBlocked = true; }
+    try { $mc->submitNegotiation($negProdId, $farmerId, 20, 5); } catch (InvalidArgumentException $e) { $selfOfferBlocked = true; }
     assert($selfOfferBlocked, 'Seller cannot make offer on own listing');
 
-    $offer1 = Negotiation::submit($negProdId, $buyerId, 21.50, 20, 'Enlèvement demain');
-    $offer2 = Negotiation::submit($negProdId, $adminId, 22.00, 10, 'Offre concurrente');
+    $offer1 = $mc->submitNegotiation($negProdId, $buyerId, 21.50, 20, 'Enlèvement demain');
+    $offer2 = $mc->submitNegotiation($negProdId, $adminId, 22.00, 10, 'Offre concurrente');
 
-    $acceptedRes = Negotiation::accept($offer1, $farmerId, 'agriculteur');
+    $acceptedRes = $mc->acceptNegotiation($offer1, $farmerId, 'agriculteur');
     $createdOrders[] = (int)$acceptedRes['order_id'];
     assert((int)$acceptedRes['order_id'] > 0, 'Accepted offer generates order');
 
     $conflictBlocked = false;
-    try { Negotiation::accept($offer2, $farmerId, 'agriculteur'); } catch (InvalidArgumentException $e) { $conflictBlocked = true; }
+    try { $mc->acceptNegotiation($offer2, $farmerId, 'agriculteur'); } catch (InvalidArgumentException $e) { $conflictBlocked = true; }
     assert($conflictBlocked, 'Conflicting offer cannot be accepted after another offer accepted');
     echo "PASS: Phase 10 négociations & offres (soumission, acceptation transactionnelle, anti-conflit)\n";
 
     // 6. Phase 11 & 12: 7-Status Cash on Delivery Order + Seller Verified Reviews
-    $fixProdId = Product::create([
+    $fixProdId = $pc->createFromData([
         'nom' => 'Tomates Avis Vérifié Test',
         'categorie' => 'Légumes',
         'description' => 'Lot pour cycle commande complet et avis vendeur.',
@@ -218,7 +221,7 @@ try {
     ]);
     $createdProducts[] = $fixProdId;
 
-    $codOrder = Order::create([
+    $codOrder = $mc->createOrder([
         'id_produit' => $fixProdId,
         'id_acheteur' => $buyerId,
         'quantite' => 10,
@@ -227,48 +230,46 @@ try {
         'adresse_livraison' => 'Nabeul Centre',
     ]);
     $createdOrders[] = $codOrder;
-    $orderRow = Order::find($codOrder);
+    $orderRow = $mc->findOrder($codOrder);
     assert(($orderRow['mode_paiement'] ?? '') === 'paiement_livraison' && (float)$orderRow['prix_total'] === 30.00, 'Cash on Delivery & exact total stored');
 
-    // Review blocked before order delivered
     $prematureReviewBlocked = false;
-    try { SellerProfile::submitReview($buyerId, $codOrder, 5, 'Trop tôt'); } catch (InvalidArgumentException $e) { $prematureReviewBlocked = true; }
+    try { $mc->createReview($buyerId, $codOrder, 5, 'Trop tôt'); } catch (InvalidArgumentException $e) { $prematureReviewBlocked = true; }
     assert($prematureReviewBlocked, 'Review must be blocked before order reaches livree');
 
     foreach (['confirmee', 'en_preparation', 'expediee', 'livree'] as $st) {
-        assert(Order::updateStatus($codOrder, $st, $farmerId, 'agriculteur'), "Order transition to {$st} must succeed");
+        assert($mc->updateOrderStatusById($codOrder, $st, $farmerId, 'agriculteur'), "Order transition to {$st} must succeed");
     }
-    assert(count(Order::history($codOrder)) >= 5, 'Order history must track all status changes');
+    assert(count($mc->orderHistory($codOrder)) >= 5, 'Order history must track all status changes');
 
-    // Verified vs Unverified Seller check (Phase 12)
-    $farmerProfile = SellerProfile::find($farmerId);
-    $buyerProfile  = SellerProfile::find($buyerId);
+    $farmerProfile = $uc->sellerProfileFind($farmerId);
+    $buyerProfile  = $uc->sellerProfileFind($buyerId);
     assert((int)$farmerProfile['est_verifie'] === 1, 'Demo farmer verified account is marked verified');
     assert((int)$buyerProfile['est_verifie'] === 0, 'Standard unverified account must NOT be falsely labeled verified');
 
-    $reviewId = SellerProfile::submitReview($buyerId, $codOrder, 5, 'Excellente fraîcheur et livraison ponctuelle.');
+    $reviewId = $mc->createReview($buyerId, $codOrder, 5, 'Excellente fraîcheur et livraison ponctuelle.');
     assert($reviewId > 0, 'Eligible completed transaction review succeeded');
     $dupReviewBlocked = false;
-    try { SellerProfile::submitReview($buyerId, $codOrder, 4, 'Doublon'); } catch (InvalidArgumentException $e) { $dupReviewBlocked = true; }
+    try { $mc->createReview($buyerId, $codOrder, 4, 'Doublon'); } catch (InvalidArgumentException $e) { $dupReviewBlocked = true; }
     assert($dupReviewBlocked, 'One review per eligible transaction enforced');
     echo "PASS: Phases 11 & 12 commandes paiement à la livraison (7 statuts), historique & avis vendeurs vérifiés\n";
 
     // 7. Phase 13: DB Favorites & Notifications
-    $addedFav = Favorite::toggle($buyerId, $fixProdId);
-    assert($addedFav === true && Favorite::isFavorite($buyerId, $fixProdId), 'Favorite added in DB');
-    $removedFav = Favorite::toggle($buyerId, $fixProdId);
-    assert($removedFav === false && !Favorite::isFavorite($buyerId, $fixProdId), 'Favorite toggled off cleanly');
-    assert(Notification::markAllRead($buyerId) >= 0, 'Mark all notifications read succeeds');
+    $addedFav = $mc->toggleFavoriteByUser($buyerId, $fixProdId);
+    assert($addedFav === true && $mc->isFavoriteProduct($buyerId, $fixProdId), 'Favorite added in DB');
+    $removedFav = $mc->toggleFavoriteByUser($buyerId, $fixProdId);
+    assert($removedFav === false && !$mc->isFavoriteProduct($buyerId, $fixProdId), 'Favorite toggled off cleanly');
+    assert($mc->markAllNotificationsRead($buyerId) >= 0, 'Mark all notifications read succeeds');
     echo "PASS: Phase 13 favoris persistants DB & notifications utilisateur\n";
 
     // 8. Phase 14: Smart Price Assistant
-    $estWithData = PriceAssistant::estimate(['categorie' => 'Produits agricoles', 'unite' => 'kg', 'qualite' => 'Extra / Premium']);
+    $estWithData = $mc->estimatePrice(['categorie' => 'Produits agricoles', 'unite' => 'kg', 'qualite' => 'Extra / Premium']);
     assert($estWithData['has_data'] === true && $estWithData['suggested_price'] > 0 && !empty($estWithData['explanation']), 'Price Assistant calculates real ECOAGRI benchmark');
-    $estEmpty = PriceAssistant::estimate(['categorie' => 'CatégorieInconnueSansDonnées']);
+    $estEmpty = $mc->estimatePrice(['categorie' => 'CatégorieInconnueSansDonnées']);
     assert($estEmpty['has_data'] === false && $estEmpty['is_limited_data'] === true, 'Price Assistant honestly reports when comparable data is absent');
     echo "PASS: Phase 14 Assistant Prix Intelligent (calcul réel & transparence données limitées)\n";
 
-    // 9. Simplified 4-Category Hierarchy End-to-End (Publish, Edit, Filter, Hierarchy Display & Admin Types CRUD)
+    // 9. Simplified 4-Category Hierarchy End-to-End
     $samples = [
         [
             'nom' => 'Vache Holstein E2E',
@@ -317,7 +318,7 @@ try {
     ];
 
     foreach ($samples as $sample) {
-        $newPid = Product::create([
+        $newPid = $pc->createFromData([
             'nom' => $sample['nom'],
             'categorie' => $sample['categorie'],
             'sous_categorie' => $sample['sous_categorie'],
@@ -332,14 +333,14 @@ try {
         ]);
         $createdProducts[] = $newPid;
 
-        $found = Product::find($newPid);
+        $found = $pc->afficherParId($newPid);
         assert($found !== null && $found['categorie'] === $sample['categorie'] && $found['sous_categorie'] === $sample['sous_categorie'], "Created product {$sample['nom']} must keep exact main category & subtype");
         assert((int)$found['id_categorie'] > 0 && (int)$found['id_sous_categorie'] > 0, "Created product {$sample['nom']} must link foreign keys");
 
         $hierarchy = product_hierarchy_label($found);
         assert($hierarchy === ($sample['categorie'] . ' → ' . $sample['sous_categorie']), "Unexpected hierarchy label: {$hierarchy}");
 
-        $edited = Product::update($newPid, [
+        $edited = $pc->updateFromData($newPid, [
             'nom' => $sample['edit_nom'],
             'categorie' => $sample['categorie'],
             'sous_categorie' => $sample['sous_categorie'],
@@ -353,24 +354,24 @@ try {
         ], $farmerId, 'agriculteur');
         assert($edited === true, "Editing {$sample['nom']} must succeed");
 
-        $catSearch = Product::search(['categorie' => $sample['categorie'], 'keyword' => $sample['edit_nom']]);
+        $catSearch = $pc->search(['categorie' => $sample['categorie'], 'keyword' => $sample['edit_nom']]);
         assert($catSearch['total'] === 1, "Main category search must find edited {$sample['edit_nom']}");
 
-        $subSearch = Product::search(['categorie' => $sample['categorie'], 'sous_categorie' => $sample['sous_categorie'], 'keyword' => $sample['edit_nom']]);
+        $subSearch = $pc->search(['categorie' => $sample['categorie'], 'sous_categorie' => $sample['sous_categorie'], 'keyword' => $sample['edit_nom']]);
         assert($subSearch['total'] === 1, "Product type filter must find edited {$sample['edit_nom']}");
     }
 
     // Admin Category Type CRUD
-    $cropsCat = Category::findMainCategory('Produits agricoles');
+    $cropsCat = $pc->findMainCategory('Produits agricoles');
     assert($cropsCat !== null && (int)$cropsCat['id_categorie'] === 1, 'Main category 1 exists');
-    $customTypeId = Category::createType((int)$cropsCat['id_categorie'], 'Artichauts Test Admin', 'kg', false, 55);
+    $customTypeId = $pc->createCategoryType((int)$cropsCat['id_categorie'], 'Artichauts Test Admin', 'kg', false, 55);
     assert($customTypeId > 0, 'Admin can create product type');
-    assert(Category::updateType($customTypeId, (int)$cropsCat['id_categorie'], 'Artichauts Bio Test', 'cageot', false, 56), 'Admin can update product type');
-    assert(Category::toggleTypeActive($customTypeId, false), 'Admin can deactivate product type');
-    $activeList = Product::categories()['Produits agricoles']['subcategories'];
+    assert($pc->updateCategoryType($customTypeId, (int)$cropsCat['id_categorie'], 'Artichauts Bio Test', 'cageot', false, 56), 'Admin can update product type');
+    assert($pc->toggleCategoryTypeActive($customTypeId, false), 'Admin can deactivate product type');
+    $activeList = $pc->categories()['Produits agricoles']['subcategories'];
     assert(!in_array('Artichauts Bio Test', $activeList, true), 'Deactivated product type hidden from active publish list');
-    assert(Category::toggleTypeActive($customTypeId, true), 'Admin can reactivate product type');
-    assert(Category::deleteOrReassignType($customTypeId), 'Admin can delete unused product type cleanly');
+    assert($pc->toggleCategoryTypeActive($customTypeId, true), 'Admin can reactivate product type');
+    assert($pc->deleteOrReassignCategoryType($customTypeId), 'Admin can delete unused product type cleanly');
     echo "PASS: Hiérarchie 4 catégories (Vache/Tomates/Tracteur/Déchets), édition, filtres & CRUD Admin Types\n";
 
     echo "=== TOUS LES TESTS MARKETPLACE AVANCÉS ONT RÉUSSI (100%) ===\n";

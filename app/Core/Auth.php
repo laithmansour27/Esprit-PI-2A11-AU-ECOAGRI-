@@ -49,7 +49,7 @@ class Auth
         if (!in_array($user['nom_role'] ?? '', $allowed, true)) {
             http_response_code(403);
             Session::flash('error', 'Accès refusé. Vous ne disposez pas des privilèges nécessaires pour accéder à cette section.');
-            redirect('/dashboard');
+            redirect('/marketplace');
         }
         return $user;
     }
@@ -62,6 +62,11 @@ class Auth
             return false;
         }
         return in_array($user['nom_role'] ?? '', (array) $roles, true);
+    }
+
+    public static function isAdmin(string $role): bool
+    {
+        return $role === 'administrateur';
     }
 
     /** Enforce CSRF token presence and validity on sensitive POST requests. */

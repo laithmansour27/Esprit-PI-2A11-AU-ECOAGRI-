@@ -2,8 +2,14 @@
 // Base class for all controllers: renders views inside the right layout and exposes shared controller utilities.
 abstract class Controller
 {
+    /** Obtain the centralized PDO database connection from config.php. */
+    protected function pdo(): PDO
+    {
+        return config::getConnexion();
+    }
+
     /**
-     * @param string $view  e.g. "home/index"
+     * @param string $view  e.g. "pages/marketplace"
      * @param array  $data  variables made available to the view
      * @param string $area  "front" (Front Office) or "back" (Back Office)
      */
@@ -11,9 +17,19 @@ abstract class Controller
     {
         if (!array_key_exists('unreadNotifCount', $data)) {
             $activeUser = $data['user'] ?? Auth::user();
-            $data['unreadNotifCount'] = ($activeUser && !empty($activeUser['id_user']))
-                ? Notification::unreadCount((int)$activeUser['id_user'])
-                : 0;
+            $data['unreadNotifCount'] = 0;
+            if ($activeUser && !empty($activeUser['id_user'])) {
+                try {
+                    $stmt = $this->pdo()->prepare(
+                        'SELECT COUNT(*) FROM notifications WHERE id_user = :id_user AND est_lu = 0'
+                    );
+                    $stmt->execute([':id_user' => (int)$activeUser['id_user']]);
+                    $data['unreadNotifCount'] = (int)$stmt->fetchColumn();
+                } catch (PDOException $e) {
+                    error_log('Controller::render unreadNotifCount error: ' . $e->getMessage());
+                    $data['unreadNotifCount'] = 0;
+                }
+            }
         }
         extract($data);
         $viewsDir = dirname(__DIR__) . "/Views/$area";

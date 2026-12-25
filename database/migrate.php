@@ -10,7 +10,7 @@ $pdo = config::getConnexion();
 
 echo "Running ECOAGRI database migrations...\n";
 
-// 1. Extension tables used by Farm & Marketplace modules
+// 1. Extension tables used by the Marketplace
 $tables = [
     'commentaires_produits' => "
         CREATE TABLE IF NOT EXISTS commentaires_produits (
@@ -179,55 +179,6 @@ $tables = [
             INDEX idx_notif_user (id_user, est_lu, date_creation)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
-    'taches_agricoles' => "
-        CREATE TABLE IF NOT EXISTS taches_agricoles (
-            id_tache INT AUTO_INCREMENT PRIMARY KEY,
-            titre VARCHAR(150) NOT NULL,
-            description TEXT NULL,
-            type_activite VARCHAR(50) NOT NULL DEFAULT 'autre',
-            date_echeance DATE NOT NULL,
-            priorite VARCHAR(20) NOT NULL DEFAULT 'moyenne',
-            statut VARCHAR(30) NOT NULL DEFAULT 'a_faire',
-            id_parcelle INT NULL,
-            id_culture INT NULL,
-            id_agriculteur INT NOT NULL,
-            date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_taches_parcelle (id_parcelle),
-            INDEX idx_taches_agri (id_agriculteur)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    ",
-    'depenses_agricoles' => "
-        CREATE TABLE IF NOT EXISTS depenses_agricoles (
-            id_depense INT AUTO_INCREMENT PRIMARY KEY,
-            date_depense DATE NOT NULL,
-            categorie VARCHAR(50) NOT NULL DEFAULT 'autre',
-            montant DECIMAL(10,2) NOT NULL,
-            description VARCHAR(255) NULL,
-            id_parcelle INT NULL,
-            id_culture INT NULL,
-            id_agriculteur INT NOT NULL,
-            date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_dep_parcelle (id_parcelle),
-            INDEX idx_dep_agri (id_agriculteur)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    ",
-    'recoltes' => "
-        CREATE TABLE IF NOT EXISTS recoltes (
-            id_recolte INT AUTO_INCREMENT PRIMARY KEY,
-            date_recolte DATE NOT NULL,
-            quantite DECIMAL(10,2) NOT NULL,
-            unite VARCHAR(20) NOT NULL DEFAULT 'kg',
-            qualite VARCHAR(30) NOT NULL DEFAULT 'standard',
-            notes TEXT NULL,
-            valeur_estimee_dt DECIMAL(10,2) NULL,
-            id_culture INT NULL,
-            id_parcelle INT NOT NULL,
-            id_agriculteur INT NOT NULL,
-            date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_rec_parcelle (id_parcelle),
-            INDEX idx_rec_agri (id_agriculteur)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    ",
 ];
 
 foreach ($tables as $name => $ddl) {
@@ -268,6 +219,7 @@ $columnMigrations = [
         'modalites_livraison' => 'ALTER TABLE produits ADD COLUMN modalites_livraison VARCHAR(255) NULL AFTER retrait_sur_place',
         'vues'                => 'ALTER TABLE produits ADD COLUMN vues INT NOT NULL DEFAULT 0 AFTER modalites_livraison',
         'est_en_vedette'      => 'ALTER TABLE produits ADD COLUMN est_en_vedette TINYINT(1) NOT NULL DEFAULT 0 AFTER vues',
+        'date_publication'    => 'ALTER TABLE produits ADD COLUMN date_publication DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER est_en_vedette',
     ],
     'commandes_produits' => [
         'prix_total'          => 'ALTER TABLE commandes_produits ADD COLUMN prix_total DECIMAL(10,2) NULL AFTER prix_unitaire',
@@ -277,26 +229,6 @@ $columnMigrations = [
         'source_transaction'  => "ALTER TABLE commandes_produits ADD COLUMN source_transaction ENUM('prix_fixe','negociation','enchere') NOT NULL DEFAULT 'prix_fixe' AFTER mode_paiement",
         'id_reference_source' => 'ALTER TABLE commandes_produits ADD COLUMN id_reference_source INT NULL AFTER source_transaction',
         'date_mise_a_jour'    => 'ALTER TABLE commandes_produits ADD COLUMN date_mise_a_jour DATETIME NULL AFTER date_creation',
-    ],
-    'parcelles' => [
-        'surface_valeur'       => 'ALTER TABLE parcelles ADD COLUMN surface_valeur DECIMAL(10,2) NULL AFTER surface_ha',
-        'unite_surface'        => "ALTER TABLE parcelles ADD COLUMN unite_surface VARCHAR(20) DEFAULT 'ha' AFTER surface_valeur",
-        'id_agriculteur'       => 'ALTER TABLE parcelles ADD COLUMN id_agriculteur INT NULL AFTER id_exploitation',
-        'type_sol_nom'         => 'ALTER TABLE parcelles ADD COLUMN type_sol_nom VARCHAR(100) NULL AFTER id_type_sol',
-        'caracteristiques_sol' => 'ALTER TABLE parcelles ADD COLUMN caracteristiques_sol TEXT NULL AFTER type_sol_nom',
-        'description'          => 'ALTER TABLE parcelles ADD COLUMN description TEXT NULL AFTER caracteristiques_sol',
-        'statut_irrigation'    => "ALTER TABLE parcelles ADD COLUMN statut_irrigation VARCHAR(60) DEFAULT 'pluviale' AFTER description",
-        'culture_actuelle'     => 'ALTER TABLE parcelles ADD COLUMN culture_actuelle VARCHAR(100) NULL AFTER statut_irrigation',
-        'image'                => 'ALTER TABLE parcelles ADD COLUMN image VARCHAR(255) NULL AFTER culture_actuelle',
-        'date_creation'        => 'ALTER TABLE parcelles ADD COLUMN date_creation DATETIME DEFAULT CURRENT_TIMESTAMP AFTER image',
-    ],
-    'cultures' => [
-        'variete'               => 'ALTER TABLE cultures ADD COLUMN variete VARCHAR(100) NULL',
-        'superficie_occupee_ha' => 'ALTER TABLE cultures ADD COLUMN superficie_occupee_ha DECIMAL(8,2) NULL',
-    ],
-    'irrigations' => [
-        'notes'          => 'ALTER TABLE irrigations ADD COLUMN notes TEXT NULL',
-        'id_agriculteur' => 'ALTER TABLE irrigations ADD COLUMN id_agriculteur INT NULL',
     ],
 ];
 
@@ -318,37 +250,12 @@ foreach ($columnMigrations as $table => $columns) {
 // 3. Seed roles
 $pdo->exec(
     "INSERT IGNORE INTO roles (nom_role, description) VALUES
-    ('agriculteur', 'Gère son exploitation, parcelles, cultures, irrigation, équipements, produits et déchets'),
-    ('conseiller', 'Consulte et analyse les données agricoles, publie conseils et alertes'),
+    ('agriculteur', 'Publie et gère ses annonces sur la Marketplace agricole'),
     ('administrateur', 'Gère les utilisateurs et les rôles, valide les produits, supervise la plateforme'),
     ('acheteur', 'Consulte la marketplace, recherche et commande des produits agricoles')"
 );
 
-// 4. Seed soil types
-$soilSeeds = [
-    ['Argileux', 'Forte rétention hydrique et minérale, compact, excellent pour céréales et oliviers.'],
-    ['Limoneux', 'Très fertile, texture équilibrée et aérée, facile à travailler.'],
-    ['Sableux', 'Léger, meuble, très drainant, nécessite arrosage régulier et matière organique.'],
-    ['Calcaire', 'Alcalin, chaud et perméable, adapté à l’olivier et à la vigne.'],
-    ['Humifère', 'Riche en humus et matière organique, excellente rétention en eau.'],
-    ['Alluvial', 'Sédiments fertiles de plaines fluviales, profond et productif.'],
-    ['Autre', 'Type de sol particulier ou mixte.'],
-];
-$soilStmt = $pdo->prepare('INSERT IGNORE INTO types_sol (nom, description) VALUES (?, ?)');
-foreach ($soilSeeds as $seed) {
-    $soilStmt->execute($seed);
-}
-
-// 5. Seed default water sources so irrigations FK (id_source -> sources_eau.id_source) always resolves
-if ((int)$pdo->query('SELECT COUNT(*) FROM sources_eau')->fetchColumn() === 0) {
-    $waterStmt = $pdo->prepare('INSERT INTO sources_eau (nom, type, capacite_m3, localisation) VALUES (?, ?, ?, ?)');
-    $waterStmt->execute(['Forage / Puits principal', 'Forage', 5000.00, 'Exploitation']);
-    $waterStmt->execute(['Périmètre irrigué public (GDA)', 'Canal GDA', 25000.00, 'Régional']);
-    $waterStmt->execute(['Bassin de rétention pluvial', 'Bassin', 1200.00, 'Exploitation']);
-    echo " - Seeded default sources_eau rows\n";
-}
-
-// 6. Seed demo accounts if missing and sync agriculteurs FK extension table
+// 4. Seed demo accounts if missing and sync Marketplace seller records
 $roleIds = [];
 foreach ($pdo->query('SELECT id_role, nom_role FROM roles')->fetchAll(PDO::FETCH_ASSOC) as $r) {
     $roleIds[$r['nom_role']] = (int)$r['id_role'];
@@ -358,7 +265,6 @@ $demoAccounts = [
     ['Mohamed Ben Ali', 'agriculteur@ecoagri.tn', '+216 98 450 120', $roleIds['agriculteur'] ?? 1],
     ['Sonia Trabelsi', 'acheteur@ecoagri.tn', '+216 20 889 110', $roleIds['acheteur'] ?? 4],
     ['Karim Mansour', 'admin@ecoagri.tn', '+216 71 200 300', $roleIds['administrateur'] ?? 3],
-    ['Dr. Fatma Chaabane', 'conseiller@ecoagri.tn', '+216 97 112 334', $roleIds['conseiller'] ?? 2],
 ];
 
 $checkUser = $pdo->prepare('SELECT id_user FROM utilisateurs WHERE email = ?');
@@ -373,7 +279,7 @@ foreach ($demoAccounts as [$nom, $email, $tel, $roleId]) {
 
 $pdo->exec('INSERT IGNORE INTO agriculteurs (id_user) SELECT id_user FROM utilisateurs');
 
-// 7. Upgrade commandes_produits.statut ENUM & sync product/seller metadata
+// 5. Upgrade commandes_produits.statut ENUM & sync product/seller metadata
 $stmtEnum = $pdo->query("SHOW COLUMNS FROM commandes_produits LIKE 'statut'");
 $enumCol = $stmtEnum->fetch(PDO::FETCH_ASSOC);
 if ($enumCol && !str_contains((string)($enumCol['Type'] ?? ''), 'livree')) {
@@ -386,12 +292,12 @@ $pdo->exec("UPDATE produits SET gouvernorat = localisation WHERE (gouvernorat IS
 $pdo->exec("UPDATE produits SET statut_annonce = CASE WHEN disponibilite = 'vendu' THEN 'vendue' WHEN disponibilite = 'reserve' THEN 'reservee' ELSE 'publiee' END WHERE statut_annonce = 'publiee' AND disponibilite IN ('reserve','vendu')");
 $pdo->exec("INSERT IGNORE INTO produits_images (id_produit, chemin_image, est_principale, ordre) SELECT p.id_produit, p.image, 1, 0 FROM produits p LEFT JOIN produits_images pi ON pi.id_produit = p.id_produit AND pi.chemin_image = p.image WHERE p.image IS NOT NULL AND p.image != '' AND pi.id_image IS NULL");
 
-// Mark primary demo farmer & admin as verified accounts; leave others unverified until reviewed
+// Mark the demo seller and admin as verified; leave others unverified until reviewed
 $pdo->exec("UPDATE utilisateurs SET est_verifie = 1, gouvernorat = COALESCE(NULLIF(gouvernorat,''), 'Béja'), delegation = COALESCE(NULLIF(delegation,''), 'Béja Nord'), description_vendeur = COALESCE(NULLIF(description_vendeur,''), 'Exploitation agricole familiale spécialisée dans les cultures maraîchères et oléicoles du Nord-Ouest.') WHERE email = 'agriculteur@ecoagri.tn'");
 $pdo->exec("UPDATE utilisateurs SET est_verifie = 1, gouvernorat = COALESCE(NULLIF(gouvernorat,''), 'Tunis') WHERE email = 'admin@ecoagri.tn'");
 $pdo->exec("UPDATE notifications SET lien = REPLACE(REPLACE(lien, '&id=', '?id='), '&key=', '?key=') WHERE lien LIKE '%&id=%' OR lien LIKE '%&key=%'");
 
-// 7B. Seed the 4 general Marketplace Categories & structured Product Types
+// 6. Seed the 4 general Marketplace Categories & structured Product Types
 $mainCatsSeed = [
     ['produits_agricoles', 'Produits agricoles', '🌱', 'Cultures maraîchères, fruits, céréales, olives, dattes, semences et récoltes de ferme.', 1],
     ['animaux_elevage', 'Animaux & Élevage', '🐄', 'Bovins, ovins, caprins, volaille, camélidés et élevages fermiers.', 2],
@@ -462,7 +368,7 @@ foreach ($pdo->query('SELECT id_sous_categorie, id_categorie, nom FROM marketpla
     $typeLookup[(int)$t['id_categorie']][$t['nom']] = (int)$t['id_sous_categorie'];
 }
 
-// 7C. Add FKs on produits if not yet created & backfill existing listings cleanly without losing data
+// 7. Add FKs on produits if not yet created & backfill existing listings cleanly without losing data
 $fkCheck = $pdo->query("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'produits' AND CONSTRAINT_TYPE = 'FOREIGN KEY'")->fetchAll(PDO::FETCH_COLUMN);
 if (!in_array('fk_prod_mkt_cat', $fkCheck, true)) {
     $pdo->exec('ALTER TABLE produits ADD CONSTRAINT fk_prod_mkt_cat FOREIGN KEY (id_categorie) REFERENCES marketplace_categories(id_categorie) ON DELETE RESTRICT');

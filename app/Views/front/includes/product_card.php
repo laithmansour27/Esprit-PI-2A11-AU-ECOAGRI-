@@ -1,7 +1,7 @@
 <?php
 /**
  * Shared ECOAGRI Front-Office Product Card Partial.
- * Expects $product (array from Product::toArray()), $categories, $sellingModes, $favoriteIds.
+ * Expects a product data array, $categories, $sellingModes, and $favoriteIds.
  */
 $pId         = (int)($product['id_produit'] ?? 0);
 $pNom        = (string)($product['nom'] ?? $product['Produit'] ?? 'Produit');
@@ -39,7 +39,7 @@ $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
 $csrfToken   = Session::csrfToken();
-$currentUri  = '/' . ltrim((string)($_GET['route'] ?? '/marketplace'), '/');
+$currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace'), '/');
 ?>
 <article class="product-card panel">
   <div class="product-card-media">

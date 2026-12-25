@@ -2,14 +2,14 @@
   <div class="auth-story">
     <div class="eyebrow">BIENVENUE CHEZ ECOAGRI</div>
     <h1>Votre terre.<br>Votre espace.<br><em>Votre avenir.</em></h1>
-    <p>Accédez à votre espace de gestion parcellaire et connectez-vous directement au marché agricole tunisien.</p>
+    <p>Publiez vos produits, trouvez des offres et suivez vos transactions sur la Marketplace agricole tunisienne.</p>
     <img src="<?= e(asset('images/landscape.svg')) ?>" alt="Paysage agricole illustré">
   </div>
 
   <div class="auth-card panel">
     <span class="module-icon" aria-hidden="true">♧</span>
     <h2><?= $register ? 'Créons votre compte.' : 'Heureux de vous retrouver.' ?></h2>
-    <p><?= $register ? 'Rejoignez la communauté en tant qu’agriculteur, conseiller ou acheteur.' : 'Connectez-vous à votre espace de gestion.' ?></p>
+    <p><?= $register ? 'Rejoignez la communauté en tant que vendeur agricole ou acheteur.' : 'Connectez-vous à votre espace Marketplace.' ?></p>
 
     <?php if ($error): ?>
       <p class="flash flash-error" role="alert"><?= e($error) ?></p>
@@ -20,22 +20,21 @@
 
       <?php if ($register): ?>
         <label for="nom">Nom complet</label>
-        <input id="nom" name="nom" required minlength="2" maxlength="100" autocomplete="name" placeholder="Ex: Mohamed Ben Ali" value="<?= e($_POST['nom'] ?? '') ?>">
+        <input id="nom" name="nom" required minlength="2" maxlength="100" autocomplete="name" placeholder="Ex: Mohamed Ben Ali" value="<?= e($old['nom'] ?? '') ?>">
 
         <label for="telephone">Numéro de téléphone (optionnel)</label>
-        <input id="telephone" name="telephone" maxlength="30" autocomplete="tel" placeholder="Ex: +216 98 450 120" value="<?= e($_POST['telephone'] ?? '') ?>">
+        <input id="telephone" name="telephone" maxlength="30" autocomplete="tel" placeholder="Ex: +216 98 450 120" value="<?= e($old['telephone'] ?? '') ?>">
 
         <label for="role">Profil</label>
         <select id="role" name="role" required>
-          <option value="" disabled <?= empty($_POST['role']) ? 'selected' : '' ?>>Sélectionnez votre profil (Agriculteur, Conseiller ou Acheteur)</option>
-          <option value="agriculteur" <?= (($_POST['role'] ?? '') === 'agriculteur') ? 'selected' : '' ?>>🌱 Agriculteur (Exploitations, cultures, vente)</option>
-          <option value="conseiller" <?= (($_POST['role'] ?? '') === 'conseiller') ? 'selected' : '' ?>>🔍 Conseiller (Analyses & recommandations)</option>
-          <option value="acheteur" <?= (($_POST['role'] ?? '') === 'acheteur') ? 'selected' : '' ?>>🛒 Acheteur / Simple utilisateur (Marketplace & commandes)</option>
+          <option value="" disabled <?= empty($old['role']) ? 'selected' : '' ?>>Sélectionnez votre profil (Vendeur ou Acheteur)</option>
+          <option value="agriculteur" <?= (($old['role'] ?? '') === 'agriculteur') ? 'selected' : '' ?>>🌱 Vendeur agricole</option>
+          <option value="acheteur" <?= (($old['role'] ?? '') === 'acheteur') ? 'selected' : '' ?>>🛒 Acheteur / Client Marketplace</option>
         </select>
       <?php endif; ?>
 
       <label for="email">Adresse e-mail</label>
-      <input id="email" name="email" type="email" required maxlength="150" autocomplete="email" placeholder="vous@exemple.tn" value="<?= e($_POST['email'] ?? '') ?>">
+      <input id="email" name="email" type="email" required maxlength="150" autocomplete="email" placeholder="vous@exemple.tn" value="<?= e($old['email'] ?? '') ?>">
 
       <label for="password">Mot de passe</label>
       <input id="password" name="password" type="password" required <?= $register ? 'minlength="8" maxlength="72" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,72}" title="Au moins 8 caractères, une majuscule, une minuscule, un chiffre et un symbole"' : '' ?> autocomplete="<?= $register ? 'new-password' : 'current-password' ?>">
@@ -69,7 +68,6 @@
           <a class="button small" href="<?= e(url('/connexion?demo=agriculteur')) ?>">🌱 Agriculteur</a>
           <a class="button small" href="<?= e(url('/connexion?demo=acheteur')) ?>">🛒 Acheteur</a>
           <a class="button small demo-btn-admin" href="<?= e(url('/connexion?demo=admin')) ?>">🛡️ Administrateur</a>
-          <a class="button small demo-btn-advisor" href="<?= e(url('/connexion?demo=conseiller')) ?>">🔍 Conseiller</a>
         </div>
       </div>
     <?php endif; ?>

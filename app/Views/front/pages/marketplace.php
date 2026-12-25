@@ -29,21 +29,12 @@
 
   $hasFilters = ($currentSearch !== '' || $currentGov !== '' || $currentDel !== '' || $currentCat !== '' || $currentFam !== '' || $currentSub !== '' || $currentMode !== '' || $currentEtat !== '' || $currentDatePub !== '' || $currentRating !== '' || $currentPMin !== '' || $currentPMax !== '' || $currentQMin !== '' || $currentDeliv || $currentSort !== 'recent');
 
-  $currentUser = Auth::user();
-  $canPublish = $currentUser && in_array($currentUser['nom_role'] ?? '', ['agriculteur', 'acheteur', 'administrateur'], true);
 ?>
 <section class="container section">
   <div class="section-heading section-heading-spaced">
     <div>
       <div class="eyebrow"><span class="status-dot"></span> MARKETPLACE DIRECTE ECOAGRI</div>
       <h1>Catalogue agricole du terroir tunisien.</h1>
-    </div>
-    <div class="toolbar-actions-row">
-      <?php if ($canPublish): ?>
-        <a class="button small" href="<?= e(url('/module') . '&key=marketplace') ?>">+ Gérer / Publier une annonce ↗</a>
-      <?php elseif (!$currentUser): ?>
-        <a class="button small" href="<?= e(url('/connexion')) ?>">Se connecter pour publier ↗</a>
-      <?php endif; ?>
     </div>
   </div>
 

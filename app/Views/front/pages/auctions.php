@@ -14,9 +14,6 @@
     </div>
     <div class="toolbar-actions-row">
       <a class="button small secondary" href="<?= e(url('/marketplace?mode_vente=enchere&sort=ending_soon')) ?>">Filtrer dans le catalogue ↗</a>
-      <?php if (Auth::user()): ?>
-        <a class="button small" href="<?= e(url('/module?key=marketplace&tab=auctions#auctionsSection')) ?>">Mes enchères ↗</a>
-      <?php endif; ?>
     </div>
   </div>
 
