@@ -93,4 +93,17 @@ if (!str_contains($registrationHtml, 'action="/marketplace/inscription"')
     throw new RuntimeException('Marketplace buyer registration does not use its integrated route.');
 }
 
+$_SESSION['user'] = ['id_user' => 1, 'nom' => 'Test Agriculteur', 'nom_role' => 'agriculteur'];
+ob_start();
+(new MarketplaceController())->notFound();
+$dashboardHtml = (string) ob_get_clean();
+if (!str_contains($dashboardHtml, '<body class="dashboard-body">')
+    || !str_contains($dashboardHtml, 'Navigation de l’espace privé')
+    || !str_contains($dashboardHtml, 'Pages Marketplace')
+    || !str_contains($dashboardHtml, 'Espace privé')
+    || !str_contains($dashboardHtml, 'marketplace-private-tabs')) {
+    throw new RuntimeException('Signed-in Marketplace pages do not use the ECOAGRI dashboard shell.');
+}
+unset($_SESSION['user']);
+
 echo "PASS Marketplace integration routes, module access, and helpers\n";

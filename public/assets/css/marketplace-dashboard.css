@@ -1,0 +1,74 @@
+.marketplace-dashboard-main {
+  min-width: 0;
+}
+
+.marketplace-private-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid #d5e7cc;
+  border-radius: 14px;
+  background: #edf5e9;
+}
+
+.marketplace-private-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 10px;
+  color: #35543b;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.marketplace-private-tab:hover {
+  background: #dcebd5;
+  color: #1d6e36;
+}
+
+.marketplace-private-tab.active {
+  background: #267c3d;
+  color: #fff;
+}
+
+.marketplace-tab-count {
+  display: inline-grid;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  color: #267c3d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.marketplace-private-tab.active .marketplace-tab-count {
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .marketplace-dashboard-main {
+    padding: 20px 14px;
+  }
+
+  .marketplace-private-tabs {
+    margin-bottom: 14px;
+  }
+
+  .marketplace-private-tab {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+}

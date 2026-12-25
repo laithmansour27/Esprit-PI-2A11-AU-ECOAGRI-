@@ -15,8 +15,34 @@ abstract class Controller
      */
     public function render(string $view, array $data = [], string $area = 'front'): void
     {
+        if (!in_array($area, ['front', 'back'], true)) {
+            throw new InvalidArgumentException('Unknown Marketplace view area.');
+        }
+
+        $activeUser = $data['user'] ?? Auth::user();
+        $modules = $activeUser
+            ? GeneralController::availableModules($activeUser)
+            : [];
+        $privateShell = $area === 'front' && isset($modules['marketplace']);
+
+        if ($privateShell) {
+            $data['user'] = $activeUser;
+            $data['currentUser'] = $activeUser;
+            $data['modules'] = $modules;
+            $data['csrfToken'] = GeneralController::csrfToken();
+            $data['privateShell'] = true;
+            $data['currentPage'] = 'marketplace';
+            $data['extraCss'] = array_values(array_unique(array_merge(
+                $data['extraCss'] ?? [],
+                ['css/marketplace-dashboard.css']
+            )));
+            $data['extraJs'] = array_values(array_unique(array_merge(
+                $data['extraJs'] ?? [],
+                ['js/marketplace.bundle.js']
+            )));
+        }
+
         if (!array_key_exists('unreadNotifCount', $data)) {
-            $activeUser = $data['user'] ?? Auth::user();
             $data['unreadNotifCount'] = 0;
             if ($activeUser && !empty($activeUser['id_user'])) {
                 try {
@@ -32,9 +58,6 @@ abstract class Controller
             }
         }
         extract($data);
-        if (!in_array($area, ['front', 'back'], true)) {
-            throw new InvalidArgumentException('Unknown Marketplace view area.');
-        }
         $viewsDir = dirname(__DIR__) . "/Views/marketplace/$area";
         $flashes  = Session::pullFlash();
 
