@@ -36,6 +36,10 @@ class DashboardController extends GeneralController
 
         $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
 
+        if ($key === 'irrigation' && isset($modules['irrigation'])) {
+            redirect('/espace/irrigation');
+        }
+
         // Le module Conseils & alertes a ses propres pages (voir ConseilController).
         if ($key === 'conseils' && isset($modules['conseils'])) {
             redirect(
