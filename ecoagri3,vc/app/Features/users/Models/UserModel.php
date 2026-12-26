@@ -5,7 +5,7 @@ class UserModel
     public static function findByEmail($email)
     {
         $db = config::getConnexion();
-        $stmt = $db->prepare('SELECT id_user, nom, email, telephone, role, mot_de_passe, date_creation FROM utilisateur WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+        $stmt = $db->prepare('SELECT id_user, nom, email, telephone, region, role, mot_de_passe, date_creation FROM utilisateur WHERE LOWER(TRIM(email)) = ? LIMIT 1');
         $stmt->execute(array(strtolower(trim((string)$email))));
         $row = $stmt->fetch();
         return $row ?: null;
@@ -27,7 +27,7 @@ class UserModel
     public static function all()
     {
         return config::getConnexion()
-            ->query('SELECT id_user, nom, email, telephone, role, date_creation FROM utilisateur ORDER BY date_creation DESC, id_user DESC')
+            ->query('SELECT id_user, nom, email, telephone, region, role, date_creation FROM utilisateur ORDER BY date_creation DESC, id_user DESC')
             ->fetchAll();
     }
 
@@ -71,16 +71,28 @@ class UserModel
 
     public static function findById($id)
     {
-        $stmt = config::getConnexion()->prepare('SELECT id_user, nom, email, telephone, role, date_creation FROM utilisateur WHERE id_user = ?');
+        $stmt = config::getConnexion()->prepare('SELECT id_user, nom, email, telephone, region, role, date_creation FROM utilisateur WHERE id_user = ?');
         $stmt->execute(array((int)$id));
         $row = $stmt->fetch();
         return $row ?: null;
     }
 
-    public static function create($nom, $email, $password, $telephone, $role)
+    public static function create($nom, $email, $password, $telephone, $role, $region = null)
     {
-        $stmt = config::getConnexion()->prepare('INSERT INTO utilisateur (nom, email, mot_de_passe, telephone, role) VALUES (?, ?, ?, ?, ?)');
-        $stmt->execute(array($nom, $email, $password, $telephone !== '' ? $telephone : null, $role));
+        $passwordHash = password_hash((string)$password, PASSWORD_DEFAULT);
+        if (!is_string($passwordHash)) {
+            throw new RuntimeException('Impossible de sécuriser le mot de passe.');
+        }
+
+        $stmt = config::getConnexion()->prepare('INSERT INTO utilisateur (nom, email, mot_de_passe, telephone, region, role) VALUES (?, ?, ?, ?, ?, ?)');
+        $stmt->execute(array(
+            $nom,
+            $email,
+            $passwordHash,
+            $telephone !== '' ? $telephone : null,
+            $region !== '' ? $region : null,
+            $role
+        ));
         return (string)config::getConnexion()->lastInsertId();
     }
 
@@ -88,8 +100,12 @@ class UserModel
     {
         $db = config::getConnexion();
         if ($password !== null && $password !== '') {
+            $passwordHash = password_hash((string)$password, PASSWORD_DEFAULT);
+            if (!is_string($passwordHash)) {
+                throw new RuntimeException('Impossible de sécuriser le mot de passe.');
+            }
             $stmt = $db->prepare('UPDATE utilisateur SET nom = ?, email = ?, telephone = ?, role = ?, mot_de_passe = ? WHERE id_user = ?');
-            $stmt->execute(array($nom, $email, $telephone !== '' ? $telephone : null, $role, $password, (int)$id));
+            $stmt->execute(array($nom, $email, $telephone !== '' ? $telephone : null, $role, $passwordHash, (int)$id));
             return;
         }
         $stmt = $db->prepare('UPDATE utilisateur SET nom = ?, email = ?, telephone = ?, role = ? WHERE id_user = ?');
@@ -100,8 +116,12 @@ class UserModel
     {
         $db = config::getConnexion();
         if ($password !== null && $password !== '') {
+            $passwordHash = password_hash((string)$password, PASSWORD_DEFAULT);
+            if (!is_string($passwordHash)) {
+                throw new RuntimeException('Impossible de sécuriser le mot de passe.');
+            }
             $stmt = $db->prepare('UPDATE utilisateur SET nom = ?, email = ?, telephone = ?, mot_de_passe = ? WHERE id_user = ?');
-            $stmt->execute(array($nom, $email, $telephone !== '' ? $telephone : null, $password, (int)$id));
+            $stmt->execute(array($nom, $email, $telephone !== '' ? $telephone : null, $passwordHash, (int)$id));
             return;
         }
         $stmt = $db->prepare('UPDATE utilisateur SET nom = ?, email = ?, telephone = ? WHERE id_user = ?');
@@ -164,6 +184,7 @@ class UserModel
             'nom' => $names[1],
             'email' => $row['email'],
             'telephone' => $row['telephone'],
+            'region' => isset($row['region']) ? $row['region'] : null,
             'role' => self::roleLabel($row['role']),
             'date' => substr((string)$row['date_creation'], 0, 10)
         );

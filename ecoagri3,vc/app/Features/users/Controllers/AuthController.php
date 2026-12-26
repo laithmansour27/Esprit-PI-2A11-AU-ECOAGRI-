@@ -46,6 +46,13 @@ class AuthController extends Controller
     public function register()
     {
         $error = null;
+        $regions = array(
+            'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa',
+            'Jendouba', 'Kairouan', 'Kasserine', 'Kébili', 'Le Kef',
+            'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul',
+            'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine',
+            'Tozeur', 'Tunis', 'Zaghouan', 'Autre'
+        );
         try {
             if (current_user() !== null) {
                 redirect_to('dashboard');
@@ -56,15 +63,30 @@ class AuthController extends Controller
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === null) {
             verify_csrf();
-            $name = post_string('nom');
+            $firstName = post_string('prenom');
+            $lastName = post_string('nom');
+            $name = trim($firstName . ' ' . $lastName);
             $phone = post_string('telephone');
+            $region = post_string('region');
             $role = post_string('role');
             $email = strtolower(post_string('email'));
             $password = post_string('password', false);
             $confirmation = post_string('password_confirmation', false);
+            $termsAccepted = post_string('terms') === '1';
             $allowedRoles = array('agriculteur', 'conseiller', 'acheteur');
 
-            if (mb_strlen($name, 'UTF-8') < 2 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($role, $allowedRoles, true)) {
+            if (
+                mb_strlen($firstName, 'UTF-8') < 2
+                || mb_strlen($lastName, 'UTF-8') < 2
+                || mb_strlen($name, 'UTF-8') > 100
+                || !filter_var($email, FILTER_VALIDATE_EMAIL)
+                || strlen($email) > 150
+                || mb_strlen($phone, 'UTF-8') < 8
+                || mb_strlen($phone, 'UTF-8') > 20
+                || !in_array($region, $regions, true)
+                || !in_array($role, $allowedRoles, true)
+                || !$termsAccepted
+            ) {
                 $error = 'Vérifiez les informations saisies.';
             } elseif (strlen($password) < 8) {
                 $error = 'Le mot de passe doit contenir au moins 8 caractères.';
@@ -75,7 +97,7 @@ class AuthController extends Controller
                     if (UserModel::emailTaken($email)) {
                         $error = 'Cette adresse e-mail est déjà associée à un compte.';
                     } else {
-                        UserModel::create($name, $email, $password, $phone, $role);
+                        UserModel::create($name, $email, $password, $phone, $role, $region);
                         set_flash('success', 'Votre compte est créé. Vous pouvez maintenant vous connecter.');
                         redirect_to('login');
                     }
@@ -85,7 +107,7 @@ class AuthController extends Controller
             }
         }
 
-        $this->render('users/register.php', array('error' => $error));
+        $this->render('users/register.php', array('error' => $error, 'regions' => $regions));
     }
 
     public function logout()

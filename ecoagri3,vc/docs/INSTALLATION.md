@@ -62,6 +62,14 @@ Ce guide explique comment reprendre le projet sur un nouvel ordinateur avec XAMP
 
    Le répertoire des entreprises est stocké dans `entreprise_traitement`. Le dump inclut quatre sociétés de démonstration fictives ; vérifie les prestataires et leurs autorisations avant toute collecte réelle. Un administrateur peut ajouter les sociétés et leurs filières depuis la section « Suivi & valorisation » des déchets agricoles.
 
+Après avoir importé `database\ecoagri.sql`, applique une fois cette migration à la base `ecoagri` pour ajouter le gouvernorat des nouveaux comptes :
+
+```cmd
+cmd /c ""C:\xampp\mysql\bin\mysql.exe" -h 127.0.0.1 -u root ecoagri < "C:\xampp\htdocs\Esprit-PI-2A11-AU-ECOAGRI-\ecoagri3,vc\database\migrations\2026-12-26-user-registration-region.sql""
+```
+
+Sur une base existante, applique-la uniquement si la colonne `region` n’existe pas encore.
+
 4. Si le mot de passe MySQL `root` n’est pas vide sur le nouvel PC, modifie `app\Core\bootstrap.php` :
 
    ```php

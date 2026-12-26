@@ -1,13 +1,9 @@
 (function () {
-  // Gestion des utilisateurs : MySQL via EcoApi, repli localStorage hors ligne.
-  var STORAGE_KEY = 'ecoagri_users';
   var users = [];
-
   var userForm = document.getElementById('userForm');
   var tableBody = document.getElementById('usersTableBody');
   var emptyState = document.getElementById('emptyState');
   var userCount = document.getElementById('userCount');
-
   var editModal = document.getElementById('editUserModal');
   var closeModalBtn = document.getElementById('closeModalBtn');
   var cancelEditBtn = document.getElementById('cancelEditBtn');
@@ -21,48 +17,37 @@
     }
   }
 
-  function isAccessDenied(error) {
-    return String(error && error.message || '').indexOf('administrateurs') !== -1;
+  function showApiError(error, fallback) {
+    showNotice(error && error.message ? error.message : fallback);
   }
 
-  function today() {
-    return new Date().toISOString().split('T')[0];
-  }
-
-  function jsonFromStorage() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveUsers() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); } catch (e) { /* stockage indisponible */ }
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   async function loadUsers() {
-    // La version PHP fournit déjà les données issues de la BD.
     if (Array.isArray(window.ECOAGRI_USERS)) {
       users = window.ECOAGRI_USERS;
       return;
     }
-    if (window.EcoApi) {
-      try {
-        users = await window.EcoApi.list('users');
-        return;
-      } catch (error) {
-        if (isAccessDenied(error)) {
-          users = [];
-          showNotice(error.message);
-          return;
-        }
-        showNotice('Mode hors ligne : les utilisateurs affichés sont ceux de ce navigateur.');
-        users = jsonFromStorage();
-        return;
-      }
+
+    if (!window.EcoApi) {
+      users = [];
+      showNotice('Le service de gestion des utilisateurs est indisponible.');
+      return;
     }
-    users = jsonFromStorage();
+
+    try {
+      users = await window.EcoApi.list('users');
+    } catch (error) {
+      users = [];
+      showApiError(error, 'Impossible de charger les utilisateurs depuis le serveur.');
+    }
   }
 
   function formatDate(value) {
@@ -104,14 +89,14 @@
     sorted.forEach(function (user) {
       html +=
         '<tr>' +
-          '<td><div class="user-cell"><div class="avatar">' + initials(user) + '</div>' +
-          '<div class="user-name">' + user.prenom + ' ' + user.nom + '</div></div></td>' +
-          '<td><div class="email-cell">' + user.email + '</div><div class="phone-cell">' + (user.telephone || '—') + '</div></td>' +
-          '<td><span class="role-badge ' + roleClass(user.role) + '">' + user.role + '</span></td>' +
-          '<td class="user-date">' + formatDate(user.date) + '</td>' +
+          '<td><div class="user-cell"><div class="avatar">' + escapeHtml(initials(user)) + '</div>' +
+          '<div class="user-name">' + escapeHtml((user.prenom || '') + ' ' + (user.nom || '')) + '</div></div></td>' +
+          '<td><div class="email-cell">' + escapeHtml(user.email) + '</div><div class="phone-cell">' + escapeHtml(user.telephone || '—') + '</div><div class="phone-cell">Région : ' + escapeHtml(user.region || '—') + '</div></td>' +
+          '<td><span class="role-badge ' + roleClass(user.role) + '">' + escapeHtml(user.role) + '</span></td>' +
+          '<td class="user-date">' + escapeHtml(formatDate(user.date)) + '</td>' +
           '<td><div class="action-buttons">' +
-            '<button type="button" class="btn-icon edit" data-action="edit" data-id="' + user.id + '" title="Modifier"><i class="fas fa-pen"></i></button>' +
-            '<button type="button" class="btn-icon delete" data-action="delete" data-id="' + user.id + '" title="Supprimer"><i class="fas fa-trash-alt"></i></button>' +
+            '<button type="button" class="btn-icon edit" data-action="edit" data-id="' + escapeHtml(user.id) + '" title="Modifier"><i class="fas fa-pen"></i></button>' +
+            '<button type="button" class="btn-icon delete" data-action="delete" data-id="' + escapeHtml(user.id) + '" title="Supprimer"><i class="fas fa-trash-alt"></i></button>' +
           '</div></td>' +
         '</tr>';
     });
@@ -124,8 +109,8 @@
     toast.style.cssText =
       'position:fixed;bottom:2rem;right:2rem;background:var(--green,#2e6b2e);color:#fff;' +
       'padding:1rem 1.4rem;border-radius:1rem;font-weight:600;z-index:3000;' +
-      'box-shadow:0 10px 25px -8px rgba(0,0,0,.3);display:flex;gap:.6rem;align-items:center;';
-    toast.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+      'box-shadow:0 10px 25px -8px rgba(0,0,0,.3);';
+    toast.textContent = message;
     document.body.appendChild(toast);
     setTimeout(function () {
       toast.style.transition = 'opacity .4s, transform .4s';
@@ -148,7 +133,7 @@
         password: document.getElementById('uPassword').value
       };
 
-      if (users.some(function (u) { return u.email === payload.email; })) {
+      if (users.some(function (user) { return user.email === payload.email; })) {
         alert('Un utilisateur avec cet email existe déjà.');
         return;
       }
@@ -157,12 +142,11 @@
       try {
         record = await window.EcoApi.create('users', payload);
       } catch (error) {
-        if (isAccessDenied(error)) { showNotice(error.message); return; }
-        // Mot de passe conservé en clair, même dans le repli local.
-        record = Object.assign({ id: 'U' + Date.now(), date: today() }, payload);
+        showApiError(error, 'Impossible d’enregistrer cet utilisateur.');
+        return;
       }
+
       users.push(record);
-      saveUsers();
       renderUsers();
       userForm.reset();
       showToast('Utilisateur ajouté avec succès !');
@@ -182,7 +166,7 @@
   }
 
   window.openEditModal = function (id) {
-    var user = users.find(function (u) { return String(u.id) === String(id); });
+    var user = users.find(function (item) { return String(item.id) === String(id); });
     if (!user) return;
 
     document.getElementById('editUserId').value = user.id;
@@ -200,7 +184,7 @@
       event.preventDefault();
 
       var id = document.getElementById('editUserId').value;
-      var index = users.findIndex(function (u) { return String(u.id) === String(id); });
+      var index = users.findIndex(function (user) { return String(user.id) === String(id); });
       if (index === -1) return;
 
       var payload = {
@@ -213,7 +197,7 @@
         password: document.getElementById('editPassword').value
       };
 
-      if (users.some(function (u) { return u.email === payload.email && String(u.id) !== String(id); })) {
+      if (users.some(function (user) { return user.email === payload.email && String(user.id) !== String(id); })) {
         alert('Cet email est déjà utilisé par un autre compte.');
         return;
       }
@@ -226,12 +210,11 @@
       try {
         updated = await window.EcoApi.update('users', payload);
       } catch (error) {
-        if (isAccessDenied(error)) { showNotice(error.message); return; }
-        updated = Object.assign({}, users[index], payload);
-        if (!updated.password) delete updated.password;
+        showApiError(error, 'Impossible de modifier cet utilisateur.');
+        return;
       }
+
       users[index] = updated;
-      saveUsers();
       renderUsers();
       closeModal();
       showToast('Utilisateur modifié avec succès !');
@@ -239,18 +222,18 @@
   }
 
   window.deleteUser = async function (id) {
-    var user = users.find(function (u) { return String(u.id) === String(id); });
+    var user = users.find(function (item) { return String(item.id) === String(id); });
     if (!user) return;
-    if (!confirm('Supprimer définitivement l\'utilisateur "' + user.prenom + ' ' + user.nom + '" ?')) return;
+    if (!confirm('Supprimer définitivement l’utilisateur "' + user.prenom + ' ' + user.nom + '" ?')) return;
 
     try {
       await window.EcoApi.remove('users', id);
     } catch (error) {
-      if (isAccessDenied(error)) { showNotice(error.message); return; }
-      // mode hors ligne : suppression locale seulement
+      showApiError(error, 'Impossible de supprimer cet utilisateur.');
+      return;
     }
-    users = users.filter(function (u) { return String(u.id) !== String(id); });
-    saveUsers();
+
+    users = users.filter(function (item) { return String(item.id) !== String(id); });
     renderUsers();
     showToast('Utilisateur supprimé.');
   };
