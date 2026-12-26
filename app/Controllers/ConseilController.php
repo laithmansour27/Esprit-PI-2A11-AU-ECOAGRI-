@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Module « Conseils & alertes ».
  * - Front Office  : /conseils...        (fil public, publier, répondre, aimer, notifications, chatbot)
  * - Back Office   : /espace/conseils... (CRUD, réponses, modération) réservé conseiller / administrateur
- * La logique SQL reste dans les classes PublicationC, ReponseC, AimeC et NotificationC (app/Models).
+ * La logique SQL reste dans les classes PublicationC, ReponseC, AimeC et NotificationC (app/Controllers).
  */
 class ConseilController extends GeneralController
 {
