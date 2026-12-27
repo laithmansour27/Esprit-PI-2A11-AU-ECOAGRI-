@@ -69,7 +69,7 @@ trait AuthControllerActions
             }
         }
 
-        $this->render('auth/form', [
+        $this->render('form', [
             'title' => 'Connexion',
             'currentPage' => 'connexion',
             'register' => false,
@@ -134,7 +134,7 @@ trait AuthControllerActions
             }
         }
 
-        $this->render('auth/form', [
+        $this->render('form', [
             'title' => 'Inscription',
             'currentPage' => 'inscription',
             'register' => true,
@@ -229,7 +229,7 @@ trait HomeControllerActions
             ? $categories[$selectedMainCat]['subcategories']
             : [];
 
-        $this->render('pages/marketplace', [
+        $this->render('marketplace', [
             'title'            => 'Marketplace agricole',
             'currentPage'      => 'marketplace',
             'currentUri'       => '/marketplace',
@@ -249,7 +249,7 @@ trait HomeControllerActions
             'search'           => $filters['search'],
             'selectedCategory' => $filters['categorie'],
             'selectedRegion'   => $filters['gouvernorat'],
-        ], 'front');
+        ]);
     }
 
     public function productDetail(): void
@@ -298,7 +298,7 @@ trait HomeControllerActions
             'unite'       => $product['unite'] ?? 'kg',
         ]);
 
-        $this->render('pages/product_detail', [
+        $this->render('product_detail', [
             'title'           => $product['nom'] ?? 'Fiche produit',
             'currentPage'     => 'marketplace',
             'currentUri'      => '/marketplace/produit?id=' . $productId,
@@ -321,7 +321,7 @@ trait HomeControllerActions
             'similarProducts' => $pc->similar($productId, (string)($product['categorie'] ?? ''), (string)($product['famille_categorie'] ?? 'produits_agricoles'), 4),
             'sellerProducts'  => $pc->bySeller($sellerId, $productId, 4),
             'favoriteIds'     => $user ? $mc->favoriteIdsForUser((int)$user['id_user']) : [],
-        ], 'front');
+        ]);
     }
 
     public function sellerProfile(): void
@@ -345,7 +345,7 @@ trait HomeControllerActions
             ? $mc->eligibleOrdersForReview((int)$user['id_user'], $sellerId)
             : [];
 
-        $this->render('pages/seller_profile', [
+        $this->render('seller_profile', [
             'title'          => ($seller['nom'] ?? 'Vendeur') . ' — Profil Vendeur',
             'currentPage'    => 'marketplace',
             'currentUri'     => '/vendeur?id=' . $sellerId,
@@ -357,7 +357,7 @@ trait HomeControllerActions
             'sellingModes'   => $pc->sellingModes(),
             'availabilities' => $pc->availabilities(),
             'favoriteIds'    => $user ? $mc->favoriteIdsForUser((int)$user['id_user']) : [],
-        ], 'front');
+        ]);
     }
 
     public function favorites(): void
@@ -367,7 +367,7 @@ trait HomeControllerActions
         $mc = new MarketplaceController();
         $favorites = $mc->favoriteProductsForUser((int)$user['id_user']);
 
-        $this->render('pages/favorites', [
+        $this->render('favorites', [
             'title'          => 'Mes favoris Marketplace',
             'currentPage'    => 'favoris',
             'currentUri'     => '/favoris',
@@ -376,7 +376,7 @@ trait HomeControllerActions
             'sellingModes'   => $pc->sellingModes(),
             'availabilities' => $pc->availabilities(),
             'favoriteIds'    => array_map(static fn(array $p): int => (int)$p['id_produit'], $favorites),
-        ], 'front');
+        ]);
     }
 
     public function notifications(): void
@@ -384,11 +384,11 @@ trait HomeControllerActions
         $user = Auth::requireUser();
         $notifications = (new MarketplaceController())->notificationsForUser((int)$user['id_user'], 60);
 
-        $this->render('pages/notifications', [
+        $this->render('notifications', [
             'title'         => 'Mes notifications',
             'currentPage'   => 'notifications',
             'notifications' => $notifications,
-        ], 'front');
+        ]);
     }
 
     public function auctions(): void
@@ -410,7 +410,7 @@ trait HomeControllerActions
             }
         }
 
-        $this->render('pages/auctions', [
+        $this->render('auctions', [
             'title'          => 'Enchères agricoles',
             'currentPage'    => 'marketplace',
             'currentUri'     => '/encheres',
@@ -420,12 +420,12 @@ trait HomeControllerActions
             'sellingModes'   => $pc->sellingModes(),
             'availabilities' => $pc->availabilities(),
             'favoriteIds'    => $user ? $mc->favoriteIdsForUser((int)$user['id_user']) : [],
-        ], 'front');
+        ]);
     }
 
     public function notFound(): void
     {
-        $this->render('home/errors/404', [
+        $this->render('404', [
             'title'       => 'Page introuvable',
             'currentPage' => '',
         ]);
@@ -5413,52 +5413,6 @@ class MarketplaceController extends Controller
         } catch (PDOException $e) {
             error_log('MarketplaceController::submitReview error: ' . $e->getMessage());
             Session::flash('error', 'Erreur lors de la publication de votre avis.');
-        }
-
-        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace'));
-    }
-
-    public function toggleFavorite(): void
-    {
-        $user = Auth::user();
-        $isFetch = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch');
-
-        if (!$user) {
-            if ($isFetch) {
-                $this->jsonResponse(['ok' => false, 'error' => 'Authentification requise.'], 401);
-            }
-            Auth::requireUser();
-            return;
-        }
-
-        $token = $_POST['csrf'] ?? null;
-        if (!Session::checkCsrf(is_string($token) ? $token : null)) {
-            if ($isFetch) {
-                $this->jsonResponse(['ok' => false, 'error' => 'Session expirée.'], 419);
-            }
-            http_response_code(419);
-            exit('Session expirée.');
-        }
-
-        $productId = (int)($_POST['id_produit'] ?? 0);
-        try {
-            $added = $this->toggleFavoriteByUser((int)$user['id_user'], $productId);
-            $ids = $this->favoriteIdsForUser((int)$user['id_user']);
-            if ($isFetch) {
-                $this->jsonResponse(['ok' => true, 'added' => $added, 'count' => count($ids), 'favorites' => $ids]);
-            }
-            Session::flash('success', $added ? 'Annonce ajoutée à vos favoris.' : 'Annonce retirée de vos favoris.');
-        } catch (InvalidArgumentException $e) {
-            if ($isFetch) {
-                $this->jsonResponse(['ok' => false, 'error' => $e->getMessage()], 400);
-            }
-            Session::flash('error', $e->getMessage());
-        } catch (PDOException $e) {
-            error_log('MarketplaceController::toggleFavorite error: ' . $e->getMessage());
-            if ($isFetch) {
-                $this->jsonResponse(['ok' => false, 'error' => 'Erreur serveur.'], 500);
-            }
-            Session::flash('error', 'Erreur lors de la mise à jour des favoris.');
         }
 
         redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace'));

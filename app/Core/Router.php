@@ -1,5 +1,5 @@
 <?php
-// Matches "METHOD /path" to [ControllerName, 'method'] from app/routes.php.
+// Matches "METHOD /path" to [ControllerName, 'method'] from app/Core/routes.php.
 class Router
 {
     public function __construct(private array $routes) {}

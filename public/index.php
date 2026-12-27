@@ -8,7 +8,7 @@ if (php_sapi_name() === 'cli-server') {
 }
 
 define('ROOT', dirname(__DIR__));
-require ROOT . '/app/bootstrap.php';
+require ROOT . '/app/Core/bootstrap.php';
 
-$router = new Router(require ROOT . '/app/routes.php');
+$router = new Router(require ROOT . '/app/Core/routes.php');
 $router->dispatch();

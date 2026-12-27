@@ -9,11 +9,10 @@ abstract class Controller
     }
 
     /**
-     * @param string $view  e.g. "pages/marketplace"
+     * @param string $view  template name, e.g. "marketplace"
      * @param array  $data  variables made available to the view
-     * @param string $area  "front" (Front Office) or "back" (Back Office)
      */
-    public function render(string $view, array $data = [], string $area = 'front'): void
+    public function render(string $view, array $data = []): void
     {
         if (!array_key_exists('unreadNotifCount', $data)) {
             $activeUser = $data['user'] ?? Auth::user();
@@ -32,13 +31,16 @@ abstract class Controller
             }
         }
         extract($data);
-        $viewsDir = dirname(__DIR__) . "/Views/$area";
+        $currentView = $view;
+        $viewFile = dirname(__DIR__) . '/Features/Views/marketplace.php';
         $flashes  = Session::pullFlash();
 
+        $renderMode = 'content';
         ob_start();
-        require "$viewsDir/$view.php";
+        require $viewFile;
         $content = ob_get_clean();
-        require "$viewsDir/layout.php";
+        $renderMode = 'layout';
+        require $viewFile;
     }
 
     /** Flash a message and redirect cleanly. */

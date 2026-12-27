@@ -8,7 +8,7 @@
 
 - **Backend**: PHP 8+ (PDO, prepared statements, sessions, CSRF protection, binary MIME image upload checks)
 - **Database**: MySQL / MariaDB (InnoDB, `utf8mb4`)
-- **Frontend**: Semantic HTML5 and a consolidated vanilla CSS/JavaScript bundle at `public/assets/js/marketplace.bundle.js` — no external build step or CDN JavaScript framework required
+- **Frontend**: Semantic HTML5 with standalone vanilla CSS and JavaScript files under `public/assets/` — no external build step or CDN JavaScript framework required
 - **Server Support**: Apache (via `.htaccess` / XAMPP) or PHP built-in development server
 
 ---
@@ -25,7 +25,7 @@
 
 ## Database Configuration
 
-1. Copy `app/config/config.example.php` to `app/config/config.php` (`app/config/config.php` is listed in `.gitignore` and must never be committed):
+1. Copy `app/Core/config.example.php` to `app/Core/config.php`; keep local credentials out of version control:
    ```php
    return [
        'db' => [
@@ -39,7 +39,7 @@
        'debug'    => true,
    ];
    ```
-2. `config.php` provides the shared PDO singleton (`config::getConnexion()`), bridged uniformly by `app/Core/Database.php` (`Database::connection()`).
+2. The root `config.php` provides the shared PDO singleton (`config::getConnexion()`), bridged uniformly by `app/Core/Database.php` (`Database::connection()`).
 
 ---
 
@@ -59,15 +59,16 @@
 ECOAGRI follows a strict **MVC separation** with dedicated declaration and implementation layers:
 
 - `index.php` / `public/index.php`: Front controller and entry point (`public/` is the web document root).
-- `config.php` & `app/bootstrap.php`: Database singleton accessor, autoloader (`Core/`, `Controllers/`, `Models/`), session initialization, and helpers.
-- `app/routes.php`: Centralized route table mapping HTTP `GET`/`POST` routes to Controller actions.
-- `app/Core/`: Shared infrastructure (`Auth.php`, `Controller.php`, `Database.php`, `Router.php`, `Session.php`).
-- `app/Models/`: Marketplace entities and persistence models.
-- `app/Controllers/MarketplaceController.php`: Marketplace and authentication request handling, validation, authorization, and view rendering.
-- `app/Models/MarketplaceModel.php`: Marketplace persistence models.
-- `app/Views/front/`: Public Marketplace, product, seller, authentication, favorites, and notification pages.
-- `public/assets/` & `public/uploads/`: Frontend CSS/JS/SVG assets and user-uploaded marketplace images.
-- `tests/`: Automated smoke, route, security, account, and marketplace regression tests.
+- `app/Core/`: Shared infrastructure, bootstrap/helpers, and routes.
+- `app/Features/Controllers/MarketplaceController.php`: Marketplace and authentication request handling, validation, authorization, and view rendering.
+- `app/Features/Controllers/MarketplaceApiController.php`: JSON API endpoints.
+- `app/Features/Models/MarketplaceModel.php`: Marketplace persistence model.
+- `app/Features/Views/marketplace.php`: Main Marketplace page template.
+- `app/Features/Views/marketplace.php`: All Marketplace page templates and shared layout in one view file.
+- `database/`: Database schema and migration scripts.
+- `docs/`: Project documentation.
+- `public/assets/css/` and `public/assets/js/`: Frontend styles and interactions; `public/uploads/` retains user-uploaded marketplace images.
+- `public/index.php`: Front controller and entry point (`public/` is the web document root).
 
 ---
 
@@ -101,6 +102,4 @@ Then open `http://127.0.0.1:8000/` in your browser.
 
 ## Verification
 
-- Run PHP syntax check across files: `php -l <file.php>`
-- Run isolated route & smoke suite: `php tests/smoke.php`
-- Run marketplace route & RBAC verification: `php tests/route_audit_test.php`
+- Run PHP syntax checks on changed files with `php -l <file.php>`.

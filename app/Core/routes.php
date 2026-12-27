@@ -26,6 +26,6 @@ return [
     'POST /marketplace/offre/annuler' => ['MarketplaceController', 'cancelOffer'],
     'POST /marketplace/enchere/encherir' => ['MarketplaceController', 'placeBid'],
     'POST /marketplace/avis/ajouter' => ['MarketplaceController', 'submitReview'],
-    'POST /marketplace/favoris/toggle' => ['MarketplaceController', 'toggleFavorite'],
+    'POST /marketplace/favoris/toggle' => ['MarketplaceApiController', 'toggleFavorite'],
     'POST /marketplace/notifications/lire' => ['MarketplaceController', 'markNotificationsRead'],
 ];
