@@ -67,7 +67,7 @@ abstract class GeneralController
         if ($user === null) {
             self::flash(
                 'error',
-                'Connectez-vous pour accÃ©der Ã  votre espace.'
+                'Connectez-vous pour accéder à votre espace.'
             );
             redirect('/connexion');
         }
@@ -81,31 +81,10 @@ abstract class GeneralController
 
         if (!in_array($user['nom_role'] ?? '', $roles, true)) {
             http_response_code(403);
-            exit('AccÃ¨s interdit : vous ne disposez pas des droits nÃ©cessaires.');
+            exit('Accès interdit : vous ne disposez pas des droits nécessaires.');
         }
 
         return $user;
-    }
-
-    public static function storePassword(string $plainTextPassword): string
-    {
-        if (config('password_storage', 'hash') === 'plaintext') {
-            return $plainTextPassword;
-        }
-
-        return password_hash($plainTextPassword, PASSWORD_DEFAULT);
-    }
-
-    public static function verifyPassword(
-        string $plainTextPassword,
-        string $storedPassword
-    ): bool {
-        if (password_verify($plainTextPassword, $storedPassword)) {
-            return true;
-        }
-
-        return config('password_storage', 'hash') === 'plaintext'
-            && hash_equals($storedPassword, $plainTextPassword);
     }
 
     public static function csrf(): void
@@ -114,7 +93,7 @@ abstract class GeneralController
 
         if (!self::checkCsrf(is_string($token) ? $token : null)) {
             http_response_code(419);
-            exit('Votre session a expirÃ©. Rechargez la page puis rÃ©essayez.');
+            exit('Votre session a expiré. Rechargez la page puis réessayez.');
         }
     }
 
@@ -199,7 +178,7 @@ abstract class GeneralController
     }
 
     /* =====================================================
-       CONNEXION Ã€ LA BASE DE DONNÃ‰ES
+       CONNEXION À LA BASE DE DONNÉES
     ===================================================== */
 
     private static ?PDO $pdo = null;
@@ -248,6 +227,12 @@ abstract class GeneralController
                 'description' => 'Suivez les apports en eau et les opérations d’irrigation.',
                 'roles' => ['agriculteur', 'conseiller', 'administrateur'],
             ],
+            'marketplace' => [
+                'name' => 'Marketplace',
+                'icon' => '▧',
+                'description' => 'Découvrez les produits agricoles validés de la communauté.',
+                'roles' => ['agriculteur', 'acheteur', 'administrateur'],
+            ],
             'equipements' => [
                 'name' => 'Équipements & maintenances',
                 'icon' => '⚙',
@@ -258,7 +243,7 @@ abstract class GeneralController
                 'name' => 'Déchets agricoles',
                 'icon' => '♧',
                 'description' => 'Donnez une seconde vie aux ressources de votre exploitation.',
-                'roles' => ['agriculteur', 'administrateur'],
+                'roles' => ['agriculteur'],
             ],
             'conseils' => [
                 'name' => 'Conseils & alertes',
@@ -294,20 +279,12 @@ abstract class GeneralController
      */
     public static function publicModuleDefinitions(): array
     {
-        $modules = array_filter(
+        return array_filter(
             self::moduleDefinitions(),
             static fn(array $module): bool =>
                 !in_array('administrateur', $module['roles'], true)
                 || count($module['roles']) > 1
         );
-
-        $modules['marketplace'] = [
-            'name' => 'Marketplace agricole',
-            'icon' => '▣',
-            'description' => 'Achetez et vendez des produits agricoles en circuit court.',
-        ];
-
-        return $modules;
     }
 
 }

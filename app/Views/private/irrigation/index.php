@@ -3,8 +3,6 @@
     id="irrigationApp"
     data-api-url="<?= e($apiUrl) ?>"
     data-csrf-token="<?= e($csrfToken) ?>"
-    data-user-id="<?= (int) ($user['id_user'] ?? 0) ?>"
-    data-is-admin="<?= ($user['nom_role'] ?? '') === 'administrateur' ? '1' : '0' ?>"
     data-can-manage-sources="<?= $canManageSources ? '1' : '0' ?>"
     data-can-manage-irrigation="<?= $canManageIrrigation ? '1' : '0' ?>"
 >
@@ -125,7 +123,6 @@
                 <thead>
                     <tr>
                         <th scope="col">Date</th>
-                        <th scope="col">Agriculteur</th>
                         <th scope="col">Parcelle</th>
                         <th scope="col">Source</th>
                         <th scope="col">Méthode</th>

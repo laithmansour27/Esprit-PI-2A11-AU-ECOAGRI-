@@ -5,30 +5,6 @@ return [
     'GET /' => ['HomeController', 'index'],
     'GET /projet' => ['HomeController', 'project'],
     'GET /services' => ['HomeController', 'services'],
-    'GET /equipements' => ['HomeController', 'equipments'],
-    'GET /irrigation' => ['HomeController', 'irrigation'],
-    'GET /dechets' => ['HomeController', 'waste'],
-    'GET /marketplace' => ['MarketplaceController', 'marketplaceOverview'],
-    'GET /marketplace/catalogue' => ['MarketplaceController', 'marketplace'],
-    'GET /marketplace/produit' => ['MarketplaceController', 'productDetail'],
-    'GET /produit' => ['MarketplaceController', 'productDetail'],
-    'GET /encheres' => ['MarketplaceController', 'auctions'],
-    'GET /enchere' => ['MarketplaceController', 'productDetail'],
-    'GET /vendeur' => ['MarketplaceController', 'sellerProfile'],
-    'GET /favoris' => ['MarketplaceController', 'favorites'],
-    'GET /notifications' => ['MarketplaceController', 'notifications'],
-    'POST /marketplace/publier' => ['MarketplaceController', 'publishProduct'],
-    'POST /marketplace/panier/commander' => ['MarketplaceController', 'orderCart'],
-    'POST /marketplace/commander' => ['MarketplaceController', 'orderProduct'],
-    'POST /produit/commander' => ['MarketplaceController', 'orderProduct'],
-    'POST /marketplace/commentaire/ajouter' => ['MarketplaceController', 'addComment'],
-    'POST /produit/commentaire/ajouter' => ['MarketplaceController', 'addComment'],
-    'POST /marketplace/offre/soumettre' => ['MarketplaceController', 'submitOffer'],
-    'POST /marketplace/offre/annuler' => ['MarketplaceController', 'cancelOffer'],
-    'POST /marketplace/enchere/encherir' => ['MarketplaceController', 'placeBid'],
-    'POST /marketplace/avis/ajouter' => ['MarketplaceController', 'submitReview'],
-    'POST /marketplace/favoris/toggle' => ['MarketplaceController', 'toggleFavorite'],
-    'POST /marketplace/notifications/lire' => ['MarketplaceController', 'markNotificationsRead'],
 
     // AUTHENTIFICATION
 'GET /connexion' => ['UserController', 'login'],
@@ -69,12 +45,7 @@ return [
     'POST /conseils/notifications' => ['ConseilController', 'notifications'],
     'GET /conseils/notification' => ['ConseilController', 'lire'],
 
-    // CONSEILS & ALERTES : fil privé et gestion des publications
-    'GET /espace/conseils/fil' => ['ConseilController', 'privateFeed'],
-    'POST /espace/conseils/publier' => ['ConseilController', 'publierBackOffice'],
-    'POST /espace/conseils/fil/supprimer' => ['ConseilController', 'supprimerBackOffice'],
-    'GET /espace/conseils/fil/modifier' => ['ConseilController', 'modifierBackOffice'],
-    'POST /espace/conseils/fil/modifier' => ['ConseilController', 'modifierBackOffice'],
+    // CONSEILS & ALERTES : Back Office (conseiller / administrateur)
     'GET /espace/conseils' => ['ConseilController', 'index'],
     'GET /espace/conseils/ajouter' => ['ConseilController', 'create'],
     'POST /espace/conseils/ajouter' => ['ConseilController', 'create'],
@@ -89,6 +60,28 @@ return [
     // PARCELLES & CULTURES : Front Office (vitrine publique, lecture seule)
     'GET /parcelles' => ['ParcelleController', 'decouvrir'],
     'GET /parcelles/image3d' => ['ParcelleController', 'image3d'],
+
+    // MARKETPLACE : catalogue public et interactions des membres
+    'GET /marketplace' => ['MarketplaceController', 'marketplace'],
+    'GET /marketplace/inscription' => ['MarketplaceController', 'register'],
+    'POST /marketplace/inscription' => ['MarketplaceController', 'register'],
+    'GET /marketplace/produit' => ['MarketplaceController', 'productDetail'],
+    'GET /produit' => ['MarketplaceController', 'productDetail'],
+    'GET /enchere' => ['MarketplaceController', 'productDetail'],
+    'GET /encheres' => ['MarketplaceController', 'auctions'],
+    'GET /vendeur' => ['MarketplaceController', 'sellerProfile'],
+    'GET /favoris' => ['MarketplaceController', 'favorites'],
+    'GET /notifications' => ['MarketplaceController', 'notifications'],
+    'POST /marketplace/commander' => ['MarketplaceController', 'orderProduct'],
+    'POST /produit/commander' => ['MarketplaceController', 'orderProduct'],
+    'POST /marketplace/commentaire/ajouter' => ['MarketplaceController', 'addComment'],
+    'POST /produit/commentaire/ajouter' => ['MarketplaceController', 'addComment'],
+    'POST /marketplace/offre/soumettre' => ['MarketplaceController', 'submitOffer'],
+    'POST /marketplace/offre/annuler' => ['MarketplaceController', 'cancelOffer'],
+    'POST /marketplace/enchere/encherir' => ['MarketplaceController', 'placeBid'],
+    'POST /marketplace/avis/ajouter' => ['MarketplaceController', 'submitReview'],
+    'POST /marketplace/favoris/toggle' => ['MarketplaceController', 'toggleFavorite'],
+    'POST /marketplace/notifications/lire' => ['MarketplaceController', 'markNotificationsRead'],
 
     // PARCELLES & CULTURES : espace privé (agriculteur / administrateur)
     'GET /espace/parcelles' => ['ParcelleController', 'index'],
@@ -109,6 +102,5 @@ return [
     'GET /admin/utilisateurs/modifier' => ['UserController', 'edit'],
     'POST /admin/utilisateurs/modifier' => ['UserController', 'edit'],
     'POST /admin/utilisateurs/supprimer' => ['UserController', 'delete'],
-    'GET /admin/base-de-donnees' => ['DatabaseController', 'index'],
 
 ];

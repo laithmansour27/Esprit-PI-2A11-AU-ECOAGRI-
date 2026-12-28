@@ -1,9 +1,6 @@
 (function () {
   let wasteList = [];
   let customTypes = [];
-  let farmers = [];
-  const config = window.DECHETS_CONFIG || {};
-  const isAdmin = Boolean(config.isAdmin);
 
   async function loadData() {
     const state = await EcoApi.state();
@@ -20,9 +17,6 @@
   const customTypeInput = document.getElementById('customTypeInput');
   const quantiteInput = document.getElementById('quantite');
   const statutSelect = document.getElementById('statut');
-  const ownerField = document.getElementById('wasteOwnerField');
-  const farmerSelect = document.getElementById('wasteFarmerId');
-  const submitButton = document.getElementById('submitBtn');
 
   // ----- Utilitaires -----
   function escapeHtml(value) {
@@ -50,21 +44,6 @@
   function loadCustomTypes() {
     customTypes = customTypes.filter(type => typeof type === 'string' && type.trim());
     customTypes.forEach(addCustomTypeOption);
-  }
-
-  function loadFarmers() {
-    if (!isAdmin) return;
-
-    ownerField.hidden = false;
-    farmerSelect.required = true;
-    farmerSelect.innerHTML = '<option value="">— Sélectionner un agriculteur —</option>';
-    farmers.forEach(farmer => {
-      const option = document.createElement('option');
-      option.value = String(farmer.id);
-      option.textContent = farmer.nom;
-      farmerSelect.appendChild(option);
-    });
-    submitButton.disabled = farmers.length === 0;
   }
 
   async function rememberCustomType(type) {
@@ -110,6 +89,24 @@
     }
   }
 
+  function getBadgeClass(statut) {
+    switch (statut) {
+      case 'Tri': return 'badge-tri';
+      case 'Recyclage': return 'badge-recyclage';
+      case 'Valorisation': return 'badge-valorisation';
+      default: return 'badge-attente';
+    }
+  }
+
+  function getBadgeIcon(statut) {
+    switch (statut) {
+      case 'Tri': return 'fa-filter';
+      case 'Recyclage': return 'fa-recycle';
+      case 'Valorisation': return 'fa-fire';
+      default: return 'fa-clock';
+    }
+  }
+
   function formatNumber(n) {
     return n.toFixed(1).replace('.0', '');
   }
@@ -131,30 +128,34 @@
   function renderTable() {
     if (wasteList.length === 0) {
       tableBody.innerHTML = '';
-      emptyState.style.display = 'flex';
+      emptyState.style.display = 'block';
     } else {
       emptyState.style.display = 'none';
       let html = '';
       wasteList.forEach(item => {
-        const canManage = isAdmin || String(item.farmerId) === String(config.userId || '');
+        const badgeClass = getBadgeClass(item.statut);
+        const badgeIcon = getBadgeIcon(item.statut);
         html += `
-          <div class="dynamic-row waste-row">
-            <span data-label="Type"><strong>${escapeHtml(item.type)}</strong></span>
-            <span data-label="Agriculteur">${escapeHtml(item.farmer || config.userName || '')}</span>
-            <span data-label="Quantité"><strong>${formatNumber(Number(item.quantite) || 0)}</strong> kg</span>
-            <span data-label="Date">${escapeHtml(item.date || '')}</span>
-            <span data-label="Statut"><span class="pill-green">${escapeHtml(item.statut)}</span></span>
-            <span data-label="Actions">
-              ${canManage ? `<div class="waste-actions">
+          <tr>
+            <td><i class="fas fa-leaf" style="color:#4c8b4c; margin-right:8px;"></i>${escapeHtml(item.type)}</td>
+            <td><strong>${formatNumber(item.quantite)}</strong> kg</td>
+            <td>${item.date}</td>
+            <td>
+              <span class="badge ${badgeClass}">
+                <i class="fas ${badgeIcon}"></i> ${item.statut}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
                 <button class="btn-icon edit" data-id="${item.id}" title="Changer le statut">
-                  <i class="fas fa-pen" aria-hidden="true"></i><span>Statut</span>
+                  <i class="fas fa-pen"></i>
                 </button>
-                <button class="btn-icon delete link-danger" data-id="${item.id}" title="Supprimer">
-                  <i class="fas fa-trash-alt" aria-hidden="true"></i><span>Supprimer</span>
+                <button class="btn-icon delete" data-id="${item.id}" title="Supprimer">
+                  <i class="fas fa-trash-alt"></i>
                 </button>
-              </div>` : '<span class="readonly-label">Consultation seule</span>'}
-            </span>
-          </div>
+              </div>
+            </td>
+          </tr>
         `;
       });
       tableBody.innerHTML = html;
@@ -225,9 +226,6 @@
   });
 
   typeSelect.addEventListener('change', updateCustomTypeField);
-  farmerSelect.addEventListener('change', () => {
-    submitButton.disabled = isAdmin && !farmerSelect.value;
-  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -237,7 +235,6 @@
     const quantite = parseFloat(quantiteInput.value);
     const date = todayDate();
     const statut = statutSelect.value;
-    const farmerId = isAdmin ? farmerSelect.value : String(config.userId || '');
 
     if (!type) {
       alert('Veuillez sélectionner un type de déchet.');
@@ -245,10 +242,6 @@
     }
     if (isNaN(quantite) || quantite <= 0) {
       alert('Veuillez saisir une quantité valide (supérieure à 0).');
-      return;
-    }
-    if (isAdmin && !farmerId) {
-      alert('Sélectionnez l’agriculteur responsable de ce déchet.');
       return;
     }
     if (selectedType === 'Autre') {
@@ -260,7 +253,6 @@
     }
 
     const payload = { type: type, quantite: quantite, date: date, statut: statut };
-    if (isAdmin) payload.farmerId = farmerId;
     let newWaste;
     try {
       if (selectedType === 'Autre') {
@@ -272,9 +264,6 @@
       alert(error.message || 'Impossible d’enregistrer ce déchet.');
       return;
     }
-    newWaste.farmerId = farmerId;
-    const farmer = farmers.find(item => String(item.id) === String(farmerId));
-    newWaste.farmer = farmer ? farmer.nom : config.userName;
     wasteList.push(newWaste);
     renderTable();
     window.dispatchEvent(new CustomEvent('ecoagri:waste-updated'));
@@ -288,10 +277,6 @@
     updateCustomTypeField();
     quantiteInput.value = '';
     statutSelect.value = '';
-    if (isAdmin) {
-      farmerSelect.value = '';
-      submitButton.disabled = farmers.length === 0;
-    }
     typeSelect.focus();
   });
 
@@ -299,7 +284,6 @@
   async function boot() {
     await loadData();
     loadCustomTypes();
-    loadFarmers();
     updateCustomTypeField();
     renderTable();
   }

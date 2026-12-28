@@ -48,16 +48,12 @@ class IrrigationModel
                     i.id_parcelle AS parcelleId,
                     p.nom AS parcelle,
                     i.id_source AS sourceId,
-                    s.nom AS sourceNom,
-                    e.id_agriculteur AS farmerId,
-                    u.nom AS agriculteur
+                    s.nom AS sourceNom
                 FROM irrigations i
                 INNER JOIN parcelles p
                     ON p.id_parcelle = i.id_parcelle
                 INNER JOIN exploitations e
                     ON e.id_exploitation = p.id_exploitation
-                INNER JOIN utilisateurs u
-                    ON u.id_user = e.id_agriculteur
                 INNER JOIN sources_eau s
                     ON s.id_source = i.id_source';
         $params = [];

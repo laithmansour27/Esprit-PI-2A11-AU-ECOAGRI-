@@ -47,7 +47,7 @@ trait AuthControllerActions
             } else {
                 try {
                     $user = $userController->byEmail(trim((string)($_POST['email'] ?? '')));
-                    if ($user && GeneralController::verifyPassword((string)($_POST['password'] ?? ''), $user['mot_de_passe'])) {
+                    if ($user && password_verify((string)($_POST['password'] ?? ''), $user['mot_de_passe'])) {
                         if (!headers_sent()) {
                             session_regenerate_id(true);
                         }
@@ -187,46 +187,9 @@ trait HomeControllerActions
         redirect('/marketplace');
     }
 
-    public function marketplaceOverview(): void
-    {
-        $this->render('pages/marketplace_overview', [
-            'title'       => 'Marketplace agricole',
-            'currentPage' => 'marketplace',
-            'publicShell' => true,
-            'extraCss'    => ['css/module-overview.css'],
-            'publicOverview' => [
-                'eyebrow' => 'Échanges agricoles en circuit court',
-                'icon' => '🌾',
-                'title' => 'Marketplace agricole',
-                'lead' => 'Découvrez les produits et ressources agricoles proposés par les producteurs, et trouvez des offres près de chez vous.',
-                'contentAnchor' => url('/marketplace/catalogue'),
-                'contentLabel' => 'Explorer le catalogue',
-                'contentExternal' => true,
-                'sectionTitle' => 'Acheter et vendre directement, au rythme des producteurs.',
-                'features' => [
-                    [
-                        'title' => 'Catalogue des produits',
-                        'text' => 'Parcourez les produits et ressources proposés par les vendeurs de la communauté ECOAGRI.',
-                        'href' => url('/marketplace/catalogue'),
-                        'linkLabel' => 'Voir le catalogue',
-                    ],
-                    [
-                        'title' => 'Catégories de produits',
-                        'text' => 'Choisissez une catégorie pour trouver plus facilement les produits qui vous intéressent.',
-                        'href' => url('/marketplace/catalogue#frontFilterCat'),
-                        'linkLabel' => 'Choisir une catégorie',
-                    ],
-                ],
-            ],
-        ], 'front');
-    }
-
     public function marketplace(): void
     {
-        if (!Auth::user()) {
-            $_SESSION['marketplace_return_after_login'] = '/marketplace/catalogue';
-        }
-        $user = Auth::requireUser();
+        $user = Auth::user();
         $pc = new MarketplaceController();
         $mc = new MarketplaceController();
 
@@ -250,9 +213,6 @@ trait HomeControllerActions
         $page = max(1, (int)($_GET['page'] ?? 1));
         $results = $pc->search($filters, $page, 12, $user);
         $categories = $pc->categories();
-        $myListings = in_array(($user['nom_role'] ?? ''), ['agriculteur', 'administrateur'], true)
-            ? $pc->sellerListings((int)($user['id_user'] ?? 0))
-            : [];
 
         $selectedMainCat = '';
         if ($filters['categorie'] !== '') {
@@ -272,15 +232,8 @@ trait HomeControllerActions
         $this->render('pages/marketplace', [
             'title'            => 'Marketplace agricole',
             'currentPage'      => 'marketplace',
-            'currentUri'       => '/marketplace/catalogue',
-            'extraCss'         => [
-                'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap',
-                'css/marketplace.css',
-                'css/marketplace-redesign.css',
-            ],
-            'extraJs'          => ['js/marketplace-shop.js'],
+            'currentUri'       => '/marketplace',
             'products'         => $results['items'],
-            'myListings'       => $myListings,
             'pagination'       => $results,
             'filters'          => $filters,
             'categories'       => $categories,
@@ -297,60 +250,6 @@ trait HomeControllerActions
             'selectedCategory' => $filters['categorie'],
             'selectedRegion'   => $filters['gouvernorat'],
         ], 'front');
-    }
-
-    public function publishProduct(): void
-    {
-        $user = Auth::requireRole(['agriculteur', 'administrateur']);
-        Auth::csrf();
-
-        $name = trim((string)($_POST['nom'] ?? ''));
-        $category = trim((string)($_POST['categorie'] ?? ''));
-        $price = filter_var($_POST['prix'] ?? null, FILTER_VALIDATE_FLOAT);
-        $quantity = filter_var($_POST['stock'] ?? null, FILTER_VALIDATE_FLOAT);
-        $unit = trim((string)($_POST['unite'] ?? ''));
-        $location = trim((string)($_POST['localisation'] ?? ''));
-
-        if ($name === '' || mb_strlen($name, 'UTF-8') > 120
-            || $price === false || $price <= 0
-            || $quantity === false || $quantity <= 0
-            || !in_array($unit, ['kg', 'tonne', 'unité', 'lot'], true)
-            || $location === '' || mb_strlen($location, 'UTF-8') > 100) {
-            Session::flash('error', 'Vérifiez le nom, le prix, le stock, l’unité et la localisation de votre annonce.');
-            redirect('/marketplace/catalogue');
-        }
-
-        try {
-            $categories = $this->categories();
-            if (!isset($categories[$category])) {
-                throw new InvalidArgumentException('Veuillez choisir une catégorie valide.');
-            }
-
-            $this->createFromData([
-                'nom'              => $name,
-                'categorie'        => $category,
-                'prix'             => (float)$price,
-                'stock'            => (float)$quantity,
-                'unite'            => $unit,
-                'telephone'        => (string)($user['telephone'] ?? ''),
-                'localisation'     => $location,
-                'gouvernorat'      => $location,
-                'id_agriculteur'   => (int)$user['id_user'],
-                'mode_vente'       => 'prix_fixe',
-                'statut'           => 'valide',
-                'disponibilite'    => 'disponible',
-                'statut_annonce'   => 'publiee',
-            ]);
-
-            Session::flash('success', 'Votre annonce est publiée immédiatement dans le catalogue.');
-        } catch (InvalidArgumentException $e) {
-            Session::flash('error', $e->getMessage());
-        } catch (PDOException $e) {
-            error_log('MarketplaceController::publishProduct error: ' . $e->getMessage());
-            Session::flash('error', 'Erreur lors de l’enregistrement de votre annonce.');
-        }
-
-        redirect('/marketplace/catalogue');
     }
 
     public function productDetail(): void
@@ -427,7 +326,7 @@ trait HomeControllerActions
 
     public function sellerProfile(): void
     {
-        $user = Auth::requireUser();
+        $user = Auth::user();
         $sellerId = (int)($_GET['id'] ?? 0);
         $uc = new MarketplaceController();
         $pc = new MarketplaceController();
@@ -494,7 +393,7 @@ trait HomeControllerActions
 
     public function auctions(): void
     {
-        $user = Auth::requireUser();
+        $user = Auth::user();
         $pc = new MarketplaceController();
         $mc = new MarketplaceController();
         $results = $pc->search(['mode_vente' => 'enchere', 'sort' => 'ending_soon'], 1, 24, $user);
@@ -2566,26 +2465,6 @@ trait ProductControllerActions
         }
     }
 
-    public function sellerListings(int $sellerId, int $limit = 10): array
-    {
-        if ($sellerId <= 0) {
-            return [];
-        }
-
-        $sql = $this->baseSelectSql() . "
-                WHERE p.id_agriculteur = :id_agriculteur
-                ORDER BY p.date_publication DESC, p.id_produit DESC
-                LIMIT :limit_rows";
-        $stmt = $this->pdo()->prepare($sql);
-        $stmt->bindValue(':id_agriculteur', $sellerId, PDO::PARAM_INT);
-        $stmt->bindValue(':limit_rows', max(1, $limit), PDO::PARAM_INT);
-        $stmt->execute();
-        return array_map(
-            fn(array $r): array => $this->formatRowToViewArray($r),
-            $stmt->fetchAll(PDO::FETCH_ASSOC)
-        );
-    }
-
     public function sellerStats(int $sellerId): array
     {
         $empty = ['total' => 0, 'published' => 0, 'drafts' => 0, 'reserved' => 0, 'sold' => 0, 'archived' => 0, 'total_views' => 0];
@@ -2900,7 +2779,7 @@ trait UserControllerActions
             null,
             $nom,
             $email,
-            GeneralController::storePassword($password),
+            password_hash($password, PASSWORD_DEFAULT),
             $telephone,
             $resolvedPhoto,
             null,
@@ -2942,7 +2821,7 @@ trait UserControllerActions
                     ':telephone'    => $user->getTelephone(),
                     ':photo'        => $user->getPhoto(),
                     ':id_role'      => $roleId,
-                    ':mot_de_passe' => GeneralController::storePassword($newPlainPassword),
+                    ':mot_de_passe' => password_hash($newPlainPassword, PASSWORD_DEFAULT),
                     ':id_user'      => $id,
                 ]);
             } else {
@@ -3553,68 +3432,6 @@ class MarketplaceController extends Controller
 
     public function createOrder(array $data): int
     {
-        return $this->createOrders([$data])[0];
-    }
-
-    public function createOrders(array $ordersData): array
-    {
-        if ($ordersData === []) {
-            throw new InvalidArgumentException('Votre panier est vide.');
-        }
-
-        $preparedOrders = [];
-        foreach ($ordersData as $data) {
-            $preparedOrders[] = $this->prepareOrder($data);
-        }
-
-        $pdo = $this->pdo();
-        $pdo->beginTransaction();
-        $createdOrders = [];
-        try {
-            foreach ($preparedOrders as $prepared) {
-                $orderId = $this->insertOrder($pdo, $prepared['order']);
-                $this->recordOrderHistory(
-                    $pdo,
-                    $orderId,
-                    'en_attente',
-                    'Commande créée — Paiement à la livraison',
-                    (int)$prepared['buyer_id']
-                );
-                $createdOrders[] = [
-                    'id' => $orderId,
-                    'seller_id' => (int)$prepared['seller_id'],
-                    'name' => (string)$prepared['name'],
-                    'quantity' => (float)$prepared['quantity'],
-                    'unit' => (string)$prepared['unit'],
-                    'total' => (float)$prepared['total'],
-                ];
-            }
-            $pdo->commit();
-        } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            if ($e instanceof PDOException) {
-                error_log('MarketplaceController::createOrders error: ' . $e->getMessage());
-            }
-            throw $e;
-        }
-
-        foreach ($createdOrders as $order) {
-            $this->createNotification(
-                $order['seller_id'],
-                'order_status_changed',
-                'Nouvelle commande reçue',
-                "Nouvelle demande (#{$order['id']}) de {$order['quantity']} {$order['unit']} pour « {$order['name']} » (" . number_format($order['total'], 2, ',', ' ') . ' DT).',
-                '/marketplace'
-            );
-        }
-
-        return array_column($createdOrders, 'id');
-    }
-
-    private function prepareOrder(array $data): array
-    {
         $idProduit = (int)($data['id_produit'] ?? 0);
         $idAcheteur = (int)($data['id_acheteur'] ?? 0);
         $quantite = (float)($data['quantite'] ?? 1);
@@ -3647,9 +3464,6 @@ class MarketplaceController extends Controller
             throw new InvalidArgumentException('Cette annonce n’accepte plus de commandes.');
         }
         $idVendeur = (int)($product['id_agriculteur'] ?? 0);
-        if ($idVendeur === $idAcheteur) {
-            throw new InvalidArgumentException('Vous ne pouvez pas commander votre propre produit.');
-        }
         if (($product['mode_vente'] ?? 'prix_fixe') === 'enchere') {
             throw new InvalidArgumentException('Ce lot est en cours d’enchère : veuillez utiliser l’interface d’enchères.');
         }
@@ -3692,48 +3506,57 @@ class MarketplaceController extends Controller
             date('Y-m-d H:i:s')
         );
 
-        return [
-            'order' => $order,
-            'buyer_id' => $idAcheteur,
-            'seller_id' => $idVendeur,
-            'name' => $nomProduit,
-            'quantity' => $quantite,
-            'unit' => $unite,
-            'total' => $prixTotal,
-        ];
-    }
+        $pdo = $this->pdo();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                "INSERT INTO commandes_produits (
+                    id_produit, id_acheteur, id_vendeur, nom_produit, quantite, unite, prix_unitaire, prix_total,
+                    telephone, message, mode_retrait, adresse_livraison, mode_paiement, source_transaction, statut, date_creation
+                 ) VALUES (
+                    :id_produit, :id_acheteur, :id_vendeur, :nom_produit, :quantite, :unite, :prix_unitaire, :prix_total,
+                    :telephone, :message, :mode_retrait, :adresse_livraison, :mode_paiement, :source_transaction, :statut, :date_creation
+                 )"
+            );
+            $stmt->execute([
+                ':id_produit'         => $order->getIdProduit(),
+                ':id_acheteur'        => $order->getIdAcheteur(),
+                ':id_vendeur'         => $order->getIdVendeur(),
+                ':nom_produit'        => $order->getNomProduit(),
+                ':quantite'           => $order->getQuantite(),
+                ':unite'              => $order->getUnite(),
+                ':prix_unitaire'      => $order->getPrixUnitaire(),
+                ':prix_total'         => $order->getPrixTotal(),
+                ':telephone'          => $order->getTelephone(),
+                ':message'            => $order->getMessage(),
+                ':mode_retrait'       => $order->getModeRetrait(),
+                ':adresse_livraison'  => $order->getAdresseLivraison(),
+                ':mode_paiement'      => $order->getModePaiement(),
+                ':source_transaction' => $order->getSourceTransaction(),
+                ':statut'             => $order->getStatut(),
+                ':date_creation'      => $order->getDateCreation(),
+            ]);
+            $orderId = (int)$pdo->lastInsertId();
 
-    private function insertOrder(PDO $pdo, MarketplaceModel $order): int
-    {
-        $stmt = $pdo->prepare(
-            "INSERT INTO commandes_produits (
-                id_produit, id_acheteur, id_vendeur, nom_produit, quantite, unite, prix_unitaire, prix_total,
-                telephone, message, mode_retrait, adresse_livraison, mode_paiement, source_transaction, statut, date_creation
-             ) VALUES (
-                :id_produit, :id_acheteur, :id_vendeur, :nom_produit, :quantite, :unite, :prix_unitaire, :prix_total,
-                :telephone, :message, :mode_retrait, :adresse_livraison, :mode_paiement, :source_transaction, :statut, :date_creation
-             )"
-        );
-        $stmt->execute([
-            ':id_produit'         => $order->getIdProduit(),
-            ':id_acheteur'        => $order->getIdAcheteur(),
-            ':id_vendeur'         => $order->getIdVendeur(),
-            ':nom_produit'        => $order->getNomProduit(),
-            ':quantite'           => $order->getQuantite(),
-            ':unite'              => $order->getUnite(),
-            ':prix_unitaire'      => $order->getPrixUnitaire(),
-            ':prix_total'         => $order->getPrixTotal(),
-            ':telephone'          => $order->getTelephone(),
-            ':message'            => $order->getMessage(),
-            ':mode_retrait'       => $order->getModeRetrait(),
-            ':adresse_livraison'  => $order->getAdresseLivraison(),
-            ':mode_paiement'      => $order->getModePaiement(),
-            ':source_transaction' => $order->getSourceTransaction(),
-            ':statut'             => $order->getStatut(),
-            ':date_creation'      => $order->getDateCreation(),
-        ]);
+            $this->recordOrderHistory($pdo, $orderId, 'en_attente', 'Commande créée — Paiement à la livraison', $idAcheteur);
+            $pdo->commit();
 
-        return (int)$pdo->lastInsertId();
+            $this->createNotification(
+                $idVendeur,
+                'order_status_changed',
+                'Nouvelle commande reçue',
+                "Nouvelle demande (#{$orderId}) de {$quantite} {$unite} pour « {$nomProduit} » (" . number_format($prixTotal, 2, ',', ' ') . " DT).",
+                '/marketplace'
+            );
+
+            return $orderId;
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('MarketplaceController::createOrder error: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function ordersForUser(int $idUser, string $role): array
@@ -5443,59 +5266,6 @@ class MarketplaceController extends Controller
         ];
     }
 
-    public function orderCart(): void
-    {
-        $user = Auth::requireUser();
-        Auth::csrf();
-
-        $cartItems = json_decode((string)($_POST['items'] ?? ''), true);
-        if (!is_array($cartItems) || $cartItems === [] || count($cartItems) > 30) {
-            Session::flash('error', 'Votre panier est vide ou contient trop d’articles.');
-            redirect('/marketplace/catalogue');
-        }
-
-        $quantities = [];
-        foreach ($cartItems as $item) {
-            if (!is_array($item)) {
-                Session::flash('error', 'Le contenu du panier est invalide.');
-                redirect('/marketplace/catalogue');
-            }
-            $id = filter_var($item['id'] ?? null, FILTER_VALIDATE_INT);
-            $quantity = filter_var($item['qty'] ?? null, FILTER_VALIDATE_FLOAT);
-            if ($id === false || $id <= 0 || $quantity === false || !is_finite((float)$quantity) || $quantity <= 0) {
-                Session::flash('error', 'Le panier contient un produit ou une quantité invalide.');
-                redirect('/marketplace/catalogue');
-            }
-            $quantities[$id] = ($quantities[$id] ?? 0) + (float)$quantity;
-        }
-
-        try {
-            $orderData = [];
-            foreach ($quantities as $id => $quantity) {
-                $orderData[] = [
-                    'id_produit'        => (int)$id,
-                    'id_acheteur'       => (int)$user['id_user'],
-                    'quantite'          => $quantity,
-                    'telephone'         => trim((string)($_POST['telephone'] ?? $user['telephone'] ?? '')),
-                    'message'           => trim((string)($_POST['message'] ?? '')),
-                    'mode_retrait'      => (string)($_POST['mode_retrait'] ?? 'retrait_ferme'),
-                    'adresse_livraison' => trim((string)($_POST['adresse_livraison'] ?? '')),
-                ];
-            }
-
-            $orderIds = $this->createOrders($orderData);
-            Session::flash('success', 'Votre panier a été commandé. Références : #' . implode(', #', $orderIds) . '.');
-            redirect('/marketplace/catalogue', ['commande' => 'success']);
-        } catch (InvalidArgumentException $e) {
-            Session::flash('error', $e->getMessage());
-        } catch (PDOException $e) {
-            error_log('MarketplaceController::orderCart error: ' . $e->getMessage());
-            Session::flash('error', 'Erreur lors de l’enregistrement de votre panier.');
-        }
-
-        redirect('/marketplace/catalogue');
-    }
-
     public function orderProduct(): void
     {
         $user = Auth::requireUser();
@@ -5602,7 +5372,7 @@ class MarketplaceController extends Controller
         $ok = $this->cancelNegotiation($offerId, (int)$user['id_user']);
         Session::flash($ok ? 'success' : 'error', $ok ? "Votre offre #{$offerId} a été annulée." : 'Impossible d’annuler cette offre.');
 
-        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace/catalogue'));
+        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace'));
     }
 
     public function placeBid(): void
@@ -5645,7 +5415,7 @@ class MarketplaceController extends Controller
             Session::flash('error', 'Erreur lors de la publication de votre avis.');
         }
 
-        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace/catalogue'));
+        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace'));
     }
 
     public function toggleFavorite(): void
@@ -5691,7 +5461,7 @@ class MarketplaceController extends Controller
             Session::flash('error', 'Erreur lors de la mise à jour des favoris.');
         }
 
-        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace/catalogue'));
+        redirect(sanitize_internal_redirect($_POST['return_to'] ?? null, '/marketplace'));
     }
 
     public function markNotificationsRead(): void

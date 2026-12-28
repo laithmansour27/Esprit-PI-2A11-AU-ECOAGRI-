@@ -10,7 +10,7 @@ class UserController extends GeneralController
     public function login(): void
     {
         if (GeneralController::authUser()) {
-            $this->redirectAfterLogin();
+            redirect('/espace/dashboard');
         }
 
         $error = null;
@@ -19,7 +19,7 @@ class UserController extends GeneralController
             GeneralController::csrf();
 
             if (($_SESSION['login_blocked_until'] ?? 0) > time()) {
-                $error = 'Trop de tentatives. RÃ©essayez dans quelques minutes.';
+                $error = 'Trop de tentatives. Réessayez dans quelques minutes.';
             } else {
                 try {
                     $user = $this->findByEmail(
@@ -28,7 +28,7 @@ class UserController extends GeneralController
 
                     if (
                         $user &&
-                        GeneralController::verifyPassword(
+                        password_verify(
                             (string) ($_POST['password'] ?? ''),
                             $user['mot_de_passe']
                         )
@@ -42,7 +42,7 @@ class UserController extends GeneralController
                         );
 
                         $_SESSION['user'] = $user;
-                        $this->redirectAfterLogin();
+                        redirect('/espace/dashboard');
                     }
 
                     $_SESSION['login_attempts'] =
@@ -56,7 +56,7 @@ class UserController extends GeneralController
                     $error = 'Adresse e-mail ou mot de passe incorrect.';
                 } catch (PDOException $exception) {
                     error_log($exception->getMessage());
-                    $error = 'Connexion aux donnÃ©es indisponible. VÃ©rifiez la configuration MySQL.';
+                    $error = 'Connexion aux données indisponible. Vérifiez la configuration MySQL.';
                 }
             }
         }
@@ -65,19 +65,8 @@ class UserController extends GeneralController
             'title' => 'Connexion',
             'currentPage' => 'connexion',
             'register' => false,
-            'error' => $error,
-            'extraCss' => ['css/auth.css'],
+            'error' => $error
         ]);
-    }
-
-    private function redirectAfterLogin(): void
-    {
-        $destination = sanitize_internal_redirect(
-            $_SESSION['marketplace_return_after_login'] ?? null,
-            '/espace/dashboard'
-        );
-        unset($_SESSION['marketplace_return_after_login']);
-        redirect($destination);
     }
 
     public function register(): void
@@ -92,55 +81,29 @@ class UserController extends GeneralController
             GeneralController::csrf();
 
             $name = trim((string) ($_POST['nom'] ?? ''));
-            $email = strtolower(trim((string) ($_POST['email'] ?? '')));
-            $telephone = trim((string) ($_POST['telephone'] ?? ''));
-            $governorate = trim((string) ($_POST['gouvernorat'] ?? ''));
+            $email = trim((string) ($_POST['email'] ?? ''));
             $password = (string) ($_POST['password'] ?? '');
-            $confirmation = (string) ($_POST['password_confirmation'] ?? '');
 
             if (
                 strlen($name) < 2 ||
                 strlen($name) > 100 ||
                 strlen($email) > 150 ||
                 !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-                !preg_match('/^(\+216)?[0-9]{8}$/', $telephone) ||
-                !in_array($governorate, self::governorates(), true)
-            ) {
-                $error = 'Vérifiez votre nom, votre e-mail, votre téléphone et votre gouvernorat.';
-            } elseif (
                 strlen($password) < 8 ||
                 strlen($password) > 72
             ) {
-                $error = 'Le mot de passe doit contenir entre 8 et 72 caractères.';
-            } elseif (!hash_equals($password, $confirmation)) {
-                $error = 'Les deux mots de passe ne correspondent pas.';
+                $error = 'Indiquez un nom valide, un e-mail et un mot de passe de 8 à 72 caractères.';
             } else {
                 try {
-                    $this->registerUser(
-                        $name,
-                        $email,
-                        $password,
-                        $telephone,
-                        $governorate
-                    );
+                    $this->registerUser($name, $email, $password);
 
                     GeneralController::flash('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
                     redirect('/connexion');
                 } catch (PDOException $exception) {
                     error_log($exception->getMessage());
-                    $driverCode = isset($exception->errorInfo[1])
-                        ? (int) $exception->errorInfo[1]
-                        : 0;
-
-                    if ($driverCode === 1062) {
-                        $error = 'Cette adresse e-mail est déjà associée à un compte.';
-                    } elseif (in_array($driverCode, [1054, 1146], true)) {
-                        $error = 'La base n’est pas initialisée. Importez database/schema.sql puis exécutez php database/migrate.php.';
-                    } else {
-                        $error = 'Impossible de créer le compte pour le moment. Réessayez plus tard.';
-                    }
+                    $error = 'Impossible de créer le compte. Vérifiez les informations saisies.';
                 } catch (RuntimeException $exception) {
-                    $error = 'Vérifiez que le schéma de la base est initialisé et que le rôle agriculteur existe.';
+                    $error = 'Importez le schéma de la base avant de créer un compte.';
                 }
             }
         }
@@ -149,10 +112,7 @@ class UserController extends GeneralController
             'title' => 'Inscription',
             'currentPage' => 'inscription',
             'register' => true,
-            'error' => $error,
-            'governorates' => self::governorates(),
-            'extraCss' => ['css/auth.css'],
-            'extraJs' => ['js/registration.js'],
+            'error' => $error
         ]);
     }
 
@@ -160,7 +120,7 @@ class UserController extends GeneralController
     {
         GeneralController::csrf();
         GeneralController::destroySession();
-        GeneralController::flash('success', 'Vous Ãªtes dÃ©connectÃ© avec succÃ¨s.');
+        GeneralController::flash('success', 'Vous êtes déconnecté avec succès.');
         redirect('/');
     }
 
@@ -179,50 +139,20 @@ class UserController extends GeneralController
 
         try {
             $users = $this->allForAdmin();
-            $roles = $this->allRoles();
             $error = null;
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
             $users = [];
-            $roles = [];
             $error = 'Impossible de charger les utilisateurs.';
         }
 
-        $governorates = self::governorates();
-        $autoOpenModal = ($_GET['modal'] ?? '') === 'add' ? 'add' : '';
-        $autoEditId = filter_var($_GET['edit_id'] ?? null, FILTER_VALIDATE_INT) ?: null;
-        $oldForm = $_SESSION['admin_user_form_old'] ?? null;
-        unset($_SESSION['admin_user_form_old']);
-
-        if (is_array($oldForm)) {
-            $autoOpenModal = ($oldForm['type'] ?? '') === 'add' ? 'add' : 'edit';
-            $autoEditId = ($oldForm['type'] ?? '') === 'edit'
-                ? (int) ($oldForm['id_user'] ?? 0)
-                : null;
-        }
-
-        $oldUserValues = is_array($oldForm['values'] ?? null)
-            ? $oldForm['values']
-            : [];
         $modules = GeneralController::availableModules($user);
 
         $this->render(
             'users/index',
-            compact(
-                'user',
-                'users',
-                'roles',
-                'governorates',
-                'modules',
-                'error',
-                'autoOpenModal',
-                'autoEditId',
-                'oldUserValues'
-            ) + [
+            compact('user', 'users', 'modules', 'error') + [
                 'title' => 'Gestion des utilisateurs',
-                'currentPage' => 'utilisateurs',
-                'extraCss' => ['css/admin-users-redesign.css'],
-                'extraJs' => ['js/admin-users-redesign.js'],
+                'currentPage' => 'utilisateurs'
             ],
             'private'
         );
@@ -233,7 +163,8 @@ class UserController extends GeneralController
         $user = $this->admin();
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            redirect('/admin/utilisateurs', ['modal' => 'add']);
+            $this->form($user, null);
+            return;
         }
 
         GeneralController::csrf();
@@ -242,7 +173,6 @@ class UserController extends GeneralController
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         $telephone = trim((string) ($_POST['telephone'] ?? ''));
-        $governorate = trim((string) ($_POST['gouvernorat'] ?? ''));
 
         $roleId = filter_var(
             $_POST['id_role'] ?? null,
@@ -257,18 +187,10 @@ class UserController extends GeneralController
             strlen($password) < 8 ||
             strlen($password) > 72 ||
             ($telephone !== '' && !preg_match('/^(\+216)?[0-9]{8}$/', $telephone)) ||
-            strlen($governorate) > 80 ||
             !$roleId
         ) {
-            $this->rememberAdminUserForm('add', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) ($roleId ?: ''),
-            ]);
             GeneralController::flash('error', 'Vérifiez les informations saisies.');
-            redirect('/admin/utilisateurs', ['modal' => 'add']);
+            redirect('/admin/utilisateurs/ajouter');
         }
 
         try {
@@ -277,44 +199,25 @@ class UserController extends GeneralController
                 $email,
                 $password,
                 $telephone,
-                $governorate,
                 (int) $roleId
             );
 
-            GeneralController::flash('success', 'Utilisateur ajoutÃ© avec succÃ¨s.');
-            redirect('/admin/utilisateurs');
+            GeneralController::flash('success', 'Utilisateur ajouté avec succès.');
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            $this->rememberAdminUserForm('add', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) $roleId,
-            ]);
-            GeneralController::flash('error', 'Impossible de crÃ©er cet utilisateur. VÃ©rifiez notamment son adresse e-mail.');
+            GeneralController::flash('error', 'Impossible de créer cet utilisateur. Vérifiez notamment son adresse e-mail.');
         } catch (RuntimeException $exception) {
-            $this->rememberAdminUserForm('add', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) $roleId,
-            ]);
             GeneralController::flash('error', $exception->getMessage());
         }
 
-        redirect('/admin/utilisateurs', ['modal' => 'add']);
+        redirect('/admin/utilisateurs');
     }
 
     public function edit(): void
     {
         $user = $this->admin();
 
-        $id = filter_var(
-            $_GET['id'] ?? $_POST['id_user'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
         if (!$id) {
             GeneralController::flash('error', 'Identifiant invalide.');
@@ -329,7 +232,8 @@ class UserController extends GeneralController
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            redirect('/admin/utilisateurs', ['edit_id' => (int) $id]);
+            $this->form($user, $target);
+            return;
         }
 
         GeneralController::csrf();
@@ -338,7 +242,6 @@ class UserController extends GeneralController
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         $telephone = trim((string) ($_POST['telephone'] ?? ''));
-        $governorate = trim((string) ($_POST['gouvernorat'] ?? ''));
 
         $roleId = filter_var(
             $_POST['id_role'] ?? null,
@@ -353,33 +256,18 @@ class UserController extends GeneralController
             strlen($password) > 72 ||
             ($password !== '' && strlen($password) < 8) ||
             ($telephone !== '' && !preg_match('/^(\+216)?[0-9]{8}$/', $telephone)) ||
-            strlen($governorate) > 80 ||
             !$roleId
         ) {
-            $this->rememberAdminUserForm('edit', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) ($roleId ?: ''),
-            ], (int) $id);
             GeneralController::flash('error', 'Vérifiez les informations saisies.');
-            redirect('/admin/utilisateurs', ['edit_id' => (int) $id]);
+            redirect('/admin/utilisateurs/modifier', ['id' => (int) $id]);
         }
 
         if (
             (int) $id === (int) $user['id_user'] &&
             (int) $roleId !== (int) $user['id_role']
         ) {
-            $this->rememberAdminUserForm('edit', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) $roleId,
-            ], (int) $id);
             GeneralController::flash('error', 'Vous ne pouvez pas modifier votre propre rôle.');
-            redirect('/admin/utilisateurs', ['edit_id' => (int) $id]);
+            redirect('/admin/utilisateurs');
         }
 
         try {
@@ -388,35 +276,19 @@ class UserController extends GeneralController
                 $name,
                 $email,
                 $telephone,
-                $governorate,
                 (int) $roleId,
                 $password
             );
 
-            GeneralController::flash('success', 'Utilisateur modifiÃ© avec succÃ¨s.');
-            redirect('/admin/utilisateurs');
+            GeneralController::flash('success', 'Utilisateur modifié avec succès.');
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            $this->rememberAdminUserForm('edit', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) $roleId,
-            ], (int) $id);
-            GeneralController::flash('error', 'Modification impossible. VÃ©rifiez notamment que cet e-mail nâ€™est pas dÃ©jÃ  utilisÃ©.');
+            GeneralController::flash('error', 'Modification impossible. Vérifiez notamment que cet e-mail n’est pas déjà utilisé.');
         } catch (RuntimeException $exception) {
-            $this->rememberAdminUserForm('edit', [
-                'nom' => $name,
-                'email' => $email,
-                'telephone' => $telephone,
-                'gouvernorat' => $governorate,
-                'id_role' => (string) $roleId,
-            ], (int) $id);
             GeneralController::flash('error', $exception->getMessage());
         }
 
-        redirect('/admin/utilisateurs', ['edit_id' => (int) $id]);
+        redirect('/admin/utilisateurs');
     }
 
     public function delete(): void
@@ -441,10 +313,10 @@ class UserController extends GeneralController
 
         try {
             $this->deleteByAdmin((int) $id);
-            GeneralController::flash('success', 'Utilisateur supprimÃ©.');
+            GeneralController::flash('success', 'Utilisateur supprimé.');
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            GeneralController::flash('error', 'Suppression impossible : cet utilisateur possÃ¨de peut-Ãªtre des donnÃ©es associÃ©es.');
+            GeneralController::flash('error', 'Suppression impossible : cet utilisateur possède peut-être des données associées.');
         } catch (RuntimeException $exception) {
             GeneralController::flash('error', $exception->getMessage());
         }
@@ -452,20 +324,9 @@ class UserController extends GeneralController
         redirect('/admin/utilisateurs');
     }
 
-    private function rememberAdminUserForm(string $type, array $values, ?int $userId = null): void
-    {
-        unset($values['password']);
-        $_SESSION['admin_user_form_old'] = [
-            'type' => $type,
-            'id_user' => $userId,
-            'values' => $values,
-        ];
-    }
-
     private function form(array $user, ?array $target): void
     {
         $roles = $this->allRoles();
-        $governorates = self::governorates();
         $isEdit = $target !== null;
 
         $action = $isEdit
@@ -480,7 +341,7 @@ class UserController extends GeneralController
 
         $this->render(
             'users/form',
-            compact('user', 'target', 'roles', 'governorates', 'isEdit', 'action') + [
+            compact('user', 'target', 'roles', 'isEdit', 'action') + [
                 'title' => $title,
                 'currentPage' => 'utilisateurs'
             ],
@@ -489,19 +350,8 @@ class UserController extends GeneralController
     }
 
     /* =====================================================
-       ACCÃˆS AUX DONNÃ‰ES â€” SQL
+       ACCÈS AUX DONNÉES — SQL
     ===================================================== */
-
-    private static function governorates(): array
-    {
-        return [
-            'Tunis', 'Ariana', 'Ben Arous', 'Manouba', 'Nabeul', 'Bizerte',
-            'Béja', 'Jendouba', 'Kef', 'Siliana', 'Sousse', 'Monastir',
-            'Mahdia', 'Sfax', 'Kairouan', 'Kasserine', 'Sidi Bouzid',
-            'Gabès', 'Médenine', 'Tataouine', 'Gafsa', 'Tozeur', 'Kébili',
-            'Autre',
-        ];
-    }
 
     private function findByEmail(string $email): ?array
     {
@@ -520,9 +370,7 @@ class UserController extends GeneralController
     private function registerUser(
         string $name,
         string $email,
-        string $password,
-        string $telephone,
-        string $governorate
+        string $password
     ): void {
         $pdo = GeneralController::connection();
         $pdo->beginTransaction();
@@ -533,21 +381,19 @@ class UserController extends GeneralController
             )->fetchColumn();
 
             if (!$role) {
-                throw new RuntimeException('RÃ´le agriculteur manquant.');
+                throw new RuntimeException('Rôle agriculteur manquant.');
             }
 
             $stmt = $pdo->prepare(
                 'INSERT INTO utilisateurs
-                 (nom, email, mot_de_passe, telephone, gouvernorat, id_role)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                 (nom, email, mot_de_passe, id_role)
+                 VALUES (?, ?, ?, ?)'
             );
 
             $stmt->execute([
                 $name,
                 $email,
-                GeneralController::storePassword($password),
-                $telephone,
-                $governorate,
+                password_hash($password, PASSWORD_DEFAULT),
                 $role
             ]);
 
@@ -577,7 +423,6 @@ class UserController extends GeneralController
                 u.nom,
                 u.email,
                 u.telephone,
-                u.gouvernorat,
                 u.id_role,
                 r.nom_role,
                 u.date_creation
@@ -597,7 +442,6 @@ class UserController extends GeneralController
                 u.nom,
                 u.email,
                 u.telephone,
-                u.gouvernorat,
                 u.id_role,
                 r.nom_role
              FROM utilisateurs u
@@ -624,7 +468,6 @@ class UserController extends GeneralController
         string $email,
         string $password,
         string $telephone,
-        string $governorate,
         int $roleId
     ): void {
         $pdo = GeneralController::connection();
@@ -639,21 +482,20 @@ class UserController extends GeneralController
             $roleName = $stmt->fetchColumn();
 
             if (!$roleName) {
-                throw new RuntimeException('RÃ´le invalide.');
+                throw new RuntimeException('Rôle invalide.');
             }
 
             $stmt = $pdo->prepare(
                 'INSERT INTO utilisateurs
-                 (nom, email, mot_de_passe, telephone, gouvernorat, id_role)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                 (nom, email, mot_de_passe, telephone, id_role)
+                 VALUES (?, ?, ?, ?, ?)'
             );
 
             $stmt->execute([
                 $name,
                 $email,
-                GeneralController::storePassword($password),
+                password_hash($password, PASSWORD_DEFAULT),
                 $telephone ?: null,
-                $governorate ?: null,
                 $roleId
             ]);
 
@@ -682,7 +524,6 @@ class UserController extends GeneralController
         string $name,
         string $email,
         string $telephone,
-        string $governorate,
         int $roleId,
         string $password = ''
     ): void {
@@ -698,13 +539,13 @@ class UserController extends GeneralController
             $roleName = $stmt->fetchColumn();
 
             if (!$roleName) {
-                throw new RuntimeException('RÃ´le invalide.');
+                throw new RuntimeException('Rôle invalide.');
             }
 
             if ($password !== '') {
                 $stmt = $pdo->prepare(
                     'UPDATE utilisateurs
-                     SET nom = ?, email = ?, telephone = ?, gouvernorat = ?,
+                     SET nom = ?, email = ?, telephone = ?,
                          id_role = ?, mot_de_passe = ?
                      WHERE id_user = ?'
                 );
@@ -713,15 +554,14 @@ class UserController extends GeneralController
                     $name,
                     $email,
                     $telephone ?: null,
-                    $governorate ?: null,
                     $roleId,
-                    GeneralController::storePassword($password),
+                    password_hash($password, PASSWORD_DEFAULT),
                     $id
                 ]);
             } else {
                 $stmt = $pdo->prepare(
                     'UPDATE utilisateurs
-                     SET nom = ?, email = ?, telephone = ?, gouvernorat = ?, id_role = ?
+                     SET nom = ?, email = ?, telephone = ?, id_role = ?
                      WHERE id_user = ?'
                 );
 
@@ -729,7 +569,6 @@ class UserController extends GeneralController
                     $name,
                     $email,
                     $telephone ?: null,
-                    $governorate ?: null,
                     $roleId,
                     $id
                 ]);

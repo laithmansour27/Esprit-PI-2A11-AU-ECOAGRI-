@@ -118,7 +118,7 @@ class EquipementController extends GeneralController
             $maintenances = [];
             $error = 'Impossible de charger les équipements.';
         }
-
+        $area = $isAdmin ? 'private' : 'front';
         $this->render(
             'dashboard/equipements',
             compact(
@@ -131,9 +131,8 @@ class EquipementController extends GeneralController
                 'title' => 'Équipements & maintenances',
                 'currentPage' => 'equipements',
                 'modules' => GeneralController::availableModules($user),
-                'extraCss' => ['css/equipements-redesign.css'],
             ],
-            'private'
+            $area
         );
     }
 

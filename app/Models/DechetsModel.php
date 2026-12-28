@@ -232,45 +232,13 @@ class DechetsModel
         'Stockage temporaire'
     );
 
-    public function farmers(): array
-    {
-        return GeneralController::connection()->query(
-            "SELECT a.id_user AS id, u.nom
-             FROM agriculteurs a
-             INNER JOIN utilisateurs u ON u.id_user = a.id_user
-             INNER JOIN roles r ON r.id_role = u.id_role
-             WHERE r.nom_role = 'agriculteur'
-             ORDER BY u.nom, u.id_user"
-        )->fetchAll();
-    }
-
-    public function isFarmer(int $userId): bool
+    public function allWaste(int $userId)
     {
         $stmt = GeneralController::connection()->prepare(
-            "SELECT 1
-             FROM agriculteurs a
-             INNER JOIN utilisateurs u ON u.id_user = a.id_user
-             INNER JOIN roles r ON r.id_role = u.id_role
-             WHERE a.id_user = ? AND r.nom_role = 'agriculteur'"
+            'SELECT id_dechet, type, quantite_kg, date_enregistrement, statut, localisation
+             FROM dechets WHERE id_agriculteur = ? ORDER BY id_dechet DESC'
         );
         $stmt->execute([$userId]);
-
-        return (bool)$stmt->fetchColumn();
-    }
-
-    public function allWaste(?int $farmerId)
-    {
-        $sql = 'SELECT d.id_dechet, d.type, d.quantite_kg, d.date_enregistrement,
-                       d.statut, d.localisation, d.id_agriculteur, u.nom AS agriculteur
-                FROM dechets d
-                INNER JOIN utilisateurs u ON u.id_user = d.id_agriculteur';
-        $params = [];
-        if ($farmerId !== null) {
-            $sql .= ' WHERE d.id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = GeneralController::connection()->prepare($sql . ' ORDER BY d.id_dechet DESC');
-        $stmt->execute($params);
         $rows = $stmt->fetchAll();
         $list = array();
         foreach ($rows as $row) {
@@ -279,7 +247,7 @@ class DechetsModel
                 (float)$row['quantite_kg'],
                 $row['date_enregistrement'],
                 $row['statut'],
-                (int)$row['id_agriculteur'],
+                $userId,
                 'kg',
                 (int)$row['id_dechet']
             );
@@ -289,9 +257,7 @@ class DechetsModel
                 'quantite' => $waste->getQuantite(),
                 'date' => $waste->getDate() ?: '',
                 'statut' => $waste->getStatut(),
-                'localisation' => $row['localisation'],
-                'farmerId' => (string)$row['id_agriculteur'],
-                'farmer' => $row['agriculteur'],
+                'localisation' => $row['localisation']
             );
         }
         return $list;
@@ -320,31 +286,23 @@ class DechetsModel
         return (string)$db->lastInsertId();
     }
 
-    public function updateWaste(DechetModel $waste, ?int $farmerId)
+    public function updateWaste(DechetModel $waste)
     {
         $db = GeneralController::connection();
-        $sql = 'UPDATE dechets SET statut = ? WHERE id_dechet = ?';
-        $params = [$waste->getStatut(), $waste->getId()];
-        if ($farmerId !== null) {
-            $sql .= ' AND id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = $db->prepare($sql);
-        $stmt->execute($params);
-        $this->requireOwnedWaste($db, (int)$waste->getId(), $farmerId);
+        $stmt = $db->prepare(
+            'UPDATE dechets SET statut = ? WHERE id_dechet = ? AND id_agriculteur = ?'
+        );
+        $stmt->execute([$waste->getStatut(), $waste->getId(), $waste->getUserId()]);
+        $this->requireOwnedWaste($db, (int)$waste->getId(), (int)$waste->getUserId());
     }
 
-    public function deleteWaste($id, ?int $farmerId)
+    public function deleteWaste($id, int $userId)
     {
         $db = GeneralController::connection();
-        $sql = 'DELETE FROM dechets WHERE id_dechet = ?';
-        $params = [(int)$id];
-        if ($farmerId !== null) {
-            $sql .= ' AND id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = $db->prepare($sql);
-        $stmt->execute($params);
+        $stmt = $db->prepare(
+            'DELETE FROM dechets WHERE id_dechet = ? AND id_agriculteur = ?'
+        );
+        $stmt->execute([(int)$id, $userId]);
         if ($stmt->rowCount() === 0) {
             throw new InvalidArgumentException('Déchet introuvable.');
         }
@@ -415,23 +373,17 @@ class DechetsModel
         return $list;
     }
 
-    public function createAuction(int $wasteId, float $startPrice, ?int $farmerId): array
+    public function createAuction(int $wasteId, float $startPrice, int $userId, string $seller): array
     {
         $db = GeneralController::connection();
         $db->beginTransaction();
 
         try {
-            $findWasteSql = 'SELECT d.type, d.quantite_kg, d.id_agriculteur, u.nom AS seller
-                             FROM dechets d
-                             INNER JOIN utilisateurs u ON u.id_user = d.id_agriculteur
-                             WHERE d.id_dechet = ?';
-            $findWasteParams = [$wasteId];
-            if ($farmerId !== null) {
-                $findWasteSql .= ' AND d.id_agriculteur = ?';
-                $findWasteParams[] = $farmerId;
-            }
-            $findWaste = $db->prepare($findWasteSql . ' FOR UPDATE');
-            $findWaste->execute($findWasteParams);
+            $findWaste = $db->prepare(
+                'SELECT type, quantite_kg FROM dechets
+                 WHERE id_dechet = ? AND id_agriculteur = ? FOR UPDATE'
+            );
+            $findWaste->execute([$wasteId, $userId]);
             $waste = $findWaste->fetch();
             if (!$waste) {
                 throw new InvalidArgumentException('Sélectionnez un déchet qui vous appartient.');
@@ -450,8 +402,7 @@ class DechetsModel
                     (id_dechet, prix_depart, vendeur, start_ms, end_ms, statut, id_agriculteur)
                  VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
-            $ownerId = (int)$waste['id_agriculteur'];
-            $insert->execute([$wasteId, $startPrice, $waste['seller'], $startTime, $endTime, 'active', $ownerId]);
+            $insert->execute([$wasteId, $startPrice, $seller, $startTime, $endTime, 'active', $userId]);
             $id = (string)$db->lastInsertId();
             $db->commit();
 
@@ -461,11 +412,11 @@ class DechetsModel
                 'type' => $waste['type'],
                 'quantity' => (float)$waste['quantite_kg'],
                 'startPrice' => $startPrice,
-                'seller' => $waste['seller'],
+                'seller' => $seller,
                 'startTime' => $startTime,
                 'endTime' => $endTime,
                 'status' => 'active',
-                'userId' => (string)$ownerId,
+                'userId' => (string)$userId,
                 'bids' => [],
             ];
         } catch (Throwable $exception) {
@@ -476,16 +427,14 @@ class DechetsModel
         }
     }
 
-    public function updateAuctionStatus(EnchereModel $auction, ?int $farmerId)
+    public function updateAuctionStatus(EnchereModel $auction, int $userId)
     {
-        $sql = 'UPDATE encheres_dechets SET statut = ? WHERE id_enchere = ?';
-        $params = [$auction->getStatus(), $auction->getId()];
-        if ($farmerId !== null) {
-            $sql .= ' AND id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = GeneralController::connection()->prepare($sql);
-        $stmt->execute($params);
+        $stmt = GeneralController::connection()->prepare(
+            'UPDATE encheres_dechets
+             SET statut = ?
+             WHERE id_enchere = ? AND id_agriculteur = ?'
+        );
+        $stmt->execute([$auction->getStatus(), $auction->getId(), $userId]);
         if ($stmt->rowCount() === 0) {
             throw new InvalidArgumentException('Enchère introuvable.');
         }
@@ -560,16 +509,12 @@ class DechetsModel
         }
     }
 
-    public function deleteAuction($id, ?int $farmerId)
+    public function deleteAuction($id, int $userId)
     {
-        $sql = 'DELETE FROM encheres_dechets WHERE id_enchere = ?';
-        $params = [(int)$id];
-        if ($farmerId !== null) {
-            $sql .= ' AND id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = GeneralController::connection()->prepare($sql);
-        $stmt->execute($params);
+        $stmt = GeneralController::connection()->prepare(
+            'DELETE FROM encheres_dechets WHERE id_enchere = ? AND id_agriculteur = ?'
+        );
+        $stmt->execute([(int)$id, $userId]);
         if ($stmt->rowCount() === 0) {
             throw new InvalidArgumentException('Enchère introuvable.');
         }
@@ -659,24 +604,22 @@ class DechetsModel
         return $row ? new EntrepriseTraitementModel($row['nom'], $row['specialites'], null, null, null, null, (int)$row['id_entreprise']) : null;
     }
 
-    public function allPlans(?int $farmerId)
+    public function allPlans(int $userId)
     {
-        $sql = 'SELECT s.id_suivi, s.id_dechet, d.type, d.quantite_kg,
-                       \'kg\' AS unite,
-                       s.id_entreprise, e.nom AS entreprise, s.filiere, s.date_limite,
-                       s.lieu_stockage, s.organisme_traitement,
-                       s.date_collecte, s.statut, u.nom AS responsable
-                FROM suivis_dechets s
-                JOIN dechets d ON d.id_dechet = s.id_dechet
-                LEFT JOIN entreprises_traitement e ON e.id_entreprise = s.id_entreprise
-                LEFT JOIN utilisateurs u ON u.id_user = s.responsable_id_user';
-        $params = [];
-        if ($farmerId !== null) {
-            $sql .= ' WHERE d.id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = GeneralController::connection()->prepare($sql . ' ORDER BY s.date_limite, s.id_suivi');
-        $stmt->execute($params);
+        $stmt = GeneralController::connection()->prepare(
+            'SELECT s.id_suivi, s.id_dechet, d.type, d.quantite_kg,
+                    \'kg\' AS unite,
+                    s.id_entreprise, e.nom AS entreprise, s.filiere, s.date_limite,
+                    s.lieu_stockage, s.organisme_traitement,
+                    s.date_collecte, s.statut, u.nom AS responsable
+             FROM suivis_dechets s
+             JOIN dechets d ON d.id_dechet = s.id_dechet
+             LEFT JOIN entreprises_traitement e ON e.id_entreprise = s.id_entreprise
+             LEFT JOIN utilisateurs u ON u.id_user = s.responsable_id_user
+             WHERE d.id_agriculteur = ?
+             ORDER BY s.date_limite, s.id_suivi'
+        );
+        $stmt->execute([$userId]);
         $rows = $stmt->fetchAll();
         $plans = array();
         foreach ($rows as $row) {
@@ -695,7 +638,7 @@ class DechetsModel
                 $row['unite'] ?: 'kg',
                 (int)$row['id_suivi']
             );
-            $entry = array(
+            $plans[] = array(
                 'id' => (string)$plan->getId(),
                 'wasteId' => (string)$plan->getWasteId(),
                 'type' => $plan->getType(),
@@ -710,27 +653,23 @@ class DechetsModel
                 'status' => $plan->getStatus(),
                 'responsible' => $plan->getResponsible()
             );
-            $plans[] = $entry;
         }
         return $plans;
     }
 
-    public function planStats(?int $farmerId)
+    public function planStats(int $userId)
     {
-        $sql = "SELECT COUNT(*) AS total,
-                       COALESCE(SUM(s.statut = 'Planifié'), 0) AS planned,
-                       COALESCE(SUM(s.statut = 'En cours'), 0) AS inProgress,
-                       COALESCE(SUM(s.statut = 'Terminé'), 0) AS completed,
-                       COALESCE(SUM(CASE WHEN s.statut = 'Terminé' THEN d.quantite_kg ELSE 0 END), 0) AS valorizedKg
-                FROM suivis_dechets s
-                JOIN dechets d ON d.id_dechet = s.id_dechet";
-        $params = [];
-        if ($farmerId !== null) {
-            $sql .= ' WHERE d.id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = GeneralController::connection()->prepare($sql);
-        $stmt->execute($params);
+        $stmt = GeneralController::connection()->prepare(
+            "SELECT COUNT(*) AS total,
+                    SUM(s.statut = 'Planifié') AS planned,
+                    SUM(s.statut = 'En cours') AS inProgress,
+                    SUM(s.statut = 'Terminé') AS completed,
+                    COALESCE(SUM(CASE WHEN s.statut = 'Terminé' THEN d.quantite_kg ELSE 0 END), 0) AS valorizedKg
+             FROM suivis_dechets s
+             JOIN dechets d ON d.id_dechet = s.id_dechet
+             WHERE d.id_agriculteur = ?"
+        );
+        $stmt->execute([$userId]);
         $row = $stmt->fetch();
         return array(
             'total' => (int)$row['total'],
@@ -741,7 +680,7 @@ class DechetsModel
         );
     }
 
-    public function savePlan(SuiviDechetModel $plan, ?int $farmerId, int $responsibleUserId)
+    public function savePlan(SuiviDechetModel $plan, $userId)
     {
         if ($plan->getWasteId() <= 0 || !in_array($plan->getTreatment(), self::FILIERES, true) || !$this->validDate($plan->getDeadline())) {
             throw new InvalidArgumentException('Déchet, filière et date limite obligatoires.');
@@ -759,7 +698,7 @@ class DechetsModel
         } elseif (!$this->validDate($collectedAt)) {
             throw new InvalidArgumentException('Date de collecte ou de traitement invalide.');
         }
-        if ($this->isHazardousType($this->wasteType($plan->getWasteId(), $farmerId)) && $plan->getTreatment() !== 'Collecte spécialisée') {
+        if ($this->isHazardousType($this->wasteType($plan->getWasteId(), (int)$userId)) && $plan->getTreatment() !== 'Collecte spécialisée') {
             throw new InvalidArgumentException('Ce déchet doit être confié à une collecte spécialisée.');
         }
         $company = $this->findActiveCompany((int)$plan->getCompanyId());
@@ -789,7 +728,7 @@ class DechetsModel
             $plan->getWasteId(),
             (int)$plan->getCompanyId(),
             $plan->getTreatment(),
-            $responsibleUserId,
+            $userId,
             $plan->getDeadline(),
             trim((string)$plan->getLocation()) !== '' ? trim($plan->getLocation()) : null,
             $plan->getStatus(),
@@ -800,7 +739,7 @@ class DechetsModel
         return (string)$find->fetchColumn();
     }
 
-    public function updatePlanStatus(SuiviDechetModel $plan, ?int $farmerId)
+    public function updatePlanStatus(SuiviDechetModel $plan, int $userId)
     {
         $allowedStatuses = array('Planifié', 'En cours', 'Terminé');
         $collectedAt = $plan->getCollectedAt();
@@ -819,44 +758,32 @@ class DechetsModel
             throw new InvalidArgumentException('Date de collecte ou de traitement invalide.');
         }
         $db = GeneralController::connection();
-        $sql = 'UPDATE suivis_dechets s
-                JOIN dechets d ON d.id_dechet = s.id_dechet
-                SET s.statut = ?, s.date_collecte = COALESCE(?, s.date_collecte)
-                WHERE s.id_suivi = ?';
-        $params = [$plan->getStatus(), trim((string)$collectedAt) !== '' ? $collectedAt : null, $plan->getId()];
-        if ($farmerId !== null) {
-            $sql .= ' AND d.id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = $db->prepare($sql);
-        $stmt->execute($params);
+        $stmt = $db->prepare(
+            'UPDATE suivis_dechets s
+             JOIN dechets d ON d.id_dechet = s.id_dechet
+             SET s.statut = ?, s.date_collecte = COALESCE(?, s.date_collecte)
+             WHERE s.id_suivi = ? AND d.id_agriculteur = ?'
+        );
+        $stmt->execute([$plan->getStatus(), trim((string)$collectedAt) !== '' ? $collectedAt : null, $plan->getId(), $userId]);
         if ($stmt->rowCount() === 0) {
-            $checkSql = 'SELECT 1 FROM suivis_dechets s
-                         JOIN dechets d ON d.id_dechet = s.id_dechet
-                         WHERE s.id_suivi = ?';
-            $checkParams = [$plan->getId()];
-            if ($farmerId !== null) {
-                $checkSql .= ' AND d.id_agriculteur = ?';
-                $checkParams[] = $farmerId;
-            }
-            $check = $db->prepare($checkSql);
-            $check->execute($checkParams);
+            $check = $db->prepare(
+                'SELECT 1 FROM suivis_dechets s
+                 JOIN dechets d ON d.id_dechet = s.id_dechet
+                 WHERE s.id_suivi = ? AND d.id_agriculteur = ?'
+            );
+            $check->execute([$plan->getId(), $userId]);
             if (!$check->fetchColumn()) {
                 throw new InvalidArgumentException('Plan de traitement introuvable.');
             }
         }
     }
 
-    private function wasteType($id, ?int $farmerId)
+    private function wasteType($id, int $userId)
     {
-        $sql = 'SELECT type FROM dechets WHERE id_dechet = ?';
-        $params = [$id];
-        if ($farmerId !== null) {
-            $sql .= ' AND id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = GeneralController::connection()->prepare($sql);
-        $stmt->execute($params);
+        $stmt = GeneralController::connection()->prepare(
+            'SELECT type FROM dechets WHERE id_dechet = ? AND id_agriculteur = ?'
+        );
+        $stmt->execute([$id, $userId]);
         $type = $stmt->fetchColumn();
         if ($type === false) {
             throw new InvalidArgumentException('Déchet agricole introuvable.');
@@ -864,16 +791,12 @@ class DechetsModel
         return $type;
     }
 
-    private function requireOwnedWaste(PDO $db, int $id, ?int $farmerId): void
+    private function requireOwnedWaste(PDO $db, int $id, int $userId): void
     {
-        $sql = 'SELECT 1 FROM dechets WHERE id_dechet = ?';
-        $params = [$id];
-        if ($farmerId !== null) {
-            $sql .= ' AND id_agriculteur = ?';
-            $params[] = $farmerId;
-        }
-        $stmt = $db->prepare($sql);
-        $stmt->execute($params);
+        $stmt = $db->prepare(
+            'SELECT 1 FROM dechets WHERE id_dechet = ? AND id_agriculteur = ?'
+        );
+        $stmt->execute([$id, $userId]);
         if (!$stmt->fetchColumn()) {
             throw new InvalidArgumentException('Déchet introuvable.');
         }

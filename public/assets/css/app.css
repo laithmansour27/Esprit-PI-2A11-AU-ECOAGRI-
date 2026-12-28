@@ -853,53 +853,6 @@ td {
     font-size: 23px;
 }
 
-.database-table-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.database-table-list a {
-    padding: 8px 11px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    color: var(--dark);
-    font-size: 12px;
-    text-decoration: none;
-}
-
-.database-table-list a:hover,
-.database-table-list a.active {
-    border-color: var(--green);
-    background: #f0f5e9;
-    color: var(--green);
-}
-
-.database-data-panel {
-    margin-top: 20px;
-}
-
-.database-column-type {
-    display: block;
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 400;
-}
-
-.database-masked-label {
-    display: block;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 400;
-}
-
-.database-pagination {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 18px;
-}
-
 /* CLASSES UTILITAIRES */
 
 .sr-only {
@@ -1873,55 +1826,940 @@ button.button.change-save-button:not(:disabled) {
     cursor: pointer !important;
 }
 
-/* AUTHENTIFICATION : profil et confirmation du mot de passe */
-.auth-card select {
-    width: 100%;
-    min-width: 0;
-    min-height: 48px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--white);
-    color: var(--dark);
-    font: inherit;
+/* ==========================================
+   ECOAGRI - FRONT OFFICE ÉQUIPEMENTS
+========================================== */
+
+.farmer-equipment-page {
+    --fe-green: #287b43;
+    --fe-dark: #183b2b;
+    --fe-muted: #718174;
+    --fe-border: #e5ebe4;
+    --fe-bg: #f5f8f3;
+    display: flex;
+    min-height: 100vh;
+    background: var(--fe-bg);
+    color: #26372c;
+    font-family: "Segoe UI", sans-serif;
 }
 
-.auth-password-field {
-    position: relative;
+.farmer-equipment-page * {
+    box-sizing: border-box;
+}
+
+.farmer-equipment-sidebar {
+    width: 250px;
+    flex: 0 0 250px;
+    min-height: 100vh;
+    padding: 30px 20px;
     display: flex;
+    flex-direction: column;
+    background: var(--fe-dark);
+    color: white;
+}
+
+.farmer-equipment-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    text-decoration: none;
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 48px;
+}
+
+.farmer-equipment-brand-icon {
+    font-size: 27px;
+}
+
+.farmer-equipment-sidebar-label,
+.farmer-equipment-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.farmer-equipment-sidebar-label {
+    color: #9db5a1;
+    margin: 0 0 15px;
+}
+
+.farmer-equipment-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.farmer-equipment-nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    color: #d4e2d6;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background .2s, color .2s;
+}
+
+.farmer-equipment-nav a span {
+    width: 20px;
+    font-size: 18px;
+    text-align: center;
+}
+
+.farmer-equipment-nav a:hover,
+.farmer-equipment-nav a.active {
+    color: white;
+    background: #326c48;
+}
+
+.farmer-equipment-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.farmer-equipment-sidebar-bottom a {
+    color: #c4d4c8;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.farmer-equipment-content {
+    width: min(100%, 1500px);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 38px clamp(20px, 4vw, 55px);
+}
+
+.farmer-equipment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.farmer-equipment-eyebrow {
+    color: var(--fe-green);
+    margin: 0 0 9px;
+}
+
+.farmer-equipment-header h1 {
+    color: var(--fe-dark);
+    font-size: clamp(25px, 3vw, 34px);
+    margin: 0 0 8px;
+    letter-spacing: -.8px;
+}
+
+.farmer-equipment-header p:not(.farmer-equipment-eyebrow) {
+    color: var(--fe-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.farmer-equipment-search {
+    width: min(390px, 40%);
+    min-width: 220px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 15px;
+    border: 1px solid var(--fe-border);
+    border-radius: 12px;
+    background: white;
+    color: var(--fe-muted);
+}
+
+.farmer-equipment-search span {
+    font-size: 23px;
+}
+
+.farmer-equipment-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 12px;
+}
+
+.farmer-equipment-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.farmer-equipment-stat {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 23px;
+    background: white;
+    border: 1px solid var(--fe-border);
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(28, 66, 40, .035);
+}
+
+.farmer-equipment-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: #edf6ed;
+    font-size: 23px;
+}
+
+.farmer-equipment-stat p {
+    color: var(--fe-muted);
+    font-size: 12px;
+    margin: 0 0 5px;
+}
+
+.farmer-equipment-stat strong {
+    color: var(--fe-dark);
+    font-size: 23px;
+}
+
+.farmer-equipment-stat strong small {
+    font-size: 12px;
+}
+
+.farmer-equipment-section {
+    margin-bottom: 25px;
+    padding: 27px;
+    border: 1px solid var(--fe-border);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(28, 66, 40, .035);
+    scroll-margin-top: 25px;
+}
+
+.farmer-equipment-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.farmer-equipment-section-heading h2 {
+    margin: 0 0 7px;
+    color: var(--fe-dark);
+    font-size: 21px;
+}
+
+.farmer-equipment-section-heading p:not(.farmer-equipment-eyebrow) {
+    margin: 0;
+    color: var(--fe-muted);
+    font-size: 13px;
+}
+
+.farmer-equipment-count {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #edf6ed;
+    color: var(--fe-green);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.farmer-equipment-create-form {
+    padding: 22px;
+    margin-bottom: 22px;
+    border: 1px solid #e7eee5;
+    border-radius: 13px;
+    background: #f9fbf8;
+}
+
+.farmer-equipment-create-form h3 {
+    margin: 0 0 18px;
+    color: var(--fe-dark);
+    font-size: 15px;
+}
+
+.farmer-equipment-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.farmer-equipment-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #405345;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.farmer-equipment-form-grid input,
+.farmer-equipment-form-grid select,
+.farmer-equipment-form-grid textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #dfe8dd;
+    border-radius: 9px;
+    outline: none;
+    background: white;
+    color: #26372c;
+    font: inherit;
+    font-weight: 400;
+}
+
+.farmer-equipment-form-grid input:focus,
+.farmer-equipment-form-grid select:focus,
+.farmer-equipment-form-grid textarea:focus {
+    border-color: var(--fe-green);
+    box-shadow: 0 0 0 3px rgba(40, 123, 67, .1);
+}
+
+.farmer-equipment-full-width {
+    grid-column: 1 / -1;
+}
+
+.farmer-equipment-primary-button {
+    padding: 12px 19px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--fe-green);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.farmer-equipment-primary-button:hover {
+    background: #1d6033;
+    transform: translateY(-1px);
+}
+
+.farmer-equipment-primary-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.farmer-equipment-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.farmer-equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.farmer-equipment-table thead th {
+    padding: 13px 12px;
+    background: #f4f8f3;
+    color: #657568;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.farmer-equipment-table tbody tr {
+    border-bottom: 1px solid #edf1eb;
+}
+
+.farmer-equipment-table tbody td {
+    padding: 12px 8px;
+}
+
+.farmer-equipment-table .equipment-record {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.farmer-equipment-table .equipment-edit-form {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.farmer-equipment-page .sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.farmer-equipment-table .equipment-edit-form input,
+.farmer-equipment-table .maintenance-input {
+    min-width: 100px;
+    max-width: 180px;
+    padding: 9px;
+    border: 1px solid #e1e9df;
+    border-radius: 7px;
+    background: white;
+    color: #26372c;
+    font: inherit;
+    font-size: 12px;
+}
+
+.farmer-equipment-table .equipment-edit-form input:first-of-type {
+    min-width: 140px;
+}
+
+.farmer-equipment-table .change-save-button,
+.farmer-equipment-table .equipment-delete-button {
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.farmer-equipment-table .change-save-button {
+    background: #e8f3e8;
+    color: var(--fe-green);
+}
+
+.farmer-equipment-table .change-save-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.farmer-equipment-table .equipment-delete-button {
+    background: #fff0ed;
+    color: #b64c3c;
+}
+
+.farmer-maintenance-record {
+    display: grid !important;
+    grid-template-columns: minmax(100px, 1fr) repeat(4, minmax(90px, 1fr)) auto auto;
     align-items: center;
 }
 
-.auth-password-field input {
-    width: 100%;
-    padding-right: 82px;
+.farmer-maintenance-equipment {
+    color: var(--fe-dark);
+    font-size: 12px;
 }
 
-.auth-card .password-toggle {
-    position: absolute;
-    right: 8px;
+.farmer-maintenance-record form {
+    display: contents;
+}
+
+.farmer-equipment-empty {
+    padding: 35px 15px;
+    border: 1px dashed #dce8d9;
+    border-radius: 12px;
+    background: #fafcf9;
+    text-align: center;
+}
+
+.farmer-equipment-empty > span {
+    font-size: 30px;
+}
+
+.farmer-equipment-empty h3 {
+    margin: 12px 0 6px;
+    color: var(--fe-dark);
+    font-size: 16px;
+}
+
+.farmer-equipment-empty p {
     margin: 0;
-    padding: 5px 8px;
-    border: 0;
-    background: transparent;
-    color: var(--green);
+    color: var(--fe-muted);
+    font-size: 12px;
+}
+
+.farmer-equipment-error {
+    padding: 14px 17px;
+    margin-bottom: 20px;
+    border: 1px solid #f1c8c1;
+    border-radius: 10px;
+    background: #fff3f1;
+    color: #a43e32;
+    font-size: 13px;
+}
+
+.farmer-equipment-footer {
+    padding: 20px 0 5px;
+    color: #879487;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+    .farmer-equipment-sidebar {
+        width: 210px;
+        flex-basis: 210px;
+    }
+
+    .farmer-maintenance-record {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 700px) {
+    .farmer-equipment-page {
+        display: block;
+    }
+
+    .farmer-equipment-sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 15px 18px;
+    }
+
+    .farmer-equipment-brand {
+        margin-bottom: 15px;
+        font-size: 21px;
+    }
+
+    .farmer-equipment-sidebar-label,
+    .farmer-equipment-sidebar-bottom {
+        display: none;
+    }
+
+    .farmer-equipment-nav {
+        flex-direction: row;
+        gap: 7px;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .farmer-equipment-nav a {
+        flex-shrink: 0;
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .farmer-equipment-nav a span {
+        display: none;
+    }
+
+    .farmer-equipment-content {
+        padding: 25px 15px;
+    }
+
+    .farmer-equipment-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .farmer-equipment-search {
+        width: 100%;
+    }
+
+    .farmer-equipment-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .farmer-equipment-stat {
+        padding: 16px;
+    }
+
+    .farmer-equipment-section {
+        padding: 18px 13px;
+    }
+
+    .farmer-equipment-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .farmer-equipment-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .farmer-equipment-full-width {
+        grid-column: auto;
+    }
+
+    .farmer-maintenance-record {
+        grid-template-columns: 1fr 1fr !important;
+    }
+
+    .farmer-equipment-table .equipment-edit-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .farmer-equipment-table .equipment-edit-form input,
+    .farmer-equipment-table .maintenance-input {
+        max-width: none;
+        width: 100%;
+    }
+}
+/* Correction des champs de modification des équipements */
+.farmer-equipment-page .equipment-edit-form label.sr-only {
+    position: static !important;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #657568;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.farmer-equipment-page .equipment-edit-form label.sr-only input {
+    width: 100%;
+}
+/* ==========================================
+   VUE D'ENSEMBLE DES EQUIPEMENTS
+========================================== */
+
+.farmer-equipment-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.farmer-equipment-item {
+    border: 1px solid var(--fe-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    transition: border-color .2s ease;
+}
+
+.farmer-equipment-item[open] {
+    border-color: #9abd9a;
+}
+
+.farmer-equipment-item > summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.farmer-equipment-item > summary::-webkit-details-marker {
+    display: none;
+}
+
+.farmer-equipment-item-icon {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #edf6ed;
+    font-size: 21px;
+}
+
+.farmer-equipment-item-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.farmer-equipment-item-main strong {
+    color: var(--fe-dark);
+    font-size: 14px;
+}
+
+.farmer-equipment-item-main small,
+.farmer-equipment-item-details small {
+    color: var(--fe-muted);
     font-size: 11px;
 }
 
-.auth-password-strength {
-    height: 6px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: #e6ebe2;
+.farmer-equipment-item-state,
+.farmer-equipment-item-count {
+    color: var(--fe-green);
+    background: #edf6ed;
+    border-radius: 20px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
 }
 
-.auth-password-strength-fill {
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    transition: width .2s ease, background-color .2s ease;
+.farmer-equipment-item-count {
+    color: #647568;
+    background: #f3f5f2;
 }
 
-.auth-card .muted.error {
-    color: #b02a37;
+.farmer-equipment-chevron {
+    color: var(--fe-green);
+    font-size: 22px;
+    transition: transform .2s ease;
+}
+
+.farmer-equipment-item[open] .farmer-equipment-chevron {
+    transform: rotate(180deg);
+}
+
+.farmer-equipment-item-details {
+    padding: 20px;
+    border-top: 1px solid var(--fe-border);
+    background: #fbfdfb;
+}
+
+.farmer-equipment-item-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.farmer-equipment-item-info > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.farmer-equipment-item-info strong {
+    color: var(--fe-dark);
+    font-size: 13px;
+}
+
+.farmer-equipment-item-details h4 {
+    margin: 0 0 12px;
+    color: var(--fe-dark);
+    font-size: 14px;
+}
+
+.farmer-equipment-maintenance-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.farmer-equipment-maintenance-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px;
+    border: 1px solid var(--fe-border);
+    border-radius: 9px;
+    background: white;
+}
+
+.farmer-equipment-maintenance-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.farmer-equipment-maintenance-item > div strong {
+    color: var(--fe-dark);
+    font-size: 12px;
+}
+
+.farmer-equipment-maintenance-cost {
+    color: var(--fe-green);
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.farmer-equipment-no-maintenance {
+    margin: 0;
+    padding: 13px;
+    border-radius: 9px;
+    background: #f3f6f2;
+    color: var(--fe-muted);
+    font-size: 12px;
+}
+
+.farmer-equipment-table-search {
+    width: min(390px, 100%);
+    margin: 0 0 17px;
+}
+
+@media (max-width: 760px) {
+    .farmer-equipment-item > summary {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .farmer-equipment-item-main {
+        flex-basis: calc(100% - 65px);
+    }
+
+    .farmer-equipment-item-info {
+        grid-template-columns: 1fr;
+    }
+
+    .farmer-equipment-maintenance-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* MENU COMPTE - FRONT OFFICE */
+
+.site-header .profile-menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.site-header .profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--dark);
+    cursor: pointer;
+}
+
+.site-header .profile-trigger:hover {
+    background: #f1f5ef;
+}
+
+.profile-dropdown-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    color: var(--dark);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.profile-dropdown-link:hover {
+    background: #f1f5ef;
+}
+
+.profile-dropdown-divider {
+    height: 1px;
+    margin: 8px 0;
+    background: #e5e9e1;
+}
+
+.profile-dropdown form {
+    margin: 0;
+}
+
+/* ==========================================
+   ECOAGRI - THEME PRINTANIER AGRICULTEUR
+========================================== */
+
+.farmer-equipment-page {
+    display: block;
+    min-height: 100vh;
+    color: #26372c;
+
+    background:
+        radial-gradient(
+            ellipse at 8% 5%,
+            rgba(172, 211, 155, 0.30),
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 92% 35%,
+            rgba(193, 222, 174, 0.25),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #edf7e9 0%,
+            #e4f1df 35%,
+            #f4f8ed 70%,
+            #e8f3e4 100%
+        );
+
+    background-attachment: fixed;
+}
+
+.farmer-equipment-content {
+    width: min(100%, 1500px);
+    margin: 0 auto;
+    padding: 45px clamp(20px, 5vw, 70px);
+}
+
+.farmer-equipment-header {
+    margin-bottom: 35px;
+}
+
+.farmer-equipment-header h1 {
+    color: #214d31;
+}
+
+.farmer-equipment-eyebrow {
+    color: #43834e;
+}
+
+.farmer-equipment-stat,
+.farmer-equipment-section {
+    box-shadow: 0 5px 22px rgba(47, 91, 54, 0.06);
+}
+
+/* Adaptation mobile */
+@media (max-width: 700px) {
+    .farmer-equipment-content {
+        padding: 28px 15px;
+    }
+}
+/* ==========================================
+   ECOAGRI - TOUCHES DE JAUNE PRINTANIER
+========================================== */
+
+.farmer-equipment-page {
+    background:
+        radial-gradient(
+            ellipse at 88% 8%,
+            rgba(255, 211, 92, 0.34),
+            transparent 27%
+        ),
+        radial-gradient(
+            ellipse at 5% 58%,
+            rgba(255, 226, 145, 0.25),
+            transparent 30%
+        ),
+        radial-gradient(
+            ellipse at 78% 92%,
+            rgba(242, 215, 119, 0.22),
+            transparent 32%
+        ),
+        linear-gradient(
+            135deg,
+            #edf7e9 0%,
+            #e4f1df 35%,
+            #f4f8ed 70%,
+            #e8f3e4 100%
+        );
+
+    background-attachment: fixed;
+}
+
+/* Petites touches ensoleillées sur les statistiques */
+.farmer-equipment-stat-icon {
+    background: #fff4cf;
+    color: #a87919;
+    border-radius: 12px;
 }

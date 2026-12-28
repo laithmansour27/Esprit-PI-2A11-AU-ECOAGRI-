@@ -26,9 +26,7 @@ $tables = [
             note TINYINT NULL,
             date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_prod (id_produit),
-            INDEX idx_user (id_user),
-            CONSTRAINT fk_cp_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE CASCADE,
-            CONSTRAINT fk_cp_user FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+            INDEX idx_user (id_user)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'commandes_produits' => "
@@ -54,10 +52,7 @@ $tables = [
             date_mise_a_jour DATETIME NULL,
             INDEX idx_cp_prod (id_produit),
             INDEX idx_cp_ach (id_acheteur),
-            INDEX idx_cp_vend (id_vendeur),
-            CONSTRAINT fk_cp_order_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE RESTRICT,
-            CONSTRAINT fk_cp_order_buyer FOREIGN KEY (id_acheteur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
-            CONSTRAINT fk_cp_order_seller FOREIGN KEY (id_vendeur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+            INDEX idx_cp_vend (id_vendeur)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'produits_images' => "
@@ -68,8 +63,7 @@ $tables = [
             est_principale TINYINT(1) NOT NULL DEFAULT 0,
             ordre INT NOT NULL DEFAULT 0,
             date_ajout DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_pi_prod (id_produit),
-            CONSTRAINT fk_pi_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE CASCADE
+            INDEX idx_pi_prod (id_produit)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'encheres' => "
@@ -85,9 +79,7 @@ $tables = [
             id_gagnant INT NULL,
             achat_confirme TINYINT(1) NOT NULL DEFAULT 0,
             date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_enc_statut (statut, date_fin),
-            CONSTRAINT fk_enc_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE CASCADE,
-            CONSTRAINT fk_enc_winner FOREIGN KEY (id_gagnant) REFERENCES utilisateurs(id_user) ON DELETE SET NULL
+            INDEX idx_enc_statut (statut, date_fin)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'encheres_offres' => "
@@ -99,10 +91,7 @@ $tables = [
             montant DECIMAL(10,2) NOT NULL,
             date_enchere DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_eo_enchere (id_enchere, montant),
-            INDEX idx_eo_acheteur (id_acheteur),
-            CONSTRAINT fk_eo_auction FOREIGN KEY (id_enchere) REFERENCES encheres(id_enchere) ON DELETE CASCADE,
-            CONSTRAINT fk_eo_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE CASCADE,
-            CONSTRAINT fk_eo_buyer FOREIGN KEY (id_acheteur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+            INDEX idx_eo_acheteur (id_acheteur)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'marketplace_negociations' => "
@@ -119,10 +108,7 @@ $tables = [
             date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_mn_prod (id_produit, statut),
             INDEX idx_mn_ach (id_acheteur),
-            INDEX idx_mn_vend (id_vendeur),
-            CONSTRAINT fk_mn_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE CASCADE,
-            CONSTRAINT fk_mn_buyer FOREIGN KEY (id_acheteur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
-            CONSTRAINT fk_mn_seller FOREIGN KEY (id_vendeur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+            INDEX idx_mn_vend (id_vendeur)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'commandes_historique' => "
@@ -133,9 +119,7 @@ $tables = [
             note VARCHAR(255) NULL,
             id_acteur INT NULL,
             date_evenement DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_ch_cmd (id_commande),
-            CONSTRAINT fk_ch_order FOREIGN KEY (id_commande) REFERENCES commandes_produits(id_commande) ON DELETE CASCADE,
-            CONSTRAINT fk_ch_actor FOREIGN KEY (id_acteur) REFERENCES utilisateurs(id_user) ON DELETE SET NULL
+            INDEX idx_ch_cmd (id_commande)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'marketplace_categories' => "
@@ -173,10 +157,7 @@ $tables = [
             commentaire TEXT NULL,
             date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_av_vendeur (id_vendeur),
-            INDEX idx_av_acheteur (id_acheteur),
-            CONSTRAINT fk_av_seller FOREIGN KEY (id_vendeur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
-            CONSTRAINT fk_av_buyer FOREIGN KEY (id_acheteur) REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
-            CONSTRAINT fk_av_order FOREIGN KEY (id_commande) REFERENCES commandes_produits(id_commande) ON DELETE CASCADE
+            INDEX idx_av_acheteur (id_acheteur)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'favoris_produits' => "
@@ -187,9 +168,7 @@ $tables = [
             date_ajout DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             UNIQUE KEY uq_fav_user_prod (id_user, id_produit),
             INDEX idx_fp_user (id_user),
-            INDEX idx_fp_prod (id_produit),
-            CONSTRAINT fk_fp_user FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
-            CONSTRAINT fk_fp_product FOREIGN KEY (id_produit) REFERENCES produits(id_produit) ON DELETE CASCADE
+            INDEX idx_fp_prod (id_produit)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
     'notifications' => "
@@ -202,8 +181,7 @@ $tables = [
             lien VARCHAR(255) NOT NULL DEFAULT '/marketplace',
             est_lu TINYINT(1) NOT NULL DEFAULT 0,
             date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_notif_user (id_user, est_lu, date_creation),
-            CONSTRAINT fk_notif_user FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+            INDEX idx_notif_user (id_user, est_lu, date_creation)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ",
 ];
@@ -211,65 +189,6 @@ $tables = [
 foreach ($tables as $name => $ddl) {
     $pdo->exec($ddl);
     echo " - Table {$name} OK\n";
-}
-
-// Existing Marketplace tables are upgraded with the same relationships as fresh installs.
-$foreignKeyMigrations = [
-    ['commentaires_produits', 'fk_cp_product', 'id_produit', 'produits', 'id_produit', 'CASCADE'],
-    ['commentaires_produits', 'fk_cp_user', 'id_user', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['commandes_produits', 'fk_cp_order_product', 'id_produit', 'produits', 'id_produit', 'RESTRICT'],
-    ['commandes_produits', 'fk_cp_order_buyer', 'id_acheteur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['commandes_produits', 'fk_cp_order_seller', 'id_vendeur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['produits_images', 'fk_pi_product', 'id_produit', 'produits', 'id_produit', 'CASCADE'],
-    ['encheres', 'fk_enc_product', 'id_produit', 'produits', 'id_produit', 'CASCADE'],
-    ['encheres', 'fk_enc_winner', 'id_gagnant', 'utilisateurs', 'id_user', 'SET NULL'],
-    ['encheres_offres', 'fk_eo_auction', 'id_enchere', 'encheres', 'id_enchere', 'CASCADE'],
-    ['encheres_offres', 'fk_eo_product', 'id_produit', 'produits', 'id_produit', 'CASCADE'],
-    ['encheres_offres', 'fk_eo_buyer', 'id_acheteur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['marketplace_negociations', 'fk_mn_product', 'id_produit', 'produits', 'id_produit', 'CASCADE'],
-    ['marketplace_negociations', 'fk_mn_buyer', 'id_acheteur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['marketplace_negociations', 'fk_mn_seller', 'id_vendeur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['commandes_historique', 'fk_ch_order', 'id_commande', 'commandes_produits', 'id_commande', 'CASCADE'],
-    ['commandes_historique', 'fk_ch_actor', 'id_acteur', 'utilisateurs', 'id_user', 'SET NULL'],
-    ['avis_vendeurs', 'fk_av_seller', 'id_vendeur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['avis_vendeurs', 'fk_av_buyer', 'id_acheteur', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['avis_vendeurs', 'fk_av_order', 'id_commande', 'commandes_produits', 'id_commande', 'CASCADE'],
-    ['favoris_produits', 'fk_fp_user', 'id_user', 'utilisateurs', 'id_user', 'CASCADE'],
-    ['favoris_produits', 'fk_fp_product', 'id_produit', 'produits', 'id_produit', 'CASCADE'],
-    ['notifications', 'fk_notif_user', 'id_user', 'utilisateurs', 'id_user', 'CASCADE'],
-];
-$foreignKeyCheck = $pdo->prepare(
-    'SELECT DELETE_RULE FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS
-     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ?'
-);
-
-foreach ($foreignKeyMigrations as [$table, $constraint, $column, $parent, $parentColumn, $onDelete]) {
-    $foreignKeyCheck->execute([$table, $constraint]);
-    $currentDeleteRule = $foreignKeyCheck->fetchColumn();
-    if ($currentDeleteRule !== false && strtoupper((string)$currentDeleteRule) === $onDelete) {
-        continue;
-    }
-    if ($currentDeleteRule !== false) {
-        $pdo->exec("ALTER TABLE `{$table}` DROP FOREIGN KEY `{$constraint}`");
-    }
-
-    $orphanSql = "SELECT COUNT(*) FROM `{$table}` child
-                  LEFT JOIN `{$parent}` parent
-                    ON parent.`{$parentColumn}` = child.`{$column}`
-                  WHERE child.`{$column}` IS NOT NULL
-                    AND parent.`{$parentColumn}` IS NULL";
-    if ((int) $pdo->query($orphanSql)->fetchColumn() > 0) {
-        throw new RuntimeException(
-            "Cannot add {$constraint}: existing {$table}.{$column} values have no matching {$parent}.{$parentColumn}."
-        );
-    }
-
-    $pdo->exec(
-        "ALTER TABLE `{$table}` ADD CONSTRAINT `{$constraint}`
-         FOREIGN KEY (`{$column}`) REFERENCES `{$parent}` (`{$parentColumn}`)
-         ON DELETE {$onDelete}"
-    );
-    echo " - Added relation {$table}.{$column} -> {$parent}.{$parentColumn}\n";
 }
 
 // 2. Additive columns for base schema compatibility
@@ -338,7 +257,6 @@ $pdo->exec(
     "INSERT IGNORE INTO roles (nom_role, description) VALUES
     ('agriculteur', 'Publie et gère ses annonces sur la Marketplace agricole'),
     ('administrateur', 'Gère les utilisateurs et les rôles, valide les produits, supervise la plateforme'),
-    ('conseiller', 'Publie des conseils et alertes agricoles et consulte les données de la plateforme'),
     ('acheteur', 'Consulte la marketplace, recherche et commande des produits agricoles')"
 );
 
@@ -352,9 +270,7 @@ if ($seedDemo) {
 
     $demoAccounts = [
         ['Mohamed Ben Ali', 'agriculteur@ecoagri.tn', '+216 98 450 120', $roleIds['agriculteur'] ?? 1],
-        ['Nour Ben Ali', 'agriculteur2@ecoagri.tn', '+216 98 450 121', $roleIds['agriculteur'] ?? 1],
         ['Sonia Trabelsi', 'acheteur@ecoagri.tn', '+216 20 889 110', $roleIds['acheteur'] ?? 4],
-        ['Rim Haddad', 'conseiller@ecoagri.tn', '+216 71 200 301', $roleIds['conseiller'] ?? 2],
         ['Karim Mansour', 'admin@ecoagri.tn', '+216 71 200 300', $roleIds['administrateur'] ?? 3],
     ];
 
@@ -712,11 +628,6 @@ if ($seedDemo && $productCount < 4) {
         }
     }
     echo " - Seeded multi-category marketplace showcase products\n";
-}
-
-if ($seedDemo) {
-    $seedModuleData = require __DIR__ . '/seeds/modules-demo.php';
-    $seedModuleData($pdo);
 }
 
 echo "ECOAGRI migration completed.\n";

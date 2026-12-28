@@ -56,7 +56,7 @@ function formReponse(int $idp, int $idParent, string $retour, string $idChamp, ?
 }
 
 
-function afficherReponse(array $r, array $enfants, ?array $user, AimeC $ac, int $idp, string $retour, bool $enfant = false, int $idRacine = 0, string $deleteUrl = '/conseils/supprimer'): void
+function afficherReponse(array $r, array $enfants, ?array $user, AimeC $ac, int $idp, string $retour, bool $enfant = false, int $idRacine = 0): void
 {
     $idr = (int) $r['id_reponse'];
     $racine = $enfant ? $idRacine : $idr;
@@ -79,7 +79,7 @@ function afficherReponse(array $r, array $enfants, ?array $user, AimeC $ac, int 
                 <?php } ?>
                 <span><?= tempsEcoule($r['date_reponse']); ?></span>
                 <?php if ($proprio) { ?>
-                    <form method="post" action="<?= e(url($deleteUrl)) ?>" onsubmit="return confirm('Supprimer cette réponse ?')">
+                    <form method="post" action="<?= e(url('/conseils/supprimer')) ?>" onsubmit="return confirm('Supprimer cette réponse ?')">
                         <?= csrfField() ?>
                         <input type="hidden" name="type" value="reponse">
                         <input type="hidden" name="id" value="<?= $idr; ?>">
@@ -90,7 +90,7 @@ function afficherReponse(array $r, array $enfants, ?array $user, AimeC $ac, int 
 
             <?php if (!$enfant) { ?>
                 <?php foreach (array_reverse($enfants[$idr] ?? []) as $e) {
-                    afficherReponse($e, [], $user, $ac, $idp, $retour, true, $idr, $deleteUrl);
+                    afficherReponse($e, [], $user, $ac, $idp, $retour, true, $idr);
                 } ?>
                 <?php if ($user) { formReponse($idp, $idr, $retour, '', $user, 'rf-' . $idr, true); } ?>
             <?php } ?>
@@ -100,12 +100,10 @@ function afficherReponse(array $r, array $enfants, ?array $user, AimeC $ac, int 
 }
 
 
-function afficherPublication(array $p, array $reponses, ?array $user, AimeC $ac, bool $toutVoir = false, bool $backOffice = false): void
+function afficherPublication(array $p, array $reponses, ?array $user, AimeC $ac, bool $toutVoir = false): void
 {
     $idp = (int) $p['id_publication'];
     $retour = $toutVoir ? 'detail' : 'conseils';
-    $deleteUrl = $backOffice ? '/espace/conseils/fil/supprimer' : '/conseils/supprimer';
-    $editUrl = $backOffice ? '/espace/conseils/fil/modifier' : '/conseils/modifier';
     $infos = $ac->infos('publication', $idp, $user ? $user['id_user'] : 0);
     $proprio = $user && (int) $p['id_user'] === $user['id_user'];
 
@@ -149,8 +147,8 @@ function afficherPublication(array $p, array $reponses, ?array $user, AimeC $ac,
 
         <?php if ($proprio) { ?>
             <div class="fb-owner">
-                <a class="fb-link-btn" href="<?= e(url($editUrl)) ?>?id=<?= $idp; ?>">Modifier</a>
-                <form method="post" action="<?= e(url($deleteUrl)) ?>" onsubmit="return confirm('Supprimer cette publication ?')">
+                <a class="fb-link-btn" href="<?= e(url('/conseils/modifier')) ?>?id=<?= $idp; ?>">Modifier</a>
+                <form method="post" action="<?= e(url('/conseils/supprimer')) ?>" onsubmit="return confirm('Supprimer cette publication ?')">
                     <?= csrfField() ?>
                     <input type="hidden" name="type" value="publication">
                     <input type="hidden" name="id" value="<?= $idp; ?>">
@@ -183,7 +181,7 @@ function afficherPublication(array $p, array $reponses, ?array $user, AimeC $ac,
             <?php } ?>
 
             <?php foreach (array_reverse($visibles) as $r) {
-                afficherReponse($r, $enfants, $user, $ac, $idp, $retour, false, 0, $deleteUrl);
+                afficherReponse($r, $enfants, $user, $ac, $idp, $retour);
             } ?>
 
             <?php formReponse($idp, 0, $retour, 'champ-' . $idp, $user); ?>

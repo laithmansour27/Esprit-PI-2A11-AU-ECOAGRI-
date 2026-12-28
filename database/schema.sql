@@ -19,9 +19,8 @@ CREATE TABLE utilisateurs (
   id_user       INT AUTO_INCREMENT PRIMARY KEY,
   nom           VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL UNIQUE,
-  mot_de_passe  VARCHAR(255) NOT NULL,          -- Normally password_hash(); plaintext override is local-demo only.
+  mot_de_passe  VARCHAR(255) NOT NULL,          -- password_hash(), never plain text
   telephone     VARCHAR(30),
-  gouvernorat   VARCHAR(80),
   id_role       INT NOT NULL,
   date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_role) REFERENCES roles(id_role)

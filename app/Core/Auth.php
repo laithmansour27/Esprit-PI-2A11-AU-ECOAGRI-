@@ -49,7 +49,7 @@ class Auth
         if (!in_array($user['nom_role'] ?? '', $allowed, true)) {
             http_response_code(403);
             Session::flash('error', 'Accès refusé. Vous ne disposez pas des privilèges nécessaires pour accéder à cette section.');
-            redirect('/');
+            redirect('/marketplace');
         }
         return $user;
     }

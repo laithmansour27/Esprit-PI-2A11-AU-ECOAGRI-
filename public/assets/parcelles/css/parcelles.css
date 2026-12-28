@@ -257,20 +257,7 @@
 .parcelles-dialog h2 { margin: 0 0 1.2rem; font-size: 1.25rem; color: #1e3a1e; display: flex; gap: .5rem; align-items: center; }
 .parcelles-dialog h2 i { color: #4c8b4c; }
 .parcelles-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: .5rem; }
-.parcelles-dialog .dialog-actions .btn-primary {
-  width: auto;
-  margin-top: 0;
-  padding: .7rem 1.3rem;
-  background: #2e6b2e;
-  color: #fff;
-  border: none;
-  border-radius: 1rem;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background .2s;
-}
-.parcelles-dialog .dialog-actions .btn-primary:hover:not(:disabled) { background: #1f4f1f; }
+.parcelles-dialog .dialog-actions .btn-primary { width: auto; margin-top: 0; padding: .7rem 1.3rem; }
 
 /* Notifications */
 .parcelles-toast {

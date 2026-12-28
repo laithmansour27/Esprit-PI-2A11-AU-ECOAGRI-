@@ -60,7 +60,6 @@
   const emptyEl = document.getElementById('emptyAuctions');
   const activeCountEl = document.getElementById('activeCount');
   const currentUserId = String((window.DECHETS_CONFIG || {}).userId || '');
-  const isAdmin = Boolean((window.DECHETS_CONFIG || {}).isAdmin);
   const wasteSelect = document.getElementById('aWasteId');
 
   function renderWasteOptions() {
@@ -72,25 +71,15 @@
       const option = document.createElement('option');
       option.value = waste.id;
       option.textContent = `${waste.type} — ${Number(waste.quantite).toLocaleString('fr-FR')} kg` +
-        (waste.farmer ? ` · ${waste.farmer}` : '') +
         (listedWasteIds.has(String(waste.id)) ? ' — déjà aux enchères' : '');
-      const canCreateAuction = isAdmin || String(waste.farmerId) === currentUserId;
-      option.disabled = listedWasteIds.has(String(waste.id)) || !canCreateAuction;
+      option.disabled = listedWasteIds.has(String(waste.id));
       wasteSelect.appendChild(option);
     });
 
-    if (wasteItems.some(waste =>
-      String(waste.id) === selected &&
-      (isAdmin || String(waste.farmerId) === currentUserId) &&
-      !listedWasteIds.has(String(waste.id))
-    )) {
+    if (wasteItems.some(waste => String(waste.id) === selected)) {
       wasteSelect.value = selected;
-    } else {
-      wasteSelect.value = '';
     }
-    wasteSelect.disabled = wasteItems.every(waste =>
-      listedWasteIds.has(String(waste.id)) || (!isAdmin && String(waste.farmerId) !== currentUserId)
-    );
+    wasteSelect.disabled = wasteItems.every(waste => listedWasteIds.has(String(waste.id)));
   }
 
   function render() {
@@ -104,7 +93,7 @@
 
     if (sorted.length === 0) {
       auctionListEl.innerHTML = '';
-      emptyEl.style.display = 'flex';
+      emptyEl.style.display = 'block';
       renderWasteOptions();
       return;
     }
@@ -117,7 +106,6 @@
       const isUrgent = !isEnded && remaining < 5 * 60 * 1000;
       const hasBid = a.bids.length > 0;
       const isOwner = String(a.userId) === currentUserId;
-      const canManage = isAdmin || isOwner;
       const lastBid = hasBid ? a.bids[a.bids.length - 1] : null;
       const currentPrice = hasBid ? lastBid.amount : a.startPrice;
       const bidHistory = hasBid
@@ -166,9 +154,7 @@
             ? `<div class="winner-banner"><i class="fas fa-trophy"></i> Gagnant : <strong>${escapeHtml(lastBid.bidder)}</strong> — ${formatPrice(lastBid.amount)} DT</div>`
             : isEnded && !hasBid
               ? `<div class="no-winner-banner"><i class="fas fa-info-circle"></i> Aucune offre, enchère non attribuée</div>`
-              : isAdmin
-                ? '<p class="current-bidder">Consultation administrateur : seuls les agriculteurs peuvent enchérir.</p>'
-                : isOwner
+              : isOwner
                 ? '<p class="current-bidder">Vous ne pouvez pas enchérir sur votre propre lot.</p>'
                 : `<form class="bid-form" data-id="${a.id}">
                    <input type="number" min="${currentPrice + 1}" step="1" placeholder="Offre min ${currentPrice + 1} DT" required>
@@ -176,7 +162,7 @@
                  </form>`
           }
 
-          ${canManage ? `<div class="card-actions">
+          ${isOwner ? `<div class="card-actions">
             <button class="btn-delete-auction" data-id="${a.id}" title="Supprimer l'enchère">
               <i class="fas fa-trash-alt"></i> Supprimer
             </button>

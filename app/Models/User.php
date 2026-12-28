@@ -11,7 +11,6 @@ class User
     private ?int $id_role;
     private ?string $nom_role;
     private ?string $date_creation;
-    private ?string $gouvernorat;
 
     public function __construct(
         ?int $id_user = null,
@@ -21,8 +20,7 @@ class User
         ?string $telephone = null,
         ?int $id_role = null,
         ?string $nom_role = null,
-        ?string $date_creation = null,
-        ?string $gouvernorat = null
+        ?string $date_creation = null
     ) {
         $this->id_user = $id_user;
         $this->nom = $nom;
@@ -32,7 +30,6 @@ class User
         $this->id_role = $id_role;
         $this->nom_role = $nom_role;
         $this->date_creation = $date_creation;
-        $this->gouvernorat = $gouvernorat;
     }
 
     public function getIdUser(): ?int
@@ -83,16 +80,6 @@ class User
     public function setTelephone(?string $telephone): void
     {
         $this->telephone = $telephone;
-    }
-
-    public function getGouvernorat(): ?string
-    {
-        return $this->gouvernorat;
-    }
-
-    public function setGouvernorat(?string $gouvernorat): void
-    {
-        $this->gouvernorat = $gouvernorat;
     }
 
     public function getIdRole(): ?int

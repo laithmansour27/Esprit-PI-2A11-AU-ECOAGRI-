@@ -245,7 +245,7 @@ class ParcelleController extends ParcelleBaseController
             }
         }
 
-        $this->render('parcelles/overview', array(
+        $this->render('parcelles/index', array(
             'title' => 'Parcelles & cultures',
             'currentPage' => 'parcelles',
             'extraCss' => array(parcelles_asset('parcelles/css/front.css')),
