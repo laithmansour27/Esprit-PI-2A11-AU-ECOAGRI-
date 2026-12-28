@@ -1,0 +1,274 @@
+/* ECOAGRI - Back Office
+ * Reprend la charte du Front Office (variables de shared/style.css : --green, --green-soft, --dark,
+ * --bg, --line, --muted, --shadow) et les mêmes composants (sidebar, cartes KPI, panneaux, tableaux).
+ */
+
+/* ---------- Sidebar ---------- */
+.admin-sidebar .nav-list a { gap: .65rem; }
+.admin-sidebar .nav-list a i { width: 1.1rem; text-align: center; font-size: .9rem; opacity: .85; }
+.admin-sidebar-bottom { margin-top: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.admin-back-link {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .68rem .8rem;
+  border: 1px solid #cee3d0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--green-dark);
+  font-size: .88rem;
+  font-weight: 700;
+  transition: background .2s ease, transform .2s ease;
+}
+.admin-back-link:hover { background: var(--green-soft); transform: translateX(3px); }
+
+/* ---------- Titre de page ---------- */
+.admin-view { padding-bottom: 2.5rem; }
+.admin-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.6rem;
+}
+.admin-page-head h1 { font-size: clamp(1.8rem, 3vw, 2.35rem); margin-bottom: .35rem; }
+.admin-page-head .intro { margin: 0; }
+.admin-page-head .eyebrow { margin-bottom: .5rem; }
+
+/* ---------- Indicateurs (même style que la Vue d'ensemble du Front Office) ---------- */
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+.admin-kpi {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(32, 55, 42, .025);
+  color: inherit;
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+a.admin-kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #9fbea6; }
+.admin-kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  background: var(--green-soft);
+  color: var(--green);
+}
+.admin-kpi p { margin: 0 0 .15rem; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.admin-kpi strong { display: block; font-size: 1.75rem; line-height: 1.1; color: var(--dark); }
+.admin-kpi small { display: block; color: var(--muted); font-size: .8rem; margin-top: .2rem; }
+
+/* Couleurs par gestion (identiques aux icônes des modules du Front Office) */
+.tone-parcelles  { background: #d1e7dd !important; color: #0f5132 !important; }
+.tone-irrigation { background: #cfe2ff !important; color: #084298 !important; }
+.tone-equipements{ background: #e2e3e5 !important; color: #41464b !important; }
+.tone-dechets    { background: #f8d7da !important; color: #842029 !important; }
+.tone-market     { background: #fff3cd !important; color: #856404 !important; }
+.tone-conseils   { background: #f0f7ea !important; color: #2e6b2e !important; }
+.tone-users      { background: #ece4f6 !important; color: #5b3a8c !important; }
+
+/* ---------- Panneaux ---------- */
+.admin-panel { padding: clamp(1rem, 2vw, 1.4rem); margin-bottom: 1.5rem; }
+.admin-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.admin-panel-head h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0;
+  font-size: 1.12rem;
+}
+.admin-panel-head h2 i { color: var(--green); }
+.admin-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7rem;
+  padding: 0 .45rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.admin-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.admin-grid-2 > .admin-panel { margin-bottom: 0; }
+.admin-grid-2 + .admin-panel, .admin-panel + .admin-grid-2 { margin-top: 1.5rem; }
+
+/* ---------- Recherche et filtres ---------- */
+.admin-tools { display: flex; gap: .6rem; flex-wrap: wrap; }
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0 .8rem;
+  min-height: 42px;
+  border: 1px solid #d5dfd3;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.admin-search:focus-within { border-color: #78a582; box-shadow: 0 0 0 4px rgba(47, 112, 72, .1); }
+.admin-search input { border: 0; outline: none; font: inherit; font-size: .9rem; min-width: 230px; background: transparent; color: var(--dark); }
+.admin-filter select {
+  min-height: 42px;
+  padding: 0 .8rem;
+  border: 1px solid #d5dfd3;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: .88rem;
+  color: var(--dark);
+  cursor: pointer;
+}
+.admin-filter select:focus { outline: none; border-color: #78a582; box-shadow: 0 0 0 4px rgba(47, 112, 72, .1); }
+
+/* ---------- Tableaux (complète .table de shared/style.css) ---------- */
+.admin-view .table td { white-space: normal; }
+.admin-view .table td.num, .admin-view .table th.num { text-align: right; white-space: nowrap; }
+.admin-view .table td.nowrap { white-space: nowrap; }
+.admin-view .table td strong { color: var(--dark); }
+.cell-sub { display: block; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.row-actions { display: flex; gap: .3rem; justify-content: flex-end; white-space: nowrap; }
+.admin-empty { margin: 0; padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: .92rem; }
+.admin-empty i { display: block; font-size: 1.8rem; margin-bottom: .5rem; color: #a6c4a6; }
+
+/* ---------- Badges de statut ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .22rem .6rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badge--success { background: #edf6ec; color: #285d3b; border-color: #d5e8d2; }
+.badge--warning { background: #fff6dd; color: #7a5a00; border-color: #f3e2ab; }
+.badge--danger  { background: #fff0ec; color: #8d3f32; border-color: #f1d2c8; }
+.badge--info    { background: #e9f2fb; color: #1d5a8a; border-color: #cfe2f5; }
+.badge--neutral { background: #f0f2ef; color: #5c665c; border-color: #e1e8df; }
+
+/* ---------- Boutons d'action ---------- */
+.admin-action {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  font-size: .85rem;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.admin-action:hover { transform: translateY(-1px); }
+.admin-action:disabled { opacity: .5; cursor: wait; }
+.admin-action--danger { color: #b43e3e; }
+.admin-action--danger:hover { background: #c94b4b; border-color: #c94b4b; color: #fff; }
+.admin-action--success { color: var(--green); }
+.admin-action--success:hover { background: var(--green); border-color: var(--green); color: #fff; }
+.admin-action--neutral { color: #536258; }
+.admin-action--neutral:hover { background: var(--green-soft); border-color: #cbd9c9; color: var(--green-dark); }
+
+/* ---------- Vue d'ensemble : à traiter ---------- */
+.admin-todo { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.admin-todo a {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: .9rem;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.admin-todo a:hover { border-color: #9fbea6; background: #f9fbf8; transform: translateX(3px); }
+.admin-todo .todo-count {
+  min-width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.admin-todo .todo-count.badge--success, .admin-todo .todo-count.badge--warning,
+.admin-todo .todo-count.badge--danger, .admin-todo .todo-count.badge--info { border-radius: 10px; font-size: 1rem; }
+.admin-todo .todo-arrow { margin-left: auto; color: var(--muted); }
+.admin-todo li.is-done a { opacity: .55; }
+.admin-allgood { display: flex; align-items: center; gap: .6rem; color: #285d3b; font-weight: 600; margin: 0; }
+
+/* Répartition des rôles */
+.role-bars { display: grid; gap: .75rem; }
+.role-bar-label { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 600; margin-bottom: .25rem; }
+.role-bar-label span:last-child { color: var(--muted); font-weight: 500; }
+.role-bar-track { height: .55rem; background: #eef2ec; border-radius: 999px; overflow: hidden; }
+.role-bar-fill { height: 100%; border-radius: 999px; }
+
+/* ---------- Notifications ---------- */
+.admin-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 5000;
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  max-width: 420px;
+  padding: .9rem 1.2rem;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(32, 55, 42, .25);
+  animation: rise-in .3s both;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.admin-toast.is-error { background: #b43e3e; }
+.admin-toast.is-leaving { opacity: 0; transform: translateY(10px); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 1000px) {
+  .admin-grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .admin-sidebar-bottom { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .admin-search input { min-width: 0; width: 100%; }
+  .admin-tools, .admin-search, .admin-filter, .admin-filter select { width: 100%; }
+}

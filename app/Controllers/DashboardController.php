@@ -19,13 +19,18 @@ class DashboardController extends GeneralController
             $error = 'Les données sont temporairement indisponibles. Vérifiez MySQL et la configuration.';
         }
 
-        $this->render(
-            'dashboard/index',
-            compact('user', 'modules', 'counts', 'error') + [
-                'title' => 'Vue d’ensemble',
-                'currentPage' => 'dashboard',
-            ],
-            'private'
+            $area = ($user['nom_role'] ?? '') === 'agriculteur'
+                ? 'front'
+                : 'private';
+
+            $this->render(
+                'dashboard/index',
+                compact('user', 'modules', 'counts', 'error') + [
+                    'title' => 'Vue d’ensemble',
+                    'currentPage' => 'dashboard',
+                ],
+                $area
+
         );
     }
 
@@ -36,7 +41,46 @@ class DashboardController extends GeneralController
 
         $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
 
+        // Le module Équipements possède sa propre page de gestion.
+        if ($key === 'equipements' && isset($modules['equipements'])) {
+            redirect('/espace/equipements');
+        }
+
+        if ($key === 'irrigation' && isset($modules['irrigation'])) {
+            redirect('/espace/irrigation');
+        }
+
+        // Le module Conseils & alertes a ses propres pages (voir ConseilController).
+        if ($key === 'conseils' && isset($modules['conseils'])) {
+            redirect(
+                in_array($user['nom_role'] ?? '', ['conseiller', 'administrateur'], true)
+                    ? '/espace/conseils'
+                    : '/conseils'
+            );
+        }
+
+        // Le module Parcelles & cultures a ses propres pages ; le conseiller garde la consultation.
+        if ($key === 'parcelles' && in_array($user['nom_role'] ?? '', ['agriculteur', 'administrateur'], true)) {
+            redirect('/espace/parcelles');
+        }
+
+        if ($key === 'dechets' && isset($modules['dechets'])) {
+            redirect('/espace/dechets');
+        }
+
+        if ($key === 'marketplace' && isset($modules['marketplace'])) {
+            redirect('/marketplace');
+        }
+
         if (!isset($modules[$key])) {
+            if (($user['nom_role'] ?? '') === 'agriculteur') {
+                GeneralController::flash(
+                    'error',
+                    'Ce module n’est pas accessible avec votre compte.'
+                );
+
+                redirect('/espace/dashboard');
+            }
             http_response_code(403);
 
             $this->render(
@@ -98,8 +142,9 @@ class DashboardController extends GeneralController
                  JOIN exploitations e
                     ON e.id_exploitation = p.id_exploitation
                  LEFT JOIN types_sol t
-                    ON t.id_type_sol = p.id_type_sol'
-                    . ($isFarmer ? ' WHERE e.id_agriculteur = ?' : ''),
+                    ON t.id_type_sol = p.id_type_sol
+                 WHERE p.date_suppression IS NULL'
+                    . ($isFarmer ? ' AND e.id_agriculteur = ?' : ''),
                 $isFarmer ? [$user['id_user']] : [],
             ],
 
@@ -170,24 +215,26 @@ class DashboardController extends GeneralController
                 'SELECT
                     type AS Type,
                     quantite_kg AS `Quantité (kg)`,
-                    localisation AS Localisation
+                    localisation AS Localisation,
+                    date_enregistrement AS Date,
+                    statut AS Statut
                  FROM dechets
-                 WHERE id_agriculteur = ?',
+                 WHERE id_agriculteur = ?
+                 ORDER BY id_dechet DESC',
                 [$user['id_user']],
             ],
 
-            'conseils' => [
+                       'conseils' => [
                 'SELECT
-                    p.titre AS Titre,
-                    p.type AS Type,
-                    c.nom AS Catégorie,
-                    p.region AS Région,
-                    p.niveau AS Niveau,
-                    p.contenu AS Contenu
-                 FROM publications p
-                 JOIN categories_info c
-                    ON c.id_categorie = p.id_categorie
-                 ORDER BY p.date_publication DESC',
+                    titre AS Titre,
+                    type AS Type,
+                    region AS Région,
+                    niveau AS Niveau,
+                    auteur AS Auteur,
+                    contenu AS Contenu
+                 FROM publication
+                 WHERE etat = \'publie\' AND statut = \'approuve\'
+                 ORDER BY date_publication DESC, id_publication DESC',
                 [],
             ],
 

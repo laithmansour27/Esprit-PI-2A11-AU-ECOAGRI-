@@ -1,6 +1,6 @@
 
     <?php
-    $isAdmin = $isAdmin ?? false;
+    $isAdmin = true;
     ?>
 
     <div class="eyebrow">

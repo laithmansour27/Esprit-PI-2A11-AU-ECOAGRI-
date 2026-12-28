@@ -56,6 +56,10 @@ CREATE TABLE parcelles (
   localisation    VARCHAR(150),
   id_exploitation INT NOT NULL,
   id_type_sol     INT NULL,
+  nom_agriculteur  VARCHAR(100) NULL,            -- exploitant affiché (module Parcelles & cultures)
+  photo            VARCHAR(255) NULL,            -- chemin relatif à public/
+  date_suppression DATETIME NULL,                -- suppression logique : NULL = parcelle active
+  INDEX idx_parcelles_suppression (date_suppression),
   FOREIGN KEY (id_exploitation) REFERENCES exploitations(id_exploitation) ON DELETE CASCADE,
   FOREIGN KEY (id_type_sol)     REFERENCES types_sol(id_type_sol) ON DELETE SET NULL
 ) ENGINE=InnoDB;
@@ -158,11 +162,14 @@ CREATE TABLE commandes (
 -- ===== Module 5: Déchets agricoles =====
 -- Déchet 1-N Offre [deck]
 CREATE TABLE dechets (
-  id_dechet      INT AUTO_INCREMENT PRIMARY KEY,
-  type           VARCHAR(60) NOT NULL,
-  quantite_kg    DECIMAL(10,2) NOT NULL,
-  localisation   VARCHAR(150),
-  id_agriculteur INT NOT NULL,
+  id_dechet          INT AUTO_INCREMENT PRIMARY KEY,
+  type               VARCHAR(60) NOT NULL,
+  quantite_kg        DECIMAL(10,2) NOT NULL,
+  localisation       VARCHAR(150),
+  date_enregistrement DATE NULL,
+  statut             VARCHAR(40) NOT NULL DEFAULT 'En attente',
+  id_agriculteur     INT NOT NULL,
+  INDEX idx_dechets_agriculteur (id_agriculteur),
   FOREIGN KEY (id_agriculteur) REFERENCES agriculteurs(id_user)
 ) ENGINE=InnoDB;
 
@@ -177,30 +184,118 @@ CREATE TABLE offres (
   FOREIGN KEY (id_dechet)   REFERENCES dechets(id_dechet) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE types_dechets (
+  id_type_dechet INT AUTO_INCREMENT PRIMARY KEY,
+  nom            VARCHAR(60) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE entreprises_traitement (
+  id_entreprise INT AUTO_INCREMENT PRIMARY KEY,
+  nom           VARCHAR(150) NOT NULL,
+  specialites   VARCHAR(255) NOT NULL,
+  region        VARCHAR(150),
+  telephone     VARCHAR(30),
+  email         VARCHAR(150),
+  adresse       VARCHAR(255),
+  actif         TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE suivis_dechets (
+  id_suivi             INT AUTO_INCREMENT PRIMARY KEY,
+  id_dechet            INT NOT NULL UNIQUE,
+  id_entreprise        INT NULL,
+  filiere              VARCHAR(60) NOT NULL,
+  responsable_id_user  INT NULL,
+  date_limite          DATE NOT NULL,
+  lieu_stockage        VARCHAR(255),
+  organisme_traitement VARCHAR(150),
+  statut               VARCHAR(30) NOT NULL DEFAULT 'Planifié',
+  date_collecte        DATE NULL,
+  FOREIGN KEY (id_dechet)           REFERENCES dechets(id_dechet) ON DELETE CASCADE,
+  FOREIGN KEY (id_entreprise)       REFERENCES entreprises_traitement(id_entreprise) ON DELETE SET NULL,
+  FOREIGN KEY (responsable_id_user) REFERENCES utilisateurs(id_user) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE encheres_dechets (
+  id_enchere      INT AUTO_INCREMENT PRIMARY KEY,
+  id_dechet       INT NOT NULL UNIQUE,
+  prix_depart     DECIMAL(10,2) NOT NULL,
+  vendeur         VARCHAR(100) NOT NULL,
+  start_ms        BIGINT UNSIGNED NOT NULL,
+  end_ms          BIGINT UNSIGNED NOT NULL,
+  statut          ENUM('active','ended') NOT NULL DEFAULT 'active',
+  id_agriculteur  INT NOT NULL,
+  INDEX idx_encheres_dechets_fin (end_ms),
+  FOREIGN KEY (id_dechet) REFERENCES dechets(id_dechet) ON DELETE CASCADE,
+  FOREIGN KEY (id_agriculteur) REFERENCES agriculteurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE offres_encheres_dechets (
+  id_offre       INT AUTO_INCREMENT PRIMARY KEY,
+  id_enchere     INT NOT NULL,
+  montant        DECIMAL(10,2) NOT NULL,
+  time_ms        BIGINT UNSIGNED NOT NULL,
+  id_agriculteur INT NOT NULL,
+  INDEX idx_offres_encheres_dechets_montant (id_enchere, montant),
+  FOREIGN KEY (id_enchere) REFERENCES encheres_dechets(id_enchere) ON DELETE CASCADE,
+  FOREIGN KEY (id_agriculteur) REFERENCES agriculteurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ===== Module 6: Conseils et alertes =====
 -- CatégorieInfo 1-N Publication [deck]; id_auteur = the Conseiller who publishes
 -- (deck v2 use case) [À CONFIRMER as a column]
-CREATE TABLE categories_info (
-  id_categorie INT AUTO_INCREMENT PRIMARY KEY,
-  nom          VARCHAR(80) NOT NULL UNIQUE,
-  description  VARCHAR(255)
-) ENGINE=InnoDB;
-
-CREATE TABLE publications (
+-- ===== Module Conseils & alertes (publications, réponses, j'aime, notifications) =====
+CREATE TABLE publication (
   id_publication   INT AUTO_INCREMENT PRIMARY KEY,
   type             ENUM('conseil','alerte') NOT NULL,
-  titre            VARCHAR(150) NOT NULL,
+  titre            VARCHAR(100) NOT NULL,
   contenu          TEXT NOT NULL,
-  niveau           VARCHAR(30),
-  region           VARCHAR(80),
-  date_publication DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  id_categorie     INT NOT NULL,
-  id_auteur        INT NULL,
-  FOREIGN KEY (id_categorie) REFERENCES categories_info(id_categorie),
-  FOREIGN KEY (id_auteur)    REFERENCES utilisateurs(id_user) ON DELETE SET NULL
+  niveau           ENUM('info','moyen','urgent') NOT NULL DEFAULT 'info',
+  region           VARCHAR(50) NOT NULL,
+  id_user          INT NOT NULL,
+  date_publication DATE NOT NULL,
+  etat             ENUM('publie','brouillon') NOT NULL DEFAULT 'publie',
+  auteur           VARCHAR(60) NOT NULL DEFAULT 'Conseiller',
+  statut           ENUM('approuve','en_attente','refuse') NOT NULL DEFAULT 'approuve',
+  motif_moderation VARCHAR(255) NULL,
+  FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ===== Équipements (deck v2: slide "Gestion des équipements") =====
+CREATE TABLE reponse (
+  id_reponse       INT AUTO_INCREMENT PRIMARY KEY,
+  contenu          TEXT NOT NULL,
+  date_reponse     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_user          INT NOT NULL,
+  id_publication   INT NOT NULL,
+  auteur           VARCHAR(60) NOT NULL DEFAULT 'Visiteur',
+  statut           ENUM('approuve','en_attente','refuse') NOT NULL DEFAULT 'approuve',
+  motif_moderation VARCHAR(255) NULL,
+  id_parent        INT NULL,
+  FOREIGN KEY (id_user)        REFERENCES utilisateurs(id_user) ON DELETE CASCADE,
+  FOREIGN KEY (id_publication) REFERENCES publication(id_publication) ON DELETE CASCADE,
+  FOREIGN KEY (id_parent)      REFERENCES reponse(id_reponse) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE aime (
+  id_aime   INT AUTO_INCREMENT PRIMARY KEY,
+  cible     ENUM('publication','reponse') NOT NULL,
+  id_cible  INT NOT NULL,
+  id_user   INT NOT NULL,
+  date_aime DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_aime (cible, id_cible, id_user),
+  FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE notification (
+  id_notification   INT AUTO_INCREMENT PRIMARY KEY,
+  id_user           INT NOT NULL,
+  message           VARCHAR(255) NOT NULL,
+  lien              VARCHAR(255) NOT NULL,
+  lu                TINYINT(1) NOT NULL DEFAULT 0,
+  date_notification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_user_lu (id_user, lu),
+  FOREIGN KEY (id_user) REFERENCES utilisateurs(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
 -- Not one of the six numbered modules: scope to confirm with the tutor.
 -- Équipement owned by an Agriculteur [À CONFIRMER]; Équipement 1-N Maintenance [deck];
 -- nom_technicien kept as text, as in the deck.
@@ -229,3 +324,41 @@ INSERT INTO roles (nom_role, description) VALUES
   ('agriculteur',    'Gère son exploitation, parcelles, cultures, irrigation, équipements, produits et déchets'),
   ('conseiller',     'Consulte et analyse les données agricoles, publie conseils et alertes'),
   ('administrateur', 'Gère les utilisateurs et les rôles, valide les produits, supervise la plateforme');
+
+-- ===== Types de sol proposés par le module Parcelles & cultures =====
+INSERT INTO types_sol (nom) VALUES
+  ('Argileux'), ('Argilo-calcaire'), ('Argilo-limoneux'), ('Argilo-sableux'), ('Caillouteux'),
+  ('Calcaire'), ('Humifère'), ('Limoneux'), ('Limono-sableux'), ('Sableux'), ('Sablo-limoneux'),
+  ('Salin'), ('Tourbeux');
+
+-- ===== Regions (gouvernorats) de Tunisie : liste utilisee par le module Conseils & alertes =====
+CREATE TABLE region_tn (
+  id_region INT AUTO_INCREMENT PRIMARY KEY,
+  nom       VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+INSERT INTO region_tn (nom) VALUES
+  ('Ariana'),
+  ('Béja'),
+  ('Ben Arous'),
+  ('Bizerte'),
+  ('Gabès'),
+  ('Gafsa'),
+  ('Jendouba'),
+  ('Kairouan'),
+  ('Kasserine'),
+  ('Kébili'),
+  ('Le Kef'),
+  ('Mahdia'),
+  ('La Manouba'),
+  ('Médenine'),
+  ('Monastir'),
+  ('Nabeul'),
+  ('Sfax'),
+  ('Sidi Bouzid'),
+  ('Siliana'),
+  ('Sousse'),
+  ('Tataouine'),
+  ('Tozeur'),
+  ('Tunis'),
+  ('Zaghouan');

@@ -19,7 +19,7 @@ class UserController extends GeneralController
             GeneralController::csrf();
 
             if (($_SESSION['login_blocked_until'] ?? 0) > time()) {
-                $error = 'Trop de tentatives. RÃ©essayez dans quelques minutes.';
+                $error = 'Trop de tentatives. Réessayez dans quelques minutes.';
             } else {
                 try {
                     $user = $this->findByEmail(
@@ -56,7 +56,7 @@ class UserController extends GeneralController
                     $error = 'Adresse e-mail ou mot de passe incorrect.';
                 } catch (PDOException $exception) {
                     error_log($exception->getMessage());
-                    $error = 'Connexion aux donnÃ©es indisponible. VÃ©rifiez la configuration MySQL.';
+                    $error = 'Connexion aux données indisponible. Vérifiez la configuration MySQL.';
                 }
             }
         }
@@ -92,18 +92,18 @@ class UserController extends GeneralController
                 strlen($password) < 8 ||
                 strlen($password) > 72
             ) {
-                $error = 'Indiquez un nom valide, un e-mail et un mot de passe de 8 Ã  72 caractÃ¨res.';
+                $error = 'Indiquez un nom valide, un e-mail et un mot de passe de 8 à 72 caractères.';
             } else {
                 try {
                     $this->registerUser($name, $email, $password);
 
-                    GeneralController::flash('success', 'Compte crÃ©Ã©. Vous pouvez maintenant vous connecter.');
+                    GeneralController::flash('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
                     redirect('/connexion');
                 } catch (PDOException $exception) {
                     error_log($exception->getMessage());
-                    $error = 'Impossible de crÃ©er le compte. VÃ©rifiez les informations saisies.';
+                    $error = 'Impossible de créer le compte. Vérifiez les informations saisies.';
                 } catch (RuntimeException $exception) {
-                    $error = 'Importez le schÃ©ma de la base avant de crÃ©er un compte.';
+                    $error = 'Importez le schéma de la base avant de créer un compte.';
                 }
             }
         }
@@ -120,7 +120,7 @@ class UserController extends GeneralController
     {
         GeneralController::csrf();
         GeneralController::destroySession();
-        GeneralController::flash('success', 'Vous Ãªtes dÃ©connectÃ© avec succÃ¨s.');
+        GeneralController::flash('success', 'Vous êtes déconnecté avec succès.');
         redirect('/');
     }
 
@@ -189,7 +189,7 @@ class UserController extends GeneralController
             ($telephone !== '' && !preg_match('/^(\+216)?[0-9]{8}$/', $telephone)) ||
             !$roleId
         ) {
-            GeneralController::flash('error', 'VÃ©rifiez les informations saisies.');
+            GeneralController::flash('error', 'Vérifiez les informations saisies.');
             redirect('/admin/utilisateurs/ajouter');
         }
 
@@ -202,10 +202,10 @@ class UserController extends GeneralController
                 (int) $roleId
             );
 
-            GeneralController::flash('success', 'Utilisateur ajoutÃ© avec succÃ¨s.');
+            GeneralController::flash('success', 'Utilisateur ajouté avec succès.');
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            GeneralController::flash('error', 'Impossible de crÃ©er cet utilisateur. VÃ©rifiez notamment son adresse e-mail.');
+            GeneralController::flash('error', 'Impossible de créer cet utilisateur. Vérifiez notamment son adresse e-mail.');
         } catch (RuntimeException $exception) {
             GeneralController::flash('error', $exception->getMessage());
         }
@@ -258,7 +258,7 @@ class UserController extends GeneralController
             ($telephone !== '' && !preg_match('/^(\+216)?[0-9]{8}$/', $telephone)) ||
             !$roleId
         ) {
-            GeneralController::flash('error', 'VÃ©rifiez les informations saisies.');
+            GeneralController::flash('error', 'Vérifiez les informations saisies.');
             redirect('/admin/utilisateurs/modifier', ['id' => (int) $id]);
         }
 
@@ -266,7 +266,7 @@ class UserController extends GeneralController
             (int) $id === (int) $user['id_user'] &&
             (int) $roleId !== (int) $user['id_role']
         ) {
-            GeneralController::flash('error', 'Vous ne pouvez pas modifier votre propre rÃ´le.');
+            GeneralController::flash('error', 'Vous ne pouvez pas modifier votre propre rôle.');
             redirect('/admin/utilisateurs');
         }
 
@@ -280,10 +280,10 @@ class UserController extends GeneralController
                 $password
             );
 
-            GeneralController::flash('success', 'Utilisateur modifiÃ© avec succÃ¨s.');
+            GeneralController::flash('success', 'Utilisateur modifié avec succès.');
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            GeneralController::flash('error', 'Modification impossible. VÃ©rifiez notamment que cet e-mail nâ€™est pas dÃ©jÃ  utilisÃ©.');
+            GeneralController::flash('error', 'Modification impossible. Vérifiez notamment que cet e-mail n’est pas déjà utilisé.');
         } catch (RuntimeException $exception) {
             GeneralController::flash('error', $exception->getMessage());
         }
@@ -313,10 +313,10 @@ class UserController extends GeneralController
 
         try {
             $this->deleteByAdmin((int) $id);
-            GeneralController::flash('success', 'Utilisateur supprimÃ©.');
+            GeneralController::flash('success', 'Utilisateur supprimé.');
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
-            GeneralController::flash('error', 'Suppression impossible : cet utilisateur possÃ¨de peut-Ãªtre des donnÃ©es associÃ©es.');
+            GeneralController::flash('error', 'Suppression impossible : cet utilisateur possède peut-être des données associées.');
         } catch (RuntimeException $exception) {
             GeneralController::flash('error', $exception->getMessage());
         }
@@ -350,7 +350,7 @@ class UserController extends GeneralController
     }
 
     /* =====================================================
-       ACCÃˆS AUX DONNÃ‰ES â€” SQL
+       ACCÈS AUX DONNÉES — SQL
     ===================================================== */
 
     private function findByEmail(string $email): ?array
@@ -381,7 +381,7 @@ class UserController extends GeneralController
             )->fetchColumn();
 
             if (!$role) {
-                throw new RuntimeException('RÃ´le agriculteur manquant.');
+                throw new RuntimeException('Rôle agriculteur manquant.');
             }
 
             $stmt = $pdo->prepare(
@@ -482,7 +482,7 @@ class UserController extends GeneralController
             $roleName = $stmt->fetchColumn();
 
             if (!$roleName) {
-                throw new RuntimeException('RÃ´le invalide.');
+                throw new RuntimeException('Rôle invalide.');
             }
 
             $stmt = $pdo->prepare(
@@ -539,7 +539,7 @@ class UserController extends GeneralController
             $roleName = $stmt->fetchColumn();
 
             if (!$roleName) {
-                throw new RuntimeException('RÃ´le invalide.');
+                throw new RuntimeException('Rôle invalide.');
             }
 
             if ($password !== '') {

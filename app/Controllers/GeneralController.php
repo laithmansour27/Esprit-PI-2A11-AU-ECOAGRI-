@@ -67,7 +67,7 @@ abstract class GeneralController
         if ($user === null) {
             self::flash(
                 'error',
-                'Connectez-vous pour accÃ©der Ã  votre espace.'
+                'Connectez-vous pour accéder à votre espace.'
             );
             redirect('/connexion');
         }
@@ -81,7 +81,7 @@ abstract class GeneralController
 
         if (!in_array($user['nom_role'] ?? '', $roles, true)) {
             http_response_code(403);
-            exit('AccÃ¨s interdit : vous ne disposez pas des droits nÃ©cessaires.');
+            exit('Accès interdit : vous ne disposez pas des droits nécessaires.');
         }
 
         return $user;
@@ -93,7 +93,7 @@ abstract class GeneralController
 
         if (!self::checkCsrf(is_string($token) ? $token : null)) {
             http_response_code(419);
-            exit('Votre session a expirÃ©. Rechargez la page puis rÃ©essayez.');
+            exit('Votre session a expiré. Rechargez la page puis réessayez.');
         }
     }
 
@@ -178,7 +178,7 @@ abstract class GeneralController
     }
 
     /* =====================================================
-       CONNEXION Ã€ LA BASE DE DONNÃ‰ES
+       CONNEXION À LA BASE DE DONNÉES
     ===================================================== */
 
     private static ?PDO $pdo = null;
@@ -231,7 +231,7 @@ abstract class GeneralController
                 'name' => 'Marketplace',
                 'icon' => '▧',
                 'description' => 'Découvrez les produits agricoles validés de la communauté.',
-                'roles' => ['agriculteur', 'administrateur'],
+                'roles' => ['agriculteur', 'acheteur', 'administrateur'],
             ],
             'equipements' => [
                 'name' => 'Équipements & maintenances',
