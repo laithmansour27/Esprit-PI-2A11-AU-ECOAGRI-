@@ -1,6 +1,6 @@
--- ECOAGRI database schema and reference data; registered accounts and transactions are excluded.
-CREATE DATABASE IF NOT EXISTS `ecoagri` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `ecoagri`;
+-- ECOAGRI clean-install export: complete migrated schema and non-personal lookup data.
+-- Import once via phpMyAdmin; the database name ecoagri is created automatically.
+-- User accounts, listings, orders, and other personal/business records are intentionally excluded.
 
 /*M!999999\- enable the sandbox mode */
 -- MariaDB dump 10.19  Distrib 10.11.16-MariaDB, for Win64 (AMD64)
@@ -19,6 +19,14 @@ USE `ecoagri`;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ecoagri`
+--
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ecoagri` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
+
+USE `ecoagri`;
 
 --
 -- Table structure for table `adoptions_pratique`
@@ -88,7 +96,10 @@ CREATE TABLE `avis_vendeurs` (
   PRIMARY KEY (`id_avis`),
   UNIQUE KEY `id_commande` (`id_commande`),
   KEY `idx_av_vendeur` (`id_vendeur`),
-  KEY `idx_av_acheteur` (`id_acheteur`)
+  KEY `idx_av_acheteur` (`id_acheteur`),
+  CONSTRAINT `fk_av_buyer` FOREIGN KEY (`id_acheteur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE,
+  CONSTRAINT `fk_av_order` FOREIGN KEY (`id_commande`) REFERENCES `commandes_produits` (`id_commande`) ON DELETE CASCADE,
+  CONSTRAINT `fk_av_seller` FOREIGN KEY (`id_vendeur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -127,7 +138,10 @@ CREATE TABLE `commandes_historique` (
   `id_acteur` int(11) DEFAULT NULL,
   `date_evenement` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_hist`),
-  KEY `idx_ch_cmd` (`id_commande`)
+  KEY `idx_ch_cmd` (`id_commande`),
+  KEY `fk_ch_actor` (`id_acteur`),
+  CONSTRAINT `fk_ch_actor` FOREIGN KEY (`id_acteur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE SET NULL,
+  CONSTRAINT `fk_ch_order` FOREIGN KEY (`id_commande`) REFERENCES `commandes_produits` (`id_commande`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -160,7 +174,10 @@ CREATE TABLE `commandes_produits` (
   PRIMARY KEY (`id_commande`),
   KEY `idx_cp_prod` (`id_produit`),
   KEY `idx_cp_ach` (`id_acheteur`),
-  KEY `idx_cp_vend` (`id_vendeur`)
+  KEY `idx_cp_vend` (`id_vendeur`),
+  CONSTRAINT `fk_cp_order_buyer` FOREIGN KEY (`id_acheteur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cp_order_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`),
+  CONSTRAINT `fk_cp_order_seller` FOREIGN KEY (`id_vendeur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -179,7 +196,9 @@ CREATE TABLE `commentaires_produits` (
   `date_creation` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_commentaire`),
   KEY `idx_prod` (`id_produit`),
-  KEY `idx_user` (`id_user`)
+  KEY `idx_user` (`id_user`),
+  CONSTRAINT `fk_cp_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cp_user` FOREIGN KEY (`id_user`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -242,7 +261,10 @@ CREATE TABLE `encheres` (
   `date_creation` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_enchere`),
   UNIQUE KEY `id_produit` (`id_produit`),
-  KEY `idx_enc_statut` (`statut`,`date_fin`)
+  KEY `idx_enc_statut` (`statut`,`date_fin`),
+  KEY `fk_enc_winner` (`id_gagnant`),
+  CONSTRAINT `fk_enc_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`) ON DELETE CASCADE,
+  CONSTRAINT `fk_enc_winner` FOREIGN KEY (`id_gagnant`) REFERENCES `utilisateurs` (`id_user`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -285,7 +307,11 @@ CREATE TABLE `encheres_offres` (
   `date_enchere` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_offre_enchere`),
   KEY `idx_eo_enchere` (`id_enchere`,`montant`),
-  KEY `idx_eo_acheteur` (`id_acheteur`)
+  KEY `idx_eo_acheteur` (`id_acheteur`),
+  KEY `fk_eo_product` (`id_produit`),
+  CONSTRAINT `fk_eo_auction` FOREIGN KEY (`id_enchere`) REFERENCES `encheres` (`id_enchere`) ON DELETE CASCADE,
+  CONSTRAINT `fk_eo_buyer` FOREIGN KEY (`id_acheteur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE,
+  CONSTRAINT `fk_eo_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -358,7 +384,9 @@ CREATE TABLE `favoris_produits` (
   PRIMARY KEY (`id_favori`),
   UNIQUE KEY `uq_fav_user_prod` (`id_user`,`id_produit`),
   KEY `idx_fp_user` (`id_user`),
-  KEY `idx_fp_prod` (`id_produit`)
+  KEY `idx_fp_prod` (`id_produit`),
+  CONSTRAINT `fk_fp_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fp_user` FOREIGN KEY (`id_user`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -420,7 +448,7 @@ CREATE TABLE `marketplace_categories` (
   PRIMARY KEY (`id_categorie`),
   UNIQUE KEY `code` (`code`),
   UNIQUE KEY `nom` (`nom`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -443,7 +471,10 @@ CREATE TABLE `marketplace_negociations` (
   PRIMARY KEY (`id_negociation`),
   KEY `idx_mn_prod` (`id_produit`,`statut`),
   KEY `idx_mn_ach` (`id_acheteur`),
-  KEY `idx_mn_vend` (`id_vendeur`)
+  KEY `idx_mn_vend` (`id_vendeur`),
+  CONSTRAINT `fk_mn_buyer` FOREIGN KEY (`id_acheteur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE,
+  CONSTRAINT `fk_mn_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`) ON DELETE CASCADE,
+  CONSTRAINT `fk_mn_seller` FOREIGN KEY (`id_vendeur`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -465,7 +496,7 @@ CREATE TABLE `marketplace_sous_categories` (
   UNIQUE KEY `uq_msc_cat_nom` (`id_categorie`,`nom`),
   KEY `idx_msc_cat` (`id_categorie`,`est_active`),
   CONSTRAINT `fk_msc_category` FOREIGN KEY (`id_categorie`) REFERENCES `marketplace_categories` (`id_categorie`)
-) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=59 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -503,7 +534,8 @@ CREATE TABLE `notifications` (
   `est_lu` tinyint(1) NOT NULL DEFAULT 0,
   `date_creation` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_notification`),
-  KEY `idx_notif_user` (`id_user`,`est_lu`,`date_creation`)
+  KEY `idx_notif_user` (`id_user`,`est_lu`,`date_creation`),
+  CONSTRAINT `fk_notif_user` FOREIGN KEY (`id_user`) REFERENCES `utilisateurs` (`id_user`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -649,7 +681,8 @@ CREATE TABLE `produits_images` (
   `ordre` int(11) NOT NULL DEFAULT 0,
   `date_ajout` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_image`),
-  KEY `idx_pi_prod` (`id_produit`)
+  KEY `idx_pi_prod` (`id_produit`),
+  CONSTRAINT `fk_pi_product` FOREIGN KEY (`id_produit`) REFERENCES `produits` (`id_produit`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -745,7 +778,7 @@ CREATE TABLE `roles` (
   `description` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id_role`),
   UNIQUE KEY `nom_role` (`nom_role`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -779,7 +812,7 @@ CREATE TABLE `suivis_dechets` (
   `date_limite` date NOT NULL,
   `lieu_stockage` varchar(255) DEFAULT NULL,
   `organisme_traitement` varchar(150) DEFAULT NULL,
-  `statut` varchar(30) NOT NULL DEFAULT 'Planifié',
+  `statut` varchar(30) NOT NULL DEFAULT 'Planifi????',
   `date_collecte` date DEFAULT NULL,
   PRIMARY KEY (`id_suivi`),
   UNIQUE KEY `id_dechet` (`id_dechet`),
@@ -843,7 +876,7 @@ CREATE TABLE `utilisateurs` (
   UNIQUE KEY `email` (`email`),
   KEY `id_role` (`id_role`),
   CONSTRAINT `utilisateurs_ibfk_1` FOREIGN KEY (`id_role`) REFERENCES `roles` (`id_role`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -865,14 +898,6 @@ CREATE TABLE `utilisations_ressource` (
   CONSTRAINT `utilisations_ressource_ibfk_2` FOREIGN KEY (`id_exploitation`) REFERENCES `exploitations` (`id_exploitation`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping events for database 'ecoagri'
---
-
---
--- Dumping routines for database 'ecoagri'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -883,8 +908,9 @@ CREATE TABLE `utilisations_ressource` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-26 17:08:23
+-- Dump completed on 2026-12-28  4:53:34
 
+-- Reference data required by the application.
 /*M!999999\- enable the sandbox mode */
 -- MariaDB dump 10.19  Distrib 10.11.16-MariaDB, for Win64 (AMD64)
 --
@@ -906,18 +932,21 @@ CREATE TABLE `utilisations_ressource` (
 -- Dumping data for table `roles`
 --
 
+LOCK TABLES `roles` WRITE;
 /*!40000 ALTER TABLE `roles` DISABLE KEYS */;
 INSERT INTO `roles` VALUES
-(1,'agriculteur','Gère son exploitation, parcelles, cultures, irrigation, équipements, produits et déchets'),
-(2,'conseiller','Consulte et analyse les données agricoles, publie conseils et alertes'),
-(3,'administrateur','Gère les utilisateurs et les rôles, valide les produits, supervise la plateforme'),
+(1,'agriculteur','G????re son exploitation, parcelles, cultures, irrigation, ????quipements, produits et d????chets'),
+(2,'conseiller','Consulte et analyse les donn????es agricoles, publie conseils et alertes'),
+(3,'administrateur','G????re les utilisateurs et les r????les, valide les produits, supervise la plateforme'),
 (4,'acheteur','Consulte la marketplace, recherche et commande des produits agricoles');
 /*!40000 ALTER TABLE `roles` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
 -- Dumping data for table `types_sol`
 --
 
+LOCK TABLES `types_sol` WRITE;
 /*!40000 ALTER TABLE `types_sol` DISABLE KEYS */;
 INSERT INTO `types_sol` VALUES
 (1,'Argileux',NULL),
@@ -926,7 +955,7 @@ INSERT INTO `types_sol` VALUES
 (4,'Argilo-sableux',NULL),
 (5,'Caillouteux',NULL),
 (6,'Calcaire',NULL),
-(7,'Humifère',NULL),
+(7,'Humif????re',NULL),
 (8,'Limoneux',NULL),
 (9,'Limono-sableux',NULL),
 (10,'Sableux',NULL),
@@ -934,27 +963,29 @@ INSERT INTO `types_sol` VALUES
 (12,'Salin',NULL),
 (13,'Tourbeux',NULL);
 /*!40000 ALTER TABLE `types_sol` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
 -- Dumping data for table `region_tn`
 --
 
+LOCK TABLES `region_tn` WRITE;
 /*!40000 ALTER TABLE `region_tn` DISABLE KEYS */;
 INSERT INTO `region_tn` VALUES
 (1,'Ariana'),
-(2,'Béja'),
+(2,'B????ja'),
 (3,'Ben Arous'),
 (4,'Bizerte'),
-(5,'Gabès'),
+(5,'Gab????s'),
 (6,'Gafsa'),
 (7,'Jendouba'),
+(10,'K????bili'),
 (8,'Kairouan'),
 (9,'Kasserine'),
-(10,'Kébili'),
 (13,'La Manouba'),
 (11,'Le Kef'),
+(14,'M????denine'),
 (12,'Mahdia'),
-(14,'Médenine'),
 (15,'Monastir'),
 (16,'Nabeul'),
 (17,'Sfax'),
@@ -966,55 +997,69 @@ INSERT INTO `region_tn` VALUES
 (23,'Tunis'),
 (24,'Zaghouan');
 /*!40000 ALTER TABLE `region_tn` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
 -- Dumping data for table `marketplace_categories`
 --
 
+LOCK TABLES `marketplace_categories` WRITE;
 /*!40000 ALTER TABLE `marketplace_categories` DISABLE KEYS */;
 INSERT INTO `marketplace_categories` VALUES
-(1,'produits_agricoles','Produits agricoles','🌱','Cultures maraîchères, fruits, céréales, olives, dattes, semences et récoltes de ferme.',1,1),
-(2,'animaux_elevage','Animaux & Élevage','🐄','Bovins, ovins, caprins, volaille, camélidés et élevages fermiers.',2,1),
-(3,'equipements_agricoles','Équipements agricoles','🚜','Tracteurs, moissonneuses, systèmes d’irrigation et matériel en vente ou location.',3,1),
-(4,'dechets_sous_produits','Déchets & Sous-produits agricoles','♻️','Grignons d’olive, paille, fumier, résidus de taille et biomasse valorisable.',4,1);
+(1,'produits_agricoles','Produits agricoles','????????','Cultures mara????ch????res, fruits, c????r????ales, olives, dattes, semences et r????coltes de ferme.',1,1),
+(2,'animaux_elevage','Animaux & ?????levage','?????????','Bovins, ovins, caprins, volaille, cam????lid????s et ????levages fermiers.',2,1),
+(3,'equipements_agricoles','?????quipements agricoles','????????','Tracteurs, moissonneuses, syst????mes d????????irrigation et mat????riel en vente ou location.',3,1),
+(4,'dechets_sous_produits','D????chets & Sous-produits agricoles','?????????????','Grignons d????????olive, paille, fumier, r????sidus de taille et biomasse valorisable.',4,1);
 /*!40000 ALTER TABLE `marketplace_categories` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
 -- Dumping data for table `marketplace_sous_categories`
 --
 
+LOCK TABLES `marketplace_sous_categories` WRITE;
 /*!40000 ALTER TABLE `marketplace_sous_categories` DISABLE KEYS */;
 INSERT INTO `marketplace_sous_categories` VALUES
 (1,1,'Fruits','kg',0,1,1),
-(2,1,'Légumes','kg',0,1,2),
+(2,1,'L????gumes','kg',0,1,2),
 (3,1,'Tomates','kg',0,1,3),
 (4,1,'Pommes de terre','kg',0,1,4),
-(5,1,'Céréales & Grains','tonne',0,1,5),
-(6,1,'Olives & Produits oléicoles','litre',0,1,6),
+(5,1,'C????r????ales & Grains','tonne',0,1,5),
+(6,1,'Olives & Produits ol????icoles','litre',0,1,6),
 (7,1,'Dattes','kg',0,1,7),
 (8,1,'Oranges & Agrumes','kg',0,1,8),
 (9,1,'Semences','kg',0,1,9),
 (10,1,'Fourrage','botte',0,1,10),
-(11,1,'Produits laitiers & Miel','pièce',0,1,11),
+(11,1,'Produits laitiers & Miel','pi????ce',0,1,11),
 (12,1,'Autres produits','kg',1,1,99),
-(13,2,'Bovins (Vaches & Veaux)','tête',0,1,1),
-(14,2,'Ovins (Moutons & Agneaux)','tête',0,1,2),
-(15,2,'Caprins (Chèvres)','tête',0,1,3),
-(16,2,'Volaille','pièce',0,1,4),
-(17,2,'Camélidés','tête',0,1,5),
-(18,2,'Autres animaux','tête',1,1,99),
-(19,3,'Tracteurs','pièce',0,1,1),
-(20,3,'Moissonneuses','pièce',0,1,2),
-(21,3,'Systèmes d’irrigation','pièce',0,1,3),
-(22,3,'Outillage agricole','pièce',0,1,4),
-(23,3,'Autres équipements','pièce',1,1,99),
-(24,4,'Grignons d’olive','tonne',0,1,1),
+(13,2,'Bovins (Vaches & Veaux)','t????te',0,1,1),
+(14,2,'Ovins (Moutons & Agneaux)','t????te',0,1,2),
+(15,2,'Caprins (Ch????vres)','t????te',0,1,3),
+(16,2,'Volaille','pi????ce',0,1,4),
+(17,2,'Cam????lid????s','t????te',0,1,5),
+(18,2,'Autres animaux','t????te',1,1,99),
+(19,3,'Tracteurs','pi????ce',0,1,1),
+(20,3,'Moissonneuses','pi????ce',0,1,2),
+(21,3,'Syst????mes d????????irrigation','pi????ce',0,1,3),
+(22,3,'Outillage agricole','pi????ce',0,1,4),
+(23,3,'Autres ????quipements','pi????ce',1,1,99),
+(24,4,'Grignons d????????olive','tonne',0,1,1),
 (25,4,'Paille','botte',0,1,2),
 (26,4,'Fumier','tonne',0,1,3),
-(27,4,'Résidus de taille','tonne',0,1,4),
+(27,4,'R????sidus de taille','tonne',0,1,4),
 (28,4,'Biomasse','tonne',0,1,5),
-(29,4,'Autres sous-produits','tonne',1,1,99);
+(29,4,'Autres sous-produits','tonne',1,1,99),
+(31,1,'Légumes','kg',0,1,2),
+(34,1,'Céréales & Grains','tonne',0,1,5),
+(35,1,'Olives & Produits oléicoles','litre',0,1,6),
+(44,2,'Caprins (Chèvres)','tête',0,1,3),
+(46,2,'Camélidés','tête',0,1,5),
+(50,3,'Systèmes d’irrigation','pièce',0,1,3),
+(52,3,'Autres équipements','pièce',1,1,99),
+(53,4,'Grignons d’olive','tonne',0,1,1),
+(56,4,'Résidus de taille','tonne',0,1,4);
 /*!40000 ALTER TABLE `marketplace_sous_categories` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -1024,4 +1069,4 @@ INSERT INTO `marketplace_sous_categories` VALUES
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-26 17:08:23
+-- Dump completed on 2026-12-28  4:53:34

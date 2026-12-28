@@ -84,10 +84,12 @@ cd Esprit-PI-2A11-AU-ECOAGRI-
 ### Run
 1. Place the project in `C:\xampp\htdocs`
 2. Start Apache and MySQL from XAMPP
-3. Copy `app/config/config.example.php` to `app/config/config.php` and configure the database
-4. Import `database/schema.sql` in phpMyAdmin
-5. Run `php database/migrate.php` from the project root
-6. Open `http://localhost/Esprit-PI-2A11-AU-ECOAGRI-/`
+3. In phpMyAdmin, import `database/ecoagri.sql` from the server home page. It creates the `ecoagri` database and includes the complete schema, Marketplace tables, migrations, and required reference data. Do not import `schema.sql` as well.
+4. Open `http://localhost/Esprit-PI-2A11-AU-ECOAGRI-/` and register an account.
+
+The committed example configuration already uses the default XAMPP settings (`localhost`, MySQL user `root`, no password, database `ecoagri`), so no separate configuration or migration command is needed for a standard XAMPP installation. If MySQL credentials differ, copy `app/config/config.example.php` to `app/config/config.php` and update its connection settings.
+
+The import contains the schema and reference lists, not user accounts or business records. Use a separate SQL backup to transfer existing accounts, listings, orders, or farm data.
 
 Public registration stores the user's Tunisian phone number and governorate. Public accounts start with the farmer role; an administrator assigns other roles.
 
@@ -102,5 +104,5 @@ Thanks to our tutors at Esprit School of Engineering for their guidance and supp
 
 ## Marketplace integration
 
-The Marketplace is served by ECOAGRI at `/marketplace` through the main application router. Signed-in users keep the ECOAGRI sidebar while moving between the catalog, product details, auctions, favorites, and notifications. The original standalone application remains at `C:\xampp\htdocs\marketplace`; the integration uses the main application's `ecoagri` database connection. Run `database/migrate.php` to provision and upgrade the Marketplace tables.
+The Marketplace is served by ECOAGRI at `/marketplace` through the main application router. Signed-in users keep the ECOAGRI sidebar while moving between the catalog, product details, auctions, favorites, and notifications. The original standalone application remains at `C:\xampp\htdocs\marketplace`; the integration uses the main application's `ecoagri` database connection. Fresh installations get the Marketplace tables from `database/ecoagri.sql`; run `database/migrate.php` only when upgrading an existing database.
 

@@ -1,5 +1,20 @@
 CORRECTION DE LA STRUCTURE DES VUES ECOAGRI
 
+INSTALLATION SUR UN NOUVEAU PC
+
+Pour une installation XAMPP vierge, importer une seule fois
+`database/ecoagri.sql` depuis la page d'accueil de phpMyAdmin. Le fichier
+crée la base `ecoagri` avec le schéma complet, les tables Marketplace et
+les données de référence. Les migrations sont déjà incluses : il n'est pas
+nécessaire d'importer `schema.sql` ni d'exécuter `database/migrate.php`.
+
+La configuration exemple utilise MySQL `localhost`, l'utilisateur `root`
+sans mot de passe et la base `ecoagri`. Une configuration locale n'est
+nécessaire que si les identifiants MySQL du PC sont différents.
+
+Cet export ne contient pas les comptes ni les données métier des utilisateurs.
+Pour les transférer, importer aussi un export SQL de la base source.
+
 Fichiers à copier à la racine du projet en conservant les chemins :
 - app/Controllers/GeneralController.php
 - app/Views/layout.php
@@ -36,10 +51,12 @@ modules.
 
 INTÉGRATION DU MARKETPLACE
 
-Après l’import de `database/schema.sql` et la configuration de
-`app/config/config.php`, exécuter une fois :
+Pour une base existante déjà créée avant l'export complet, après configuration
+de `app/config/config.php`, exécuter une fois :
   php database/migrate.php
 
 Cette migration ajoute les tables et colonnes du Marketplace à la base
-existante. Le module est accessible sur `/marketplace` et réutilise les
-comptes, sessions et routes d’authentification de la plateforme.
+existante. Une nouvelle installation doit importer `database/ecoagri.sql`
+et n'a pas besoin de cette commande. Le module est accessible sur
+`/marketplace` et réutilise les comptes, sessions et routes
+d’authentification de la plateforme.
