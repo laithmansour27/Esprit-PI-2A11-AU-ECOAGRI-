@@ -19,13 +19,18 @@ class DashboardController extends GeneralController
             $error = 'Les données sont temporairement indisponibles. Vérifiez MySQL et la configuration.';
         }
 
-        $this->render(
-            'dashboard/index',
-            compact('user', 'modules', 'counts', 'error') + [
-                'title' => 'Vue d’ensemble',
-                'currentPage' => 'dashboard',
-            ],
-            'private'
+            $area = ($user['nom_role'] ?? '') === 'agriculteur'
+                ? 'front'
+                : 'private';
+
+            $this->render(
+                'dashboard/index',
+                compact('user', 'modules', 'counts', 'error') + [
+                    'title' => 'Vue d’ensemble',
+                    'currentPage' => 'dashboard',
+                ],
+                $area
+
         );
     }
 
@@ -35,6 +40,11 @@ class DashboardController extends GeneralController
         $modules = GeneralController::availableModules($user);
 
         $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
+
+        // Le module Équipements possède sa propre page de gestion.
+        if ($key === 'equipements' && isset($modules['equipements'])) {
+            redirect('/espace/equipements');
+        }
 
         if ($key === 'irrigation' && isset($modules['irrigation'])) {
             redirect('/espace/irrigation');
@@ -63,6 +73,14 @@ class DashboardController extends GeneralController
         }
 
         if (!isset($modules[$key])) {
+            if (($user['nom_role'] ?? '') === 'agriculteur') {
+                GeneralController::flash(
+                    'error',
+                    'Ce module n’est pas accessible avec votre compte.'
+                );
+
+                redirect('/espace/dashboard');
+            }
             http_response_code(403);
 
             $this->render(
