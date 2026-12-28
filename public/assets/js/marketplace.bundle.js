@@ -117,7 +117,7 @@
     if (!container) return;
     const toast = document.createElement('div');
     toast.className = 'toast-item toast-' + type;
-    toast.textContent = (type === 'success' ? '✓ ' : 'ℹ ') + msg;
+    toast.textContent = msg;
     container.appendChild(toast);
     setTimeout(() => {
       toast.style.opacity = '0';
@@ -279,11 +279,14 @@
       const data = await res.json();
       if (data && data.ok) {
         if (btn) {
+          const label = data.added ? 'Retirer' : 'Favori';
+          const accessibleLabel = data.added ? 'Retirer des favoris' : 'Ajouter aux favoris';
           btn.classList.toggle('active', Boolean(data.added));
-          btn.textContent = data.added ? '❤️' : '🤍';
-          btn.title = data.added ? 'Retirer des favoris' : 'Ajouter aux favoris';
+          btn.textContent = label;
+          btn.title = accessibleLabel;
+          btn.setAttribute('aria-label', accessibleLabel);
         }
-        window.showToast?.(data.added ? 'Ajouté aux favoris ❤️' : 'Retiré des favoris', data.added ? 'success' : 'info');
+        window.showToast?.(data.added ? 'Ajouté aux favoris' : 'Retiré des favoris', data.added ? 'success' : 'info');
       } else if (data && data.error) {
         window.showToast?.(data.error, 'error');
       }
@@ -336,7 +339,7 @@
       const info = categoriesMap[cat];
       const prefix = document.createElement('span');
       prefix.className = 'subcat-pill-prefix';
-      prefix.textContent = `${info.icon || '🔖'} ${cat} →`;
+      prefix.textContent = cat;
       subPillsBar.appendChild(prefix);
 
       const mkPillBtn = (label, value, active) => {
@@ -431,7 +434,7 @@
         const offset = parseFloat(el.dataset.offsetMs || '0');
         const diffSec = Math.floor((endTs - (Date.now() + offset)) / 1000);
         if (diffSec <= 0) {
-          el.textContent = '⌛ Enchère expirée (actualisez)';
+          el.textContent = 'Enchère expirée (actualisez)';
           return;
         }
         const days = Math.floor(diffSec / 86400);
@@ -443,7 +446,7 @@
         parts.push(`${String(hrs).padStart(2, '0')}h`);
         parts.push(`${String(mins).padStart(2, '0')}m`);
         parts.push(`${String(secs).padStart(2, '0')}s`);
-        el.textContent = `⏳ Reste ${parts.join(' ')}`;
+        el.textContent = `Reste ${parts.join(' ')}`;
       });
     };
     renderCountdowns();

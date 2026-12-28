@@ -95,11 +95,11 @@
     <div class="header-content">
       <div>
         <div class="eyebrow-pill">Marketplace directe ECOAGRI</div>
-        <h1 class="page-title"><i class="fas fa-store" aria-hidden="true"></i> Marketplace ECOAGRI</h1>
+        <h1 class="page-title">Marketplace ECOAGRI</h1>
         <p class="subhead">Achetez et vendez en direct vos produits et ressources agricoles.</p>
       </div>
       <button type="button" class="btn-cart" id="cartBtn" aria-controls="cartModal" aria-expanded="false">
-        <i class="fas fa-shopping-cart" aria-hidden="true"></i> Panier
+        Panier
         <span class="cart-badge" id="cartCount">0</span>
       </button>
     </div>
@@ -113,7 +113,7 @@
       <a class="cat-pill <?= $isCatSelected ? 'active' : '' ?>"
          data-main-cat="<?= e($catName) ?>"
          href="<?= e(marketplace_query_url(['categorie' => $catName, 'page' => 1], ['famille', 'sous_categorie'])) ?>">
-        <?= e($catInfo['icon']) ?> <?= e($catName) ?>
+        <?= e($catName) ?>
       </a>
     <?php endforeach; ?>
   </div>
@@ -121,7 +121,7 @@
   <!-- Step 2: Second Category / Product Type Drilldown Pills (shown once a main category is chosen) -->
   <div class="subcat-pills-bar <?= $selectedMainCat === '' ? 'hidden' : '' ?>" id="frontSubcatPillsBar" aria-label="Filtrer par type de produit">
     <?php if ($selectedMainCat !== ''): ?>
-      <span class="subcat-pill-prefix" id="frontSubcatPillsLabel"><?= e($categories[$selectedMainCat]['icon'] ?? '🔖') ?> <?= e($selectedMainCat) ?> →</span>
+      <span class="subcat-pill-prefix" id="frontSubcatPillsLabel"><?= e($selectedMainCat) ?> </span>
       <a class="cat-pill cat-pill-sub <?= $currentSub === '' ? 'active' : '' ?>"
          href="<?= e(marketplace_query_url(['categorie' => $selectedMainCat, 'page' => 1], ['famille', 'sous_categorie'])) ?>">
         Tous les types
@@ -149,7 +149,7 @@
         <label class="search-label">
           Gouvernorat
           <select name="gouvernorat" id="frontFilterGov" class="region-select">
-            <option value="">📍 Tous les gouvernorats (24)</option>
+            <option value="">Tous les gouvernorats (24)</option>
             <?php foreach ($regions as $reg): ?>
               <option value="<?= e($reg) ?>" <?= strcasecmp($currentGov, $reg) === 0 ? 'selected' : '' ?>><?= e($reg) ?></option>
             <?php endforeach; ?>
@@ -179,7 +179,7 @@
           <option value="">Toutes les catégories</option>
           <?php foreach ($categories as $catName => $catInfo): ?>
             <option value="<?= e($catName) ?>" <?= $selectedMainCat === $catName ? 'selected' : '' ?>>
-              <?= e($catInfo['icon']) ?> <?= e($catName) ?>
+              <?= e($catName) ?>
             </option>
           <?php endforeach; ?>
         </select>
@@ -204,7 +204,7 @@
         <select name="mode_vente">
           <option value="">Tous modes</option>
           <?php foreach ($sellingModes as $mKey => $mInfo): ?>
-            <option value="<?= e($mKey) ?>" <?= $currentMode === $mKey ? 'selected' : '' ?>><?= e($mInfo['icon']) ?> <?= e($mInfo['short']) ?></option>
+            <option value="<?= e($mKey) ?>" <?= $currentMode === $mKey ? 'selected' : '' ?>><?= e($mInfo['short']) ?></option>
           <?php endforeach; ?>
         </select>
       </label>
@@ -238,8 +238,8 @@
         Note min vendeur
         <select name="min_rating">
           <option value="">Toutes notes</option>
-          <option value="4" <?= $currentRating === '4' ? 'selected' : '' ?>>4★ et plus</option>
-          <option value="3" <?= $currentRating === '3' ? 'selected' : '' ?>>3★ et plus</option>
+          <option value="4" <?= $currentRating === '4' ? 'selected' : '' ?>>4 étoiles et plus</option>
+          <option value="3" <?= $currentRating === '3' ? 'selected' : '' ?>>3 étoiles et plus</option>
         </select>
       </label>
 
@@ -267,13 +267,13 @@
     <div class="market-filters-row-2 filter-footer">
       <label class="checkbox-inline-filter checkbox-label">
         <input type="checkbox" name="livraison_disponible" value="1" <?= $currentDeliv ? 'checked' : '' ?>>
-        <span>🚚 Livraison disponible uniquement</span>
+        <span>Livraison disponible uniquement</span>
       </label>
 
       <div class="toolbar-actions-row">
-        <button type="submit" class="button small btn-apply">Appliquer les filtres <span class="arrow-ico" aria-hidden="true">↗</span></button>
+        <button type="submit" class="button small btn-apply">Appliquer les filtres </button>
         <?php if ($hasFilters): ?>
-          <a href="<?= e(url('/marketplace/catalogue')) ?>" class="button small light">✕ Réinitialiser</a>
+          <a href="<?= e(url('/marketplace/catalogue')) ?>" class="button small light"> Réinitialiser</a>
         <?php endif; ?>
       </div>
     </div>
@@ -282,7 +282,7 @@
   <div class="main-layout">
     <aside class="product-aside">
       <div class="card">
-        <div class="card-title"><i class="fas fa-plus-circle" aria-hidden="true"></i> Publier une annonce</div>
+        <div class="card-title">Publier une annonce</div>
         <?php if ($user && in_array(($user['nom_role'] ?? ''), ['agriculteur', 'administrateur'], true)): ?>
           <form id="productForm" method="post" action="<?= e(url('/marketplace/publier')) ?>">
             <input type="hidden" name="csrf" value="<?= e(Session::csrfToken()) ?>">
@@ -326,12 +326,12 @@
               <label for="pLocation">Localisation</label>
               <input type="text" id="pLocation" name="localisation" maxlength="100" placeholder="Ex. Sfax" required>
             </div>
-            <button type="submit" class="btn-primary"><i class="fas fa-bullhorn" aria-hidden="true"></i> Envoyer l’annonce</button>
+            <button type="submit" class="btn-primary">Envoyer l’annonce</button>
             <p class="muted listing-review-note">Votre annonce sera publiée immédiatement après son enregistrement.</p>
           </form>
         <?php elseif (!$user): ?>
           <p>Connectez-vous comme agriculteur pour publier vos produits.</p>
-          <a class="button" href="<?= e(url('/connexion')) ?>">Se connecter ↗</a>
+          <a class="button" href="<?= e(url('/connexion')) ?>">Se connecter </a>
         <?php else: ?>
           <p>La publication d’annonces est réservée aux agriculteurs.</p>
         <?php endif; ?>
@@ -388,15 +388,9 @@
   <!-- Product Grid -->
   <?php if (empty($products)): ?>
     <div class="empty-state panel full-width empty-state-spaced empty-card">
-      <span class="module-icon empty-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <rect x="3" y="3" width="18" height="18" rx="2"/>
-          <line x1="3" y1="15" x2="21" y2="9"/>
-        </svg>
-      </span>
       <h3>Aucune annonce ne correspond à vos critères actuels.</h3>
       <p class="muted">Essayez d’assouplir la fourchette de prix, la délégation ou explorez toutes les catégories ECOAGRI.</p>
-      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Réinitialiser tous les filtres ↗</a>
+      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Réinitialiser tous les filtres </a>
     </div>
   <?php else: ?>
     <div class="product-cards-grid listings-grid toolbar-spaced">
@@ -433,11 +427,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -451,7 +443,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -465,19 +457,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -491,11 +483,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -506,13 +498,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -544,17 +536,17 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-unit="<?= e($pUnite) ?>"
               data-stock="<?= e((string)$pStock) ?>"
               data-min-quantity="<?= e((string)($product['quantite_min'] ?? 1)) ?>">
-        <i class="fas fa-cart-plus" aria-hidden="true"></i> Ajouter au panier
+        Ajouter au panier
       </button>
     <?php endif; ?>
 
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -569,7 +561,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
       <nav class="pagination-bar" aria-label="Pagination du catalogue">
         <?php $curPage = (int)$pagination['page']; $totPages = (int)$pagination['total_pages']; ?>
         <?php if ($curPage > 1): ?>
-          <a class="button small light" href="<?= e(marketplace_query_url(['page' => $curPage - 1])) ?>">← Précédente</a>
+          <a class="button small light" href="<?= e(marketplace_query_url(['page' => $curPage - 1])) ?>"> Précédente</a>
         <?php endif; ?>
 
         <?php for ($i = 1; $i <= $totPages; $i++): ?>
@@ -579,7 +571,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <?php endfor; ?>
 
         <?php if ($curPage < $totPages): ?>
-          <a class="button small light" href="<?= e(marketplace_query_url(['page' => $curPage + 1])) ?>">Suivante →</a>
+          <a class="button small light" href="<?= e(marketplace_query_url(['page' => $curPage + 1])) ?>">Suivante </a>
         <?php endif; ?>
       </nav>
     <?php endif; ?>
@@ -590,8 +582,8 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
   <div id="cartModal" class="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle" aria-hidden="true">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 id="cartModalTitle"><i class="fas fa-shopping-cart" aria-hidden="true"></i> Votre panier</h2>
-        <button type="button" class="close-btn" id="closeCartBtn" aria-label="Fermer le panier">&times;</button>
+        <h2 id="cartModalTitle">Votre panier</h2>
+        <button type="button" class="close-btn" id="closeCartBtn" aria-label="Fermer le panier">Fermer</button>
       </div>
       <div class="modal-body" id="cartItemsContainer"></div>
       <div class="modal-footer">
@@ -615,10 +607,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               Adresse de livraison
               <input type="text" name="adresse_livraison" id="cartDeliveryAddress" maxlength="255">
             </label>
-            <button type="submit" class="btn-primary" id="checkoutBtn"><i class="fas fa-check" aria-hidden="true"></i> Valider la commande</button>
+            <button type="submit" class="btn-primary" id="checkoutBtn">Valider la commande</button>
           </form>
         <?php else: ?>
-          <a class="button" href="<?= e(url('/connexion')) ?>">Connectez-vous pour commander ↗</a>
+          <a class="button" href="<?= e(url('/connexion')) ?>">Connectez-vous pour commander </a>
         <?php endif; ?>
       </div>
     </div>
@@ -662,8 +654,8 @@ $error = $error ?? null;
         <label for="role">Type de compte</label>
         <select id="role" name="role" required>
           <option value="">Choisir un profil</option>
-          <option value="agriculteur" <?= (($old['role'] ?? '') === 'agriculteur') ? 'selected' : '' ?>>🌱 Agriculteur / Vendeur</option>
-          <option value="acheteur" <?= (($old['role'] ?? '') === 'acheteur') ? 'selected' : '' ?>>🛒 Acheteur / Client Marketplace</option>
+          <option value="agriculteur" <?= (($old['role'] ?? '') === 'agriculteur') ? 'selected' : '' ?>> Agriculteur / Vendeur</option>
+          <option value="acheteur" <?= (($old['role'] ?? '') === 'acheteur') ? 'selected' : '' ?>> Acheteur / Client Marketplace</option>
         </select>
       <?php endif; ?>
 
@@ -686,7 +678,7 @@ $error = $error ?? null;
         <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
       <?php endif; ?>
 
-      <button class="button" type="submit"><?= $register ? 'Créer mon compte' : 'Se connecter' ?> ↗</button>
+      <button class="button" type="submit"><?= $register ? 'Créer mon compte' : 'Se connecter' ?> </button>
     </form>
 
     <p class="auth-switch">
@@ -724,16 +716,16 @@ $error = $error ?? null;
       <h1>Lots, cheptel & équipements aux enchères.</h1>
     </div>
     <div class="toolbar-actions-row">
-      <a class="button small secondary" href="<?= e(url('/marketplace/catalogue?mode_vente=enchere&sort=ending_soon')) ?>">Filtrer dans le catalogue ↗</a>
+      <a class="button small secondary" href="<?= e(url('/marketplace/catalogue?mode_vente=enchere&sort=ending_soon')) ?>">Filtrer dans le catalogue </a>
     </div>
   </div>
 
   <?php if (empty($activeAuctions)): ?>
     <div class="empty-state panel full-width">
-      <span class="module-icon">🔨</span>
+      
       <h3>Aucune enchère active pour le moment.</h3>
       <p class="muted">Découvrez toutes les offres à prix fixe, négociables ou en location sur la marketplace.</p>
-      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Explorer le catalogue ↗</a>
+      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Explorer le catalogue </a>
     </div>
   <?php else: ?>
     <div class="product-cards-grid">
@@ -770,11 +762,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -788,7 +778,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -802,19 +792,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -828,11 +818,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -843,13 +833,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -874,10 +864,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -927,11 +917,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -945,7 +933,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -959,19 +947,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -985,11 +973,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -1000,13 +988,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -1031,10 +1019,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -1061,15 +1049,15 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
       <div class="eyebrow"><span class="status-dot"></span> SÉLECTION PERSONNELLE</div>
       <h1>Mes produits favoris (<?= count($products) ?>)</h1>
     </div>
-    <a class="button small secondary" href="<?= e(url('/marketplace/catalogue')) ?>">Explorer la Marketplace ↗</a>
+    <a class="button small secondary" href="<?= e(url('/marketplace/catalogue')) ?>">Explorer la Marketplace </a>
   </div>
 
   <?php if (empty($products)): ?>
     <div class="empty-state panel full-width">
-      <span class="module-icon">❤️</span>
+      
       <h3>Votre liste de favoris est vide.</h3>
       <p class="muted">Cliquez sur le cœur d’une annonce agricole pour la retrouver facilement ici et suivre l’évolution de son prix ou de son enchère.</p>
-      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Découvrir les annonces ↗</a>
+      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Découvrir les annonces </a>
     </div>
   <?php else: ?>
     <div class="product-cards-grid">
@@ -1106,11 +1094,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -1124,7 +1110,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -1138,19 +1124,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -1164,11 +1150,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -1179,13 +1165,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -1210,10 +1196,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -1241,17 +1227,17 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
       <form method="post" action="<?= e(url('/marketplace/notifications/lire')) ?>">
         <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
         <input type="hidden" name="return_to" value="/notifications">
-        <button type="submit" class="button small secondary">✓ Tout marquer comme lu</button>
+        <button type="submit" class="button small secondary"> Tout marquer comme lu</button>
       </form>
     <?php endif; ?>
   </div>
 
   <?php if (empty($notifications)): ?>
     <div class="empty-state panel full-width">
-      <span class="module-icon">🔔</span>
+      
       <h3>Aucune notification pour le moment.</h3>
       <p class="muted">Vous recevrez ici les alertes sur vos offres, enchères, commandes et livraisons.</p>
-      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Accéder à la Marketplace ↗</a>
+      <a class="button small" href="<?= e(url('/marketplace/catalogue')) ?>">Accéder à la Marketplace </a>
     </div>
   <?php else: ?>
     <div class="panel notifications-list-panel">
@@ -1273,7 +1259,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
             <p class="muted"><?= e($notif['message'] ?? '') ?></p>
           </div>
           <div class="toolbar-actions-row">
-            <a class="button small secondary" href="<?= e(url($targetLink)) ?>">Ouvrir ↗</a>
+            <a class="button small secondary" href="<?= e(url($targetLink)) ?>">Ouvrir </a>
             <?php if ($isUnread): ?>
               <form method="post" action="<?= e(url('/marketplace/notifications/lire')) ?>" class="form-inline-reset">
                 <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
@@ -1329,8 +1315,6 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
   $currentUserId  = (int)($currentUser['id_user'] ?? 0);
   $csrfToken      = Session::csrfToken();
   $returnTo       = '/marketplace/produit?id=' . $pId;
-
-  $catIcon        = $categories[$pCat]['icon'] ?? '▧';
   $schema         = $familySchemas[$pFamily] ?? [];
   $dispoMeta      = $availabilities[$pDispo] ?? $availabilities['disponible'];
   $modeMeta       = $sellingModes[$pMode] ?? $sellingModes['prix_fixe'];
@@ -1341,10 +1325,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
 ?>
 <section class="container section marketplace-page">
   <nav class="breadcrumb-trail" aria-label="Fil d'Ariane">
-    <a href="<?= e(url('/marketplace/catalogue')) ?>">← Retour au catalogue</a>
+    <a href="<?= e(url('/marketplace/catalogue')) ?>"> Retour au catalogue</a>
     <?php if ($pCat !== ''): ?>
       <span>/</span>
-      <a href="<?= e(url('/marketplace/catalogue?categorie=' . rawurlencode($pCat))) ?>"><?= $catIcon ?> <?= e($pCat) ?></a>
+      <a href="<?= e(url('/marketplace/catalogue?categorie=' . rawurlencode($pCat))) ?>"><?= e($pCat) ?></a>
     <?php endif; ?>
     <?php if ($pSubCat !== '' && strcasecmp($pSubCat, $pCat) !== 0): ?>
       <span>/</span>
@@ -1365,7 +1349,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
             <img id="detailGalleryMainImg" src="<?= e($primaryImgUrl) ?>" alt="<?= e($pNom) ?>" class="detail-gallery-main-img">
           <?php else: ?>
             <div class="product-placeholder-media detail-placeholder-tall">
-              <span class="product-placeholder-icon"><?= $catIcon ?></span>
+              <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
             </div>
           <?php endif; ?>
 
@@ -1375,7 +1359,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               <input type="hidden" name="id_produit" value="<?= $pId ?>">
               <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
               <button type="submit" class="btn-fav <?= $isFavorite ? 'active' : '' ?>" data-fav-toggle="<?= $pId ?>" title="Favori">
-                <?= $isFavorite ? '❤️' : '🤍' ?>
+                <?= $isFavorite ? 'Retirer' : 'Favori' ?>
               </button>
             </form>
           <?php endif; ?>
@@ -1405,8 +1389,8 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <h3>Caractéristiques techniques & agricoles</h3>
         <table class="product-specs-table">
           <tbody>
-            <tr><td>Filière / Catégorie</td><td><?= $catIcon ?> <?= e($pCat) ?><?= $pSubCat !== '' ? ' · ' . e($pSubCat) : '' ?></td></tr>
-            <tr><td>Localisation</td><td>📍 <?= e($pGov) ?><?= $pDel !== '' ? ' · ' . e($pDel) : '' ?></td></tr>
+            <tr><td>Filière / Catégorie</td><td><?= e($pCat) ?><?= $pSubCat !== '' ? ' · ' . e($pSubCat) : '' ?></td></tr>
+            <tr><td>Localisation</td><td><?= e($pGov) ?><?= $pDel !== '' ? ' · ' . e($pDel) : '' ?></td></tr>
             <tr><td>Quantité disponible</td><td><?= e($pStock) ?> <?= e($pUnite) ?><?= $pMinQty > 1 ? ' (commande min. ' . e($pMinQty) . ' ' . e($pUnite) . ')' : '' ?></td></tr>
             <?php if ($pEtat !== ''): ?>
               <tr><td>État / Fraîcheur</td><td><?= e($pEtat) ?></td></tr>
@@ -1414,9 +1398,9 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
             <tr>
               <td>Logistique & Remise</td>
               <td>
-                <?= $pRetrait ? '✓ Retrait sur place' : '' ?>
+                <?= $pRetrait ? 'Retrait sur place' : '' ?>
                 <?= ($pRetrait && $pLivraison) ? ' · ' : '' ?>
-                <?= $pLivraison ? '🚚 Livraison disponible' : '' ?>
+                <?= $pLivraison ? 'Livraison disponible' : '' ?>
                 <?= $pModalites !== '' ? ' — ' . e($pModalites) : '' ?>
               </td>
             </tr>
@@ -1428,7 +1412,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
                 </tr>
               <?php endif; ?>
             <?php endforeach; ?>
-            <tr><td>Date de publication</td><td>🕒 <?= e($pDate) ?> · 👁️ <?= $pVues ?> vue(s)</td></tr>
+            <tr><td>Date de publication</td><td><?= e($pDate) ?> · <?= $pVues ?> vue(s)</td></tr>
           </tbody>
         </table>
       </div>
@@ -1438,8 +1422,8 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <div class="detail-right-column">
       <div class="panel detail-buy-panel">
         <div class="modal-badges-row">
-          <span class="badge-dispo <?= e($modeMeta['badge']) ?>"><?= $modeMeta['icon'] ?> <?= e($modeMeta['label']) ?></span>
-          <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['label']) ?></span>
+          <span class="badge-dispo <?= e($modeMeta['badge']) ?>"><?= e($modeMeta['label']) ?></span>
+          <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['label']) ?></span>
         </div>
 
         <h1 class="detail-page-title"><?= e($pNom) ?></h1>
@@ -1461,7 +1445,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
 
           <?php if (!empty($priceEstimate['has_data'])): ?>
             <div class="price-benchmark-note">
-              📊 Repère ECOAGRI : <?= e(number_format((float)$priceEstimate['min_price'], 2, ',', ' ')) ?> – <?= e(number_format((float)$priceEstimate['max_price'], 2, ',', ' ')) ?> DT / <?= e($priceEstimate['unit']) ?>
+               Repère ECOAGRI : <?= e(number_format((float)$priceEstimate['min_price'], 2, ',', ' ')) ?> – <?= e(number_format((float)$priceEstimate['max_price'], 2, ',', ' ')) ?> DT / <?= e($priceEstimate['unit']) ?>
               <small class="muted">(basé sur <?= (int)$priceEstimate['sample_count'] ?> annonce(s) comparable(s))</small>
             </div>
           <?php endif; ?>
@@ -1471,7 +1455,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <?php if (in_array($pMode, ['prix_fixe', 'location'], true)): ?>
           <?php if ($pListingStatus === 'publiee' && $pDispo === 'disponible'): ?>
             <?php if (!$currentUser): ?>
-              <a class="button full-width" href="<?= e(url('/connexion')) ?>">Se connecter pour commander ↗</a>
+              <a class="button full-width" href="<?= e(url('/connexion')) ?>">Se connecter pour commander </a>
             <?php elseif ($currentUserId !== $sellerId): ?>
               <form method="post" action="<?= e(url('/marketplace/commander')) ?>" class="detail-action-form">
                 <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
@@ -1508,7 +1492,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
 
                 <input type="hidden" name="message" value="Commande directe ECOAGRI (Paiement à la livraison)">
                 <button type="submit" class="button full-width">
-                  <?= $pMode === 'location' ? 'Demander la location ↗' : 'Commander maintenant (Paiement à la livraison) ↗' ?>
+                  <?= $pMode === 'location' ? 'Demander la location ' : 'Commander maintenant (Paiement à la livraison) ' ?>
                 </button>
               </form>
             <?php endif; ?>
@@ -1520,7 +1504,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <?php elseif ($pMode === 'negociable'): ?>
           <?php if ($pListingStatus === 'publiee' && $pDispo === 'disponible'): ?>
             <?php if (!$currentUser): ?>
-              <a class="button full-width" href="<?= e(url('/connexion')) ?>">Se connecter pour proposer une offre ↗</a>
+              <a class="button full-width" href="<?= e(url('/connexion')) ?>">Se connecter pour proposer une offre </a>
             <?php elseif ($currentUserId !== $sellerId): ?>
               <form method="post" action="<?= e(url('/marketplace/offre/soumettre')) ?>" class="detail-action-form">
                 <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
@@ -1541,7 +1525,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
                   Message de négociation (optionnel)
                   <textarea name="message" rows="2" placeholder="Précisez vos conditions de retrait ou paiement..."></textarea>
                 </label>
-                <button type="submit" class="button full-width">🤝 Envoyer mon offre de prix ↗</button>
+                <button type="submit" class="button full-width"> Envoyer mon offre de prix </button>
               </form>
             <?php endif; ?>
           <?php endif; ?>
@@ -1552,8 +1536,8 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               <?php foreach ($buyerOffers as $bo): ?>
                 <?php $os = $offerStatuses[$bo['statut']] ?? $offerStatuses['en_attente']; ?>
                 <div class="mini-offer-row">
-                  <span><?= e(number_format((float)$bo['prix_propose'], 2, ',', ' ')) ?> DT × <?= e($bo['quantite']) ?></span>
-                  <span class="badge-dispo <?= e($os['badge']) ?>"><?= $os['icon'] ?> <?= e($os['label']) ?></span>
+                  <span><?= e(number_format((float)$bo['prix_propose'], 2, ',', ' ')) ?> DT x <?= e($bo['quantite']) ?></span>
+                  <span class="badge-dispo <?= e($os['badge']) ?>"><?= e($os['label']) ?></span>
                   <?php if ($bo['statut'] === 'en_attente'): ?>
                     <form method="post" action="<?= e(url('/marketplace/offre/annuler')) ?>" class="form-inline-reset">
                       <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
@@ -1572,7 +1556,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
           <?php $aucStatus = $auctionStatuses[$auction['statut']] ?? $auctionStatuses['active']; ?>
           <div class="auction-box">
             <div class="auction-status-line">
-              <span class="badge-dispo <?= e($aucStatus['badge']) ?>"><?= $aucStatus['icon'] ?> <?= e($aucStatus['label']) ?></span>
+              <span class="badge-dispo <?= e($aucStatus['badge']) ?>"><?= e($aucStatus['label']) ?></span>
               <span class="muted" data-countdown="<?= e($auction['date_fin']) ?>" data-server-now="<?= e($auction['server_now']) ?>">
                 Clôture serveur : <?= e($auction['date_fin']) ?>
               </span>
@@ -1580,7 +1564,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
 
             <?php if ($auction['statut'] === 'active'): ?>
               <?php if (!$currentUser): ?>
-                <a class="button full-width" href="<?= e(url('/connexion')) ?>">Se connecter pour enchérir ↗</a>
+                <a class="button full-width" href="<?= e(url('/connexion')) ?>">Se connecter pour enchérir </a>
               <?php elseif ($currentUserId !== $sellerId): ?>
                 <form method="post" action="<?= e(url('/marketplace/enchere/encherir')) ?>" class="detail-action-form">
                   <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
@@ -1590,7 +1574,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
                     Votre enchère (DT) — minimum <?= e(number_format((float)$auction['min_next_bid'], 2, ',', ' ')) ?> DT
                     <input type="number" name="montant" step="0.5" min="<?= e($auction['min_next_bid']) ?>" value="<?= e($auction['min_next_bid']) ?>" required>
                   </label>
-                  <button type="submit" class="button full-width">🔨 Placer mon enchère ↗</button>
+                  <button type="submit" class="button full-width">Placer mon enchère</button>
                 </form>
               <?php else: ?>
                 <p class="info-callout-box">Enchère en cours (<?= (int)$auction['nb_offres'] ?> offre(s)). Un vendeur ne peut pas enchérir sur son propre lot.</p>
@@ -1600,7 +1584,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
                 <?php if (!empty($auction['id_gagnant'])): ?>
                   Enchère remportée par <strong><?= e($auction['gagnant_nom'] ?? 'Acheteur') ?></strong> à <strong><?= e(number_format((float)$auction['prix_actuel'], 2, ',', ' ')) ?> DT</strong>.
                   <?php if (!empty($auction['achat_confirme'])): ?>
-                    <br><strong>✓ Transaction confirmée.</strong>
+                    <br><strong> Transaction confirmée.</strong>
                   <?php endif; ?>
                 <?php else: ?>
                   Enchère terminée sans offre enregistrée.
@@ -1629,8 +1613,8 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <?php endif; ?>
 
         <div class="detail-contact-buttons">
-          <a class="button small secondary flex-1" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $pTel)) ?>">📞 <?= e(format_phone_display($pTel)) ?></a>
-          <a class="button small whatsapp flex-1" href="<?= e($waUrl) ?>" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          <a class="button small secondary flex-1" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $pTel)) ?>"> <?= e(format_phone_display($pTel)) ?></a>
+          <a class="button small whatsapp flex-1" href="<?= e($waUrl) ?>" target="_blank" rel="noopener noreferrer"> WhatsApp</a>
         </div>
       </div>
 
@@ -1643,7 +1627,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
             <strong><a href="<?= e(seller_profile_url($sellerId)) ?>" class="product-title-link"><?= e($sellerName) ?></a></strong>
             <div>
               <?php if ($sellerVerified): ?>
-                <span class="badge-verified">✓ Compte vérifié ECOAGRI</span>
+                <span class="badge-verified"> Compte vérifié ECOAGRI</span>
               <?php else: ?>
                 <span class="badge-dispo">Membre standard (non vérifié)</span>
               <?php endif; ?>
@@ -1651,17 +1635,17 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
           </div>
         </div>
         <div class="seller-card-stats-line">
-          <span>★ <?= $sellerReviewsCnt > 0 ? e(number_format($sellerRating, 1)) . ' (' . $sellerReviewsCnt . ' avis)' : 'Aucun avis' ?></span>
-          <span>✅ <?= $sellerCompleted ?> vente(s) finalisée(s)</span>
+          <span>Note : <?= $sellerReviewsCnt > 0 ? e(number_format($sellerRating, 1)) . '/5 (' . $sellerReviewsCnt . ' avis)' : 'Aucun avis' ?></span>
+          <span><?= $sellerCompleted ?> vente(s) finalisée(s)</span>
         </div>
-        <a href="<?= e(seller_profile_url($sellerId)) ?>" class="button small light full-width">Voir le profil complet du vendeur ↗</a>
+        <a href="<?= e(seller_profile_url($sellerId)) ?>" class="button small light full-width">Voir le profil complet du vendeur </a>
       </div>
     </div>
   </div>
 
   <!-- Questions & Comments Section -->
   <div class="panel detail-comments-panel" id="commentsSection">
-    <h3>💬 Questions & Commentaires (<?= count($comments) ?>)</h3>
+    <h3> Questions & Commentaires (<?= count($comments) ?>)</h3>
     <?php if (!empty($comments)): ?>
       <div class="comments-list-scroll">
         <?php foreach ($comments as $cm): ?>
@@ -1685,7 +1669,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
         <textarea name="contenu" rows="2" required minlength="2" maxlength="1000" placeholder="Posez une question au vendeur sur ce lot..."></textarea>
         <div class="comment-submit-row">
-          <button type="submit" class="button small">Publier la question ↗</button>
+          <button type="submit" class="button small">Publier la question </button>
         </div>
       </form>
     <?php else: ?>
@@ -1698,7 +1682,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <div class="discovery-block-gap">
       <div class="section-heading section-heading-spaced">
         <h2>Autres annonces de <?= e($sellerName) ?>.</h2>
-        <a class="text-link" href="<?= e(seller_profile_url($sellerId)) ?>">Voir toute sa boutique →</a>
+        <a class="text-link" href="<?= e(seller_profile_url($sellerId)) ?>">Voir toute sa boutique </a>
       </div>
       <div class="product-cards-grid">
         <?php foreach ($sellerProducts as $product): ?>
@@ -1734,11 +1718,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -1752,7 +1734,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -1766,19 +1748,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -1792,11 +1774,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -1807,13 +1789,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -1838,10 +1820,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -1858,7 +1840,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <div class="discovery-block-gap">
       <div class="section-heading section-heading-spaced">
         <h2>Produits similaires sur ECOAGRI.</h2>
-        <a class="text-link" href="<?= e(url('/marketplace/catalogue?categorie=' . rawurlencode($mainProductCat))) ?>">Explorer la catégorie →</a>
+        <a class="text-link" href="<?= e(url('/marketplace/catalogue?categorie=' . rawurlencode($mainProductCat))) ?>">Explorer la catégorie </a>
       </div>
       <div class="product-cards-grid">
         <?php foreach ($similarProducts as $product): ?>
@@ -1894,11 +1876,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -1912,7 +1892,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -1926,19 +1906,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -1952,11 +1932,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -1967,13 +1947,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -1998,10 +1978,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -2042,7 +2022,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
       <div class="flex-1">
         <div class="modal-badges-row">
           <?php if ($isVerified): ?>
-            <span class="badge-verified">✓ Vendeur vérifié ECOAGRI</span>
+            <span class="badge-verified"> Vendeur vérifié ECOAGRI</span>
           <?php else: ?>
             <span class="badge-dispo">Statut standard (non vérifié)</span>
           <?php endif; ?>
@@ -2050,7 +2030,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         </div>
         <h1><?= e($sellerName) ?></h1>
         <p class="muted">
-          📍 <?= e($sellerGov) ?><?= $sellerDel !== '' ? ' · ' . e($sellerDel) : '' ?>
+          <?= e($sellerGov) ?><?= $sellerDel !== '' ? ' · ' . e($sellerDel) : '' ?>
           · Membre depuis <?= e(substr((string)($seller['date_creation'] ?? ''), 0, 10)) ?>
         </p>
         <?php if ($sellerDesc !== ''): ?>
@@ -2070,7 +2050,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
       </div>
       <div class="dash-kpi-card">
         <span class="dash-kpi-label">Note moyenne</span>
-        <strong class="dash-kpi-value"><?= $reviewCount > 0 ? e(number_format($avgRating, 1)) . ' ★' : '—' ?></strong>
+        <strong class="dash-kpi-value"><?= $reviewCount > 0 ? e(number_format($avgRating, 1)) . ' / 5' : '—' ?></strong>
       </div>
       <div class="dash-kpi-card">
         <span class="dash-kpi-label">Avis clients</span>
@@ -2115,7 +2095,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
           <textarea name="commentaire" rows="2" maxlength="1000" placeholder="Partagez votre retour d’expérience avec la communauté ECOAGRI..."></textarea>
         </label>
         <div class="comment-submit-row">
-          <button type="submit" class="button small">Publier mon avis vérifié ↗</button>
+          <button type="submit" class="button small">Publier mon avis vérifié </button>
         </div>
       </form>
     <?php endif; ?>
@@ -2128,7 +2108,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
           <article class="comment-item-card">
             <div class="comment-header-row">
               <strong><?= e($rev['acheteur_nom'] ?? 'Acheteur') ?></strong>
-              <span class="comment-rating-stars"><?= str_repeat('★', (int)$rev['note']) . str_repeat('☆', max(0, 5 - (int)$rev['note'])) ?></span>
+              <span class="comment-rating-stars"><?= (int)$rev['note'] ?> / 5</span>
             </div>
             <?php if (!empty($rev['nom_produit'])): ?>
               <small class="muted">Achat vérifié : <?= e($rev['nom_produit']) ?> · <?= e(substr((string)$rev['date_creation'], 0, 10)) ?></small>
@@ -2146,7 +2126,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
   <div class="discovery-block-gap">
     <div class="section-heading section-heading-spaced">
       <h2>Annonces publiées par <?= e($sellerName) ?> (<?= count($listings) ?>)</h2>
-      <a class="text-link" href="<?= e(url('/marketplace/catalogue')) ?>">Retour au catalogue →</a>
+      <a class="text-link" href="<?= e(url('/marketplace/catalogue')) ?>">Retour au catalogue </a>
     </div>
     <?php if (empty($listings)): ?>
       <div class="empty-state panel">
@@ -2187,11 +2167,9 @@ $pAuction    = is_array($product['enchere'] ?? null) ? $product['enchere'] : nul
 $pPrixDisplay = ($pMode === 'enchere' && $pAuction)
     ? (float)$pAuction['prix_actuel']
     : (float)($product['prix'] ?? $product['Prix (DT)'] ?? 0);
-
-$catIcon     = $categories[$pCat]['icon'] ?? '▧';
-$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo', 'icon' => '🏷️'];
+$modeMeta    = $sellingModes[$pMode] ?? ['short' => 'Prix fixe', 'badge' => 'badge-dispo'];
 $availList   = $availabilities ?? [];
-$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'icon' => '🟢', 'short' => ucfirst($pDispo)];
+$dispoMeta   = $availList[$pDispo] ?? ['badge' => 'badge-dispo', 'short' => ucfirst($pDispo)];
 $isFav       = in_array($pId, $favoriteIds ?? [], true);
 $detailUrl   = product_detail_url($pId);
 $sellerUrl   = seller_profile_url($pVendeurId);
@@ -2205,7 +2183,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <img src="<?= e($pImgUrl) ?>" alt="<?= e($pNom) ?>" loading="lazy" class="product-card-img">
       <?php else: ?>
         <div class="product-placeholder-media">
-          <span class="product-placeholder-icon" aria-hidden="true"><?= $catIcon ?></span>
+          <span class="product-placeholder-label" aria-hidden="true">Photo indisponible</span>
         </div>
       <?php endif; ?>
     </a>
@@ -2219,19 +2197,19 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
               data-fav-toggle="<?= $pId ?>"
               aria-label="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"
               title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>">
-        <?= $isFav ? '❤️' : '🤍' ?>
+        <?= $isFav ? 'Retirer' : 'Favori' ?>
       </button>
     </form>
 
     <span class="product-mode-overlay <?= e($modeMeta['badge']) ?>">
-      <?= $modeMeta['icon'] ?> <?= e($modeMeta['short']) ?>
+      <?= e($modeMeta['short']) ?>
     </span>
   </div>
 
   <div class="product-card-body">
     <div class="product-card-top">
-      <span class="product-cat-badge"><?= $catIcon ?> <?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
-      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= $dispoMeta['icon'] ?> <?= e($dispoMeta['short']) ?></span>
+      <span class="product-cat-badge"><?= e($pHierarchy !== '' ? $pHierarchy : $pCat) ?></span>
+      <span class="badge-dispo <?= e($dispoMeta['badge']) ?>"><?= e($dispoMeta['short']) ?></span>
     </div>
 
     <h3 class="product-card-title">
@@ -2245,11 +2223,11 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <span class="mini-chip">État : <?= e($pEtat) ?></span>
       <?php endif; ?>
       <?php if ($pLivraison): ?>
-        <span class="mini-chip mini-chip-green">🚚 Livraison</span>
+        <span class="mini-chip mini-chip-green">Livraison</span>
       <?php endif; ?>
       <?php if ($pMode === 'enchere' && $pAuction && !empty($pAuction['date_fin'])): ?>
         <span class="mini-chip mini-chip-warn" data-countdown="<?= e($pAuction['date_fin']) ?>" data-server-now="<?= e(date('Y-m-d H:i:s')) ?>">
-          ⏳ Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
+          Clôture : <?= e(substr((string)$pAuction['date_fin'], 0, 16)) ?>
         </span>
       <?php endif; ?>
     </div>
@@ -2260,13 +2238,13 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
         <div class="seller-name-row">
           <strong class="seller-name"><?= e($pVendeur) ?></strong>
           <?php if ($pVerified): ?>
-            <span class="badge-verified">✓ Vérifié</span>
+            <span class="badge-verified"> Vérifié</span>
           <?php endif; ?>
         </div>
         <div class="seller-meta-row">
-          <span class="seller-meta-item">📍 <?= e($pLocLabel) ?></span>
+          <span class="seller-meta-item"><?= e($pLocLabel) ?></span>
           <?php if ($pReviewCnt > 0): ?>
-            <span class="seller-meta-item">★ <?= e(number_format($pRating, 1)) ?> (<?= $pReviewCnt ?>)</span>
+            <span class="seller-meta-item">Note : <?= e(number_format($pRating, 1)) ?>/5 (<?= $pReviewCnt ?>)</span>
           <?php endif; ?>
         </div>
       </div>
@@ -2291,10 +2269,10 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
     <a class="button small" href="<?= e($detailUrl) ?>">
       <?php
         echo match ($pMode) {
-            'enchere'    => 'Enchérir ↗',
-            'negociable' => 'Faire offre ↗',
-            'location'   => 'Louer ↗',
-            default      => 'Voir l’offre ↗',
+            'enchere'    => 'Enchérir ',
+            'negociable' => 'Faire offre ',
+            'location'   => 'Louer ',
+            default      => 'Voir l’offre ',
         };
       ?>
     </a>
@@ -2309,7 +2287,7 @@ $currentUri  = '/' . ltrim((string)($currentUri ?? '/marketplace/catalogue'), '/
 
 <?php break; ?>
 <?php case '404': ?>
-<section class="container section empty-state"><div class="eyebrow">404 · UNE AUTRE VOIE</div><h1>Cette page est introuvable.</h1><p>L’adresse demandée n’existe pas ou a été déplacée.</p><a class="button" href="<?= e(url('/')) ?>">Retour à l’accueil ↗</a></section>
+<section class="container section empty-state"><div class="eyebrow">404 · UNE AUTRE VOIE</div><h1>Cette page est introuvable.</h1><p>L’adresse demandée n’existe pas ou a été déplacée.</p><a class="button" href="<?= e(url('/')) ?>">Retour à l’accueil </a></section>
 
 <?php break; ?>
 <?php default: throw new RuntimeException("Unknown view template: " . $currentView); endswitch; ?>

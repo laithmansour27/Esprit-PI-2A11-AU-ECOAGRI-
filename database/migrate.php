@@ -398,7 +398,16 @@ $mainCatsSeed = [
     ['equipements_agricoles', 'Équipements agricoles', '🚜', 'Tracteurs, moissonneuses, systèmes d’irrigation et matériel en vente ou location.', 3],
     ['dechets_sous_produits', 'Déchets & Sous-produits agricoles', '♻️', 'Grignons d’olive, paille, fumier, résidus de taille et biomasse valorisable.', 4],
 ];
-$insMainCat = $pdo->prepare('INSERT IGNORE INTO marketplace_categories (code, nom, icon, description, ordre, est_active) VALUES (?, ?, ?, ?, ?, 1)');
+$insMainCat = $pdo->prepare(
+    'INSERT INTO marketplace_categories (code, nom, icon, description, ordre, est_active)
+     VALUES (?, ?, ?, ?, ?, 1)
+     ON DUPLICATE KEY UPDATE
+        nom = VALUES(nom),
+        icon = VALUES(icon),
+        description = VALUES(description),
+        ordre = VALUES(ordre),
+        est_active = 1'
+);
 foreach ($mainCatsSeed as $mc) {
     $insMainCat->execute($mc);
 }

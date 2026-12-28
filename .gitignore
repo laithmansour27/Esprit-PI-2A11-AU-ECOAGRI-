@@ -10,3 +10,6 @@ Thumbs.db
 /public/uploads/
 # Fichiers locaux
 .claude/
+
+# Full local database exports can contain account data.
+/database/ecoagri-demo.sql

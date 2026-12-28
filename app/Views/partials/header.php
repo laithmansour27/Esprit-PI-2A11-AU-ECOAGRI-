@@ -41,6 +41,11 @@
                 <small><?= e(ucfirst($currentUser['nom_role'] ?? '')) ?></small>
             </div>
 
+            <a class="profile-edit-link" href="<?= e(url('/espace/profil')) ?>">
+                <span>Modifier mon profil</span>
+                <span aria-hidden="true">→</span>
+            </a>
+
             <form
                 method="POST"
                 action="<?= e(url('/deconnexion')) ?>"

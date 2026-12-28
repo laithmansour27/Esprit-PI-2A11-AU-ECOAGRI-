@@ -1061,6 +1061,26 @@ td {
     font-size: 11px;
 }
 
+.profile-edit-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 10px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    color: var(--dark);
+    font-size: 12px;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.profile-edit-link:hover,
+.profile-edit-link:focus-visible {
+    background: #f0f5ec;
+    color: #2f6848;
+}
+
 .profile-logout {
     width: 100%;
     padding: 9px 10px;

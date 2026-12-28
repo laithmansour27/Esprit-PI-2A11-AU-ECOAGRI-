@@ -40,6 +40,8 @@ return [
     // ESPACE PRIVÉ COMMUN : le rôle est contrôlé dans chaque contrôleur.
     'GET /espace/dashboard' => ['DashboardController', 'index'],
     'GET /espace/module' => ['DashboardController', 'module'],
+    'GET /espace/profil' => ['ProfileController', 'index'],
+    'POST /espace/profil' => ['ProfileController', 'update'],
     'GET /espace/irrigation' => ['IrrigationController', 'index'],
     'POST /espace/irrigation/api' => ['IrrigationController', 'handle'],
     'GET /espace/dechets' => ['DechetsController', 'index'],

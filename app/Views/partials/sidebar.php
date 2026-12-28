@@ -43,6 +43,15 @@ $label = $isAdmin
             </li>
 
             <li class="backoffice-nav-item">
+                <a class="<?= $currentPage === 'profile' ? 'active' : '' ?>"
+                   href="<?= e(url('/espace/profil')) ?>"
+                   <?= $currentPage === 'profile' ? 'aria-current="page"' : '' ?>>
+                    <span class="backoffice-nav-icon" aria-hidden="true">♙</span>
+                    Mon profil
+                </a>
+            </li>
+
+            <li class="backoffice-nav-item">
                 <a class="<?= $currentPage === 'marketplace' ? 'active' : '' ?>"
                    href="<?= e(url('/marketplace/catalogue')) ?>"
                    <?= $currentPage === 'marketplace' ? 'aria-current="page"' : '' ?>>

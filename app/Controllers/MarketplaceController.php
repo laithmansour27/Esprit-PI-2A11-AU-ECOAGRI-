@@ -758,13 +758,52 @@ trait ProductControllerActions
         $names = [];
         $customizable = [];
         $defaultUnits = [];
+        $seenSubcategories = [];
+        $categoryCode = (string) ($cat['code'] ?? '');
+        $canonicalCategory = null;
+        $canonicalSubcategories = [];
+
+        foreach ($this->fallbackCategoryDefinitions() as $fallbackCategory) {
+            if ((string) $fallbackCategory['code'] === $categoryCode) {
+                $canonicalCategory = $fallbackCategory;
+            }
+            foreach ($fallbackCategory['subcategories_detailed'] as $fallbackSubcategory) {
+                $canonicalSubcategories[(int) $fallbackSubcategory['id_sous_categorie']] = $fallbackSubcategory;
+            }
+        }
+
+        $categoryName = (string) $cat['nom'];
+        if (str_contains($categoryName, '?') && $canonicalCategory !== null) {
+            $categoryName = $canonicalCategory['nom'];
+        }
+        $description = (string) ($cat['description'] ?? '');
+        if (str_contains($description, '?') && $canonicalCategory !== null) {
+            $description = $canonicalCategory['description'];
+        }
 
         foreach ($cat['subcategories_detailed'] ?? [] as $sub) {
             if ($activeOnly && empty($sub['est_active'])) {
                 continue;
             }
+            $subcategoryId = (int) ($sub['id_sous_categorie'] ?? 0);
+            $canonicalSubcategory = $canonicalSubcategories[$subcategoryId] ?? null;
+            if (str_contains((string) ($sub['nom'] ?? ''), '?') && $canonicalSubcategory !== null) {
+                $sub['nom'] = $canonicalSubcategory['nom'];
+            }
+            if (str_contains((string) ($sub['unite_defaut'] ?? ''), '?') && $canonicalSubcategory !== null) {
+                $sub['unite_defaut'] = $canonicalSubcategory['unite_defaut'];
+            }
+            $subcategoryName = trim((string) $sub['nom']);
+            $subcategoryKey = function_exists('mb_strtolower')
+                ? mb_strtolower($subcategoryName, 'UTF-8')
+                : strtolower($subcategoryName);
+            if (isset($seenSubcategories[$subcategoryKey])) {
+                continue;
+            }
+            $seenSubcategories[$subcategoryKey] = true;
+
             $detailed[] = $sub;
-            $names[] = $sub['nom'];
+            $names[] = $subcategoryName;
             if (!empty($sub['est_personnalisable'])) {
                 $customizable[] = $sub['nom'];
             }
@@ -775,11 +814,11 @@ trait ProductControllerActions
 
         return [
             'id_categorie'           => (int)$cat['id_categorie'],
-            'code'                   => (string)$cat['code'],
-            'family'                 => (string)$cat['code'],
-            'nom'                    => (string)$cat['nom'],
+            'code'                   => $categoryCode,
+            'family'                 => $categoryCode,
+            'nom'                    => $categoryName,
             'icon'                   => (string)$cat['icon'],
-            'description'            => (string)($cat['description'] ?? ''),
+            'description'            => $description,
             'ordre'                  => (int)($cat['ordre'] ?? 0),
             'est_active'             => (int)($cat['est_active'] ?? 1),
             'total_products'         => (int)($cat['total_products'] ?? 0),
@@ -804,7 +843,8 @@ trait ProductControllerActions
             if ($activeOnly && empty($cat['est_active'])) {
                 continue;
             }
-            $result[$cat['nom']] = $this->formatCategoryEntry($cat, $activeOnly);
+            $formattedCategory = $this->formatCategoryEntry($cat, $activeOnly);
+            $result[$formattedCategory['nom']] = $formattedCategory;
         }
 
         self::$categoryCache[$cacheKey] = $result;

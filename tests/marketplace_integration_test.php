@@ -124,6 +124,84 @@ if (!str_contains($templateContent, "case 'marketplace_overview':")
     || preg_match('/<section class="container section">/', $templateContent)) {
     throw new RuntimeException('Marketplace pages must render inside the shared site layout.');
 }
+$marketplaceButtonCss = file_get_contents(dirname(__DIR__) . '/public/assets/css/marketplace-redesign.css');
+$marketplaceScript = file_get_contents(dirname(__DIR__) . '/public/assets/js/marketplace.bundle.js');
+if (
+    str_contains($templateContent, '<svg') ||
+    str_contains($templateContent, '<i class="fas ') ||
+    str_contains($templateContent, '<?= $catIcon ?>') ||
+    str_contains($templateContent, '<?= $modeMeta[\'icon\'] ?>') ||
+    str_contains($templateContent, '<?= $dispoMeta[\'icon\'] ?>') ||
+    preg_match('/[\x{2300}-\x{27BF}\x{1F000}-\x{1FAFF}]/u', $templateContent) ||
+    preg_match('/[\x{2300}-\x{27BF}\x{1F000}-\x{1FAFF}]/u', $marketplaceScript) ||
+    str_contains($marketplaceScript, 'info.icon') ||
+    !str_contains($marketplaceButtonCss, '.marketplace-page .btn-primary:hover') ||
+    !str_contains($marketplaceButtonCss, '@media (prefers-reduced-motion: reduce)')
+) {
+    throw new RuntimeException('Marketplace controls must be icon-free and keep accessible button animations.');
+}
+$categoryFormatter = new ReflectionMethod(MarketplaceController::class, 'formatCategoryEntry');
+$marketplaceController = new MarketplaceController();
+$formattedCategory = $categoryFormatter->invoke($marketplaceController, [
+    'id_categorie' => 2,
+    'code' => 'animaux_elevage',
+    'nom' => 'Animaux & ?????levage',
+    'icon' => '',
+    'description' => 'Bovins et cam????lid????s.',
+    'ordre' => 2,
+    'est_active' => 1,
+    'subcategories_detailed' => [
+        [
+            'id_sous_categorie' => 15,
+            'id_categorie' => 2,
+            'nom' => 'Caprins (Ch????vres)',
+            'unite_defaut' => 't????te',
+            'est_personnalisable' => 0,
+            'est_active' => 1,
+            'ordre' => 3,
+        ],
+        [
+            'id_sous_categorie' => 16,
+            'id_categorie' => 2,
+            'nom' => 'Caprins (Chèvres)',
+            'unite_defaut' => 'tête',
+            'est_personnalisable' => 0,
+            'est_active' => 1,
+            'ordre' => 4,
+        ],
+        [
+            'id_sous_categorie' => 17,
+            'id_categorie' => 2,
+            'nom' => 'Camélidés',
+            'unite_defaut' => 'tête',
+            'est_personnalisable' => 0,
+            'est_active' => 1,
+            'ordre' => 5,
+        ],
+        [
+            'id_sous_categorie' => 18,
+            'id_categorie' => 2,
+            'nom' => 'Camélidés',
+            'unite_defaut' => 'tête',
+            'est_personnalisable' => 0,
+            'est_active' => 1,
+            'ordre' => 6,
+        ],
+    ],
+]);
+if (
+    $formattedCategory['nom'] !== 'Animaux & Élevage' ||
+    str_contains($formattedCategory['description'], '?') ||
+    $formattedCategory['subcategories_detailed'][0]['nom'] !== 'Caprins (Chèvres)' ||
+    $formattedCategory['subcategories_detailed'][0]['unite_defaut'] !== 'tête' ||
+    count($formattedCategory['subcategories_detailed']) !== 2 ||
+    count(array_filter(
+        $formattedCategory['subcategories'],
+        static fn(string $name): bool => $name === 'Caprins (Chèvres)'
+    )) !== 1
+) {
+    throw new RuntimeException('Broken question-mark text must be replaced with canonical Marketplace labels.');
+}
 foreach (['css/marketplace.css', 'css/marketplace-redesign.css', 'css/marketplace-dashboard.css', 'js/marketplace.bundle.js', 'js/marketplace-shop.js'] as $asset) {
     if (!is_file(dirname(__DIR__) . '/public/assets/' . $asset)) {
         throw new RuntimeException('Marketplace asset is missing: ' . $asset);

@@ -438,16 +438,30 @@ return static function (PDO $pdo): void {
             float $stock,
             string $unit
         ) use ($one, $pdo, $farmerId, $users, $category): int {
+            $classification = $category($categoryCode, $subCategory);
             $existing = $one('SELECT id_produit, id_agriculteur FROM produits WHERE nom = ? LIMIT 1', [$name]);
             if ($existing) {
                 if ((int)$existing['id_agriculteur'] !== $farmerId) {
                     throw new RuntimeException("The demo product name is already used by another seller: {$name}");
                 }
 
+                $pdo->prepare(
+                    'UPDATE produits
+                     SET categorie = ?, famille_categorie = ?, id_categorie = ?,
+                         id_sous_categorie = ?, sous_categorie = ?
+                     WHERE id_produit = ?'
+                )->execute([
+                    $classification['categorie'],
+                    $categoryCode,
+                    (int)$classification['id_categorie'],
+                    (int)$classification['id_sous_categorie'],
+                    $classification['sous_categorie'],
+                    (int)$existing['id_produit'],
+                ]);
+
                 return (int)$existing['id_produit'];
             }
 
-            $classification = $category($categoryCode, $subCategory);
             $pdo->prepare(
                 'INSERT INTO produits
                     (nom, categorie, description, prix, mode_vente, stock, quantite_min, unite, telephone,
