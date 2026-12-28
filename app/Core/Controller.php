@@ -23,23 +23,28 @@ abstract class Controller
         $modules = $activeUser
             ? GeneralController::availableModules($activeUser)
             : [];
-        $privateShell = $area === 'front' && isset($modules['marketplace']);
+        $privateShell = $area === 'front'
+            && $activeUser !== null
+            && empty($data['publicShell']);
+
+        $data['user'] = $activeUser;
+        $data['currentUser'] = $activeUser;
+        $data['isAuthenticated'] = $activeUser !== null;
+        $data['extraCss'] = array_values(array_unique(array_merge(
+            $data['extraCss'] ?? [],
+            ['css/marketplace.css'],
+            $privateShell ? ['css/marketplace-dashboard.css'] : []
+        )));
+        $data['extraJs'] = array_values(array_unique(array_merge(
+            $data['extraJs'] ?? [],
+            ['js/marketplace.bundle.js']
+        )));
 
         if ($privateShell) {
-            $data['user'] = $activeUser;
-            $data['currentUser'] = $activeUser;
             $data['modules'] = $modules;
             $data['csrfToken'] = GeneralController::csrfToken();
             $data['privateShell'] = true;
             $data['currentPage'] = 'marketplace';
-            $data['extraCss'] = array_values(array_unique(array_merge(
-                $data['extraCss'] ?? [],
-                ['css/marketplace-dashboard.css', 'css/marketplace.css']
-            )));
-            $data['extraJs'] = array_values(array_unique(array_merge(
-                $data['extraJs'] ?? [],
-                ['js/marketplace.bundle.js']
-            )));
         }
 
         if (!array_key_exists('unreadNotifCount', $data)) {
@@ -57,14 +62,25 @@ abstract class Controller
                 }
             }
         }
-        extract($data);
         $viewsDir = dirname(__DIR__) . "/Views/marketplace/$area";
-        $flashes  = Session::pullFlash();
+        $viewFile = $viewsDir . '/content.php';
+        if (!is_file($viewFile)) {
+            throw new RuntimeException('Marketplace view not found: ' . $viewFile);
+        }
+
+        $currentView = basename(str_replace('\\', '/', $view));
+        $renderMode = 'content';
+        $flashes = Session::pullFlash();
+        extract($data);
 
         ob_start();
-        require "$viewsDir/$view.php";
-        $content = ob_get_clean();
-        require "$viewsDir/layout.php";
+        require $viewFile;
+        $content = (string) ob_get_clean();
+
+        $layoutFile = $privateShell
+            ? dirname(__DIR__) . '/Views/layout.php'
+            : dirname(__DIR__) . '/Views/front/layout.php';
+        require $layoutFile;
     }
 
     /** Flash a message and redirect cleanly. */

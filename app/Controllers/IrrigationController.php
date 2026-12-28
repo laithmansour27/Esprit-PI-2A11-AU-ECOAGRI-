@@ -75,7 +75,7 @@ class IrrigationController extends GeneralController
                 $this->send(true, [
                     'sources' => $model->sources(),
                     'parcelles' => $model->parcels($farmerId),
-                    'irrigations' => $model->irrigations($farmerId),
+                    'irrigations' => $model->irrigations(null),
                 ]);
             }
 

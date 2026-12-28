@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Module « Conseils & alertes ».
  * - Front Office  : /conseils...        (fil public, publier, répondre, aimer, notifications, chatbot)
  * - Back Office   : /espace/conseils... (CRUD, réponses, modération) réservé conseiller / administrateur
- * La logique SQL reste dans les classes PublicationC, ReponseC, AimeC et NotificationC (app/Controllers).
+ * La logique SQL reste dans les classes PublicationC, ReponseC, AimeC et NotificationC (app/Models).
  */
 class ConseilController extends GeneralController
 {
@@ -95,19 +95,22 @@ class ConseilController extends GeneralController
         return $this->normaliser(self::requireRole(['conseiller', 'administrateur']));
     }
 
-        /** Pages du module pour les membres connectés : même layout que le dashboard (sidebar). */
+    /** Le fil et les détails sont publics ; les actions de gestion restent privées. */
     private function front(string $view, array $data, string $title): void
     {
-        $user = $this->exigerMembre();
+        $publicPage = in_array($view, ['feed', 'detail'], true);
+        $user = $publicPage ? $this->membre() : $this->exigerMembre();
 
-        $this->render('../front/conseils/' . $view, $data + [
+        $viewData = $data + [
             'user' => $user,
-            'modules' => self::availableModules($user),
+            'modules' => $user ? self::availableModules($user) : [],
             'title' => $title,
             'currentPage' => 'conseils',
             'extraCss' => self::FRONT_CSS,
             'extraJs' => self::FRONT_JS,
-        ], 'private');
+        ];
+
+        $this->render(($publicPage ? 'conseils/' : '../front/conseils/') . $view, $viewData, $publicPage ? 'front' : 'private');
     }
 
     private function back(string $view, array $data, string $title, array $user, string $page = 'conseils'): void
@@ -140,15 +143,63 @@ class ConseilController extends GeneralController
        FRONT OFFICE
     ===================================================== */
 
-    /** GET /conseils : fil public */
+    /** GET /conseils : présentation publique du module */
     public function feed(): void
     {
         $user = $this->membre();
+        $this->render('conseils/overview', [
+            'user' => $user,
+            'modules' => $user ? self::availableModules($user) : [],
+            'title' => 'Conseils & alertes',
+            'currentPage' => 'conseils',
+            'extraCss' => array_merge(self::FRONT_CSS, ['css/module-overview.css']),
+            'publicOverview' => [
+                'eyebrow' => 'La communauté ECOAGRI',
+                'icon' => '☀',
+                'title' => 'Conseils & alertes',
+                'lead' => 'Retrouvez les conseils des agriculteurs et les alertes partagées par la communauté, région par région.',
+                'contentAnchor' => $user ? url('/espace/conseils/fil') : url('/connexion'),
+                'contentLabel' => $user ? 'Consulter le fil complet' : 'Se connecter pour consulter le fil',
+                'contentExternal' => true,
+                'sectionTitle' => 'Des informations utiles, partagées sur le terrain.',
+                'features' => [
+                    ['title' => 'Conseils de terrain', 'text' => 'Parcourez des pratiques et retours d’expérience agricoles.'],
+                    ['title' => 'Alertes régionales', 'text' => 'Repérez rapidement les alertes publiées pour les différentes régions.'],
+                    ['title' => 'Échange communautaire', 'text' => 'Connectez-vous pour publier, aimer et répondre aux publications.'],
+                ],
+            ],
+        ], 'front');
+    }
+
+    /** GET /espace/conseils/fil : fil de la communauté dans le layout privé */
+    public function privateFeed(): void
+    {
+        $user = $this->exigerMembre();
+        $type = $this->feedType();
+
+        $this->render('../front/conseils/feed', $this->feedData($type) + [
+            'user' => $user,
+            'modules' => self::availableModules($user),
+            'title' => 'Conseils & alertes',
+            'currentPage' => 'conseils',
+            'extraCss' => self::FRONT_CSS,
+            'extraJs' => self::FRONT_JS,
+            'isBackOfficeFeed' => true,
+        ], 'private');
+    }
+
+    private function feedType(): string
+    {
         $type = $_GET['type'] ?? 'tous';
         if (!in_array($type, ['tous', 'conseil', 'alerte'], true)) {
             $type = 'tous';
         }
 
+        return $type;
+    }
+
+    private function feedData(string $type): array
+    {
         $pc = new PublicationC();
         $rc = new ReponseC();
         $ac = new AimeC();
@@ -166,7 +217,7 @@ class ConseilController extends GeneralController
         $listeConseils = array_values(array_filter($liste, static fn($p) => $p['type'] === 'conseil'));
         $conseilDuJour = count($listeConseils) ? $listeConseils[(int) date('z') % count($listeConseils)] : null;
 
-        $this->front('feed', compact('type', 'pc', 'rc', 'ac', 'publications', 'nbConseils', 'nbAlertes', 'liste', 'dernieresAlertes', 'conseilDuJour'), 'Conseils & alertes');
+        return compact('type', 'pc', 'rc', 'ac', 'publications', 'nbConseils', 'nbAlertes', 'liste', 'dernieresAlertes', 'conseilDuJour');
     }
 
     /** GET /conseils/detail?id= */
@@ -189,6 +240,17 @@ class ConseilController extends GeneralController
     /** POST /conseils/publier */
     public function publier(): void
     {
+        $this->enregistrerPublication('/conseils');
+    }
+
+    /** POST /espace/conseils/publier */
+    public function publierBackOffice(): void
+    {
+        $this->enregistrerPublication('/espace/conseils/fil');
+    }
+
+    private function enregistrerPublication(string $destination): void
+    {
         $user = $this->exigerMembre();
         self::csrf();
 
@@ -198,7 +260,7 @@ class ConseilController extends GeneralController
 
         $erreur = validerPublicationPHP($_POST);
         if ($erreur !== '') {
-            $this->aller('/conseils', ['erreur' => $erreur], '#composer');
+            $this->aller($destination, ['erreur' => $erreur], '#composer');
         }
 
         $titre = trim($_POST['titre']);
@@ -218,11 +280,22 @@ class ConseilController extends GeneralController
         } else {
             self::flash('ok', 'Votre publication est en ligne. Merci !');
         }
-        $this->aller('/conseils');
+        $this->aller($destination);
     }
 
     /** GET|POST /conseils/modifier : le propriétaire modifie sa publication */
     public function modifier(): void
+    {
+        $this->modifierVers('/conseils', '/conseils/modifier');
+    }
+
+    /** GET|POST /espace/conseils/fil/modifier */
+    public function modifierBackOffice(): void
+    {
+        $this->modifierVers('/espace/conseils/fil', '/espace/conseils/fil/modifier');
+    }
+
+    private function modifierVers(string $destination, string $formAction): void
     {
         $user = $this->exigerMembre();
         $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
@@ -230,7 +303,7 @@ class ConseilController extends GeneralController
         $p = $pc->getPublication($id);
 
         if (!$p || (int) $p['id_user'] !== $user['id_user']) {
-            $this->aller('/conseils');
+            $this->aller($destination);
         }
 
         $erreur = '';
@@ -253,7 +326,7 @@ class ConseilController extends GeneralController
                 } else {
                     self::flash('ok', 'Votre publication a été modifiée.');
                 }
-                $this->aller('/conseils');
+                $this->aller($destination);
             }
 
             foreach (['titre', 'type', 'region', 'contenu'] as $champ) {
@@ -261,11 +334,25 @@ class ConseilController extends GeneralController
             }
         }
 
-        $this->front('modifier', compact('p', 'erreur'), 'Modifier ma publication');
+        $this->front('modifier', compact('p', 'erreur') + [
+            'formAction' => $formAction,
+            'backUrl' => $destination,
+        ], 'Modifier ma publication');
     }
 
     /** POST /conseils/supprimer : supprime sa propre publication ou réponse */
     public function supprimer(): void
+    {
+        $this->supprimerVers('/conseils');
+    }
+
+    /** POST /espace/conseils/fil/supprimer */
+    public function supprimerBackOffice(): void
+    {
+        $this->supprimerVers('/espace/conseils/fil');
+    }
+
+    private function supprimerVers(string $destination): void
     {
         $user = $this->exigerMembre();
         self::csrf();
@@ -286,7 +373,7 @@ class ConseilController extends GeneralController
         }
 
         self::flash('ok', 'Supprimé.');
-        $this->aller('/conseils');
+        $this->aller($destination);
     }
 
     /** POST /conseils/repondre */

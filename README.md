@@ -7,6 +7,7 @@ This project was developed at **Esprit School of Engineering – Tunisia** (Acad
 
 ## Features
 - User registration and authentication
+- Registration saves a Tunisian phone number and governorate; new public accounts receive the farmer role, while administrators manage role changes
 - Waste management and auctions
 - Publications management (add, edit, delete, list)
 - Replies management for each publication
@@ -55,7 +56,8 @@ Handles business logic and communication between the Model and View using PHP.
 
 ### Project Structure
 - `app/` : shared MVC application, controllers, models, and views
-- `app/Views/marketplace/` : Marketplace-specific pages and layout
+- `app/Views/marketplace/` : Marketplace views rendered in the ECOAGRI site shell
+- `..\marketplace\` : original standalone Marketplace application
 - `database/` : shared schema and Marketplace migration
 - `public/` : front controller and static assets
 
@@ -87,15 +89,18 @@ cd Esprit-PI-2A11-AU-ECOAGRI-
 5. Run `php database/migrate.php` from the project root
 6. Open `http://localhost/Esprit-PI-2A11-AU-ECOAGRI-/`
 
+Public registration stores the user's Tunisian phone number and governorate. Public accounts start with the farmer role; an administrator assigns other roles.
+
+For a local demonstration, run `php database/migrate.php --seed-demo` after configuring the database. This safely adds linked, repeatable sample records for the active modules and creates these demo accounts with the password `Passer123!`: `agriculteur@ecoagri.tn`, `agriculteur2@ecoagri.tn`, `acheteur@ecoagri.tn`, `conseiller@ecoagri.tn`, and `admin@ecoagri.tn`. Do not use these known demo credentials in production.
+
+The ignored local `app/config/config.php` enables plaintext password storage only for the instructor's local demonstration. New accounts created in this mode show their password in `utilisateurs.mot_de_passe`; existing hashes cannot be reversed. The committed example config uses password hashing. Never deploy or use plaintext mode with real accounts.
+
+Administrators can browse every connected database table at `/admin/base-de-donnees`. The explorer is read-only, paginates results, and masks password and token values.
+
 ## Acknowledgments
 Thanks to our tutors at Esprit School of Engineering for their guidance and support.
 
-## Marketplace setup
-The additive migration extends the existing shared database. It does not create demonstration accounts or listings unless run with the explicit `--seed-demo` option.
+## Marketplace integration
 
-```bash
-php database/migrate.php
-```
-
-The Marketplace is available at `/marketplace` and shares the platform's database, sessions, and sign-in flow.
+The Marketplace is served by ECOAGRI at `/marketplace` through the main application router. Signed-in users keep the ECOAGRI sidebar while moving between the catalog, product details, auctions, favorites, and notifications. The original standalone application remains at `C:\xampp\htdocs\marketplace`; the integration uses the main application's `ecoagri` database connection. Run `database/migrate.php` to provision and upgrade the Marketplace tables.
 

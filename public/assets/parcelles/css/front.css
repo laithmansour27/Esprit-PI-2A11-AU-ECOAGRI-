@@ -318,6 +318,62 @@
 .pf-card:hover .pf-zoom img, .pf-zoom:focus-visible img { transform: scale(1.06); }
 
 .pf-chip { z-index: 1; pointer-events: none; }
+
+/* ---------- Tableau général ---------- */
+.pf-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--pf-line);
+  border-radius: var(--pf-radius);
+  background: #fff;
+  box-shadow: var(--pf-shadow);
+}
+.pf-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  color: var(--pf-ink);
+  font-size: .9rem;
+}
+.pf-table th,
+.pf-table td {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--pf-line);
+  text-align: left;
+  vertical-align: top;
+}
+.pf-table thead th {
+  background: #f1f6ef;
+  color: #4d6b4d;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pf-table tbody th {
+  min-width: 170px;
+  color: var(--pf-green-dark);
+  font-weight: 700;
+}
+.pf-table tbody tr:last-child > * { border-bottom: 0; }
+.pf-table tbody tr:hover { background: #fbfdf9; }
+.pf-table-crops { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; min-width: 260px; }
+.pf-table-crops li {
+  padding: .55rem .7rem;
+  border: 1px solid var(--pf-line);
+  border-radius: .75rem;
+  background: #fbfdf9;
+}
+.pf-table-crop-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pf-table-crop-heading strong { color: var(--pf-ink); }
+.pf-table-crops small { display: block; margin-top: .35rem; color: #5f6f5f; line-height: 1.5; }
+.pf-table-no-crops { color: #6b7f6b; font-style: italic; }
+.pf-table-empty { padding: 2rem !important; color: #6b7f6b; text-align: center !important; }
+
+@media (max-width: 600px) {
+  .pf-table th,
+  .pf-table td { padding: .75rem; }
+}
 .pf-chip-kind, .pf-chip-state {
   left: auto;
   right: .8rem;

@@ -364,6 +364,12 @@ tr:hover td {
   flex-wrap: wrap;
 }
 
+.readonly-label {
+  color: #6b8f6b;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
 .btn-icon {
   background: transparent;
   border: none;

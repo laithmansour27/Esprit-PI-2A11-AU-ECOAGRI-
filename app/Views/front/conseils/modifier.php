@@ -1,11 +1,11 @@
 <section class="conseils-page">
     <div class="fb-feed">
 
-        <a class="text-link" href="<?= e(url('/conseils')) ?>">← Retour</a>
+        <a class="text-link" href="<?= e(url($backUrl ?? '/conseils')) ?>">← Retour</a>
         <h1 style="margin-top:22px">Modifier ma publication</h1>
 
         <div class="panel">
-            <form method="post" action="<?= e(url('/conseils/modifier')) ?>" class="crud-form" onsubmit="return validerPublication()">
+            <form method="post" action="<?= e(url($formAction ?? '/conseils/modifier')) ?>" class="crud-form" onsubmit="return validerPublication()">
                 <?= csrfField() ?>
 
                 <input type="hidden" name="id" value="<?= (int) $p['id_publication']; ?>">

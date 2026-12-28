@@ -134,10 +134,10 @@ function marketplace_query_url(array $overrides = [], array $remove = []): strin
         }
     }
     $queryString = http_build_query($query);
-    return url('/marketplace') . ($queryString !== '' ? '?' . $queryString : '');
+    return url('/marketplace/catalogue') . ($queryString !== '' ? '?' . $queryString : '');
 }
 
-function sanitize_internal_redirect(?string $target, string $fallback = '/marketplace'): string
+function sanitize_internal_redirect(?string $target, string $fallback = '/marketplace/catalogue'): string
 {
     $target = trim((string) $target);
     if ($target === '' || !str_starts_with($target, '/') || str_starts_with($target, '//')) {

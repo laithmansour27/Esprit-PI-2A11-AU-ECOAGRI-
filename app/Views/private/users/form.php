@@ -1,4 +1,9 @@
 
+<?php
+$currentGovernorate = (string) ($target['gouvernorat'] ?? '');
+$isKnownGovernorate = in_array($currentGovernorate, $governorates, true);
+?>
+
 <div class="eyebrow">ADMINISTRATION</div>
 
 <h1>
@@ -58,6 +63,27 @@
                 title="Entrez 8 chiffres, avec ou sans l'indicatif +216."
                 value="<?= e($target['telephone'] ?? '') ?>"
             >
+        </label>
+
+        <label>
+            Gouvernorat
+
+            <select name="gouvernorat">
+                <option value="">Non renseigné</option>
+                <?php if ($currentGovernorate !== '' && !$isKnownGovernorate): ?>
+                    <option value="<?= e($currentGovernorate) ?>" selected>
+                        Valeur actuelle : <?= e($currentGovernorate) ?>
+                    </option>
+                <?php endif; ?>
+                <?php foreach ($governorates as $governorate): ?>
+                    <option
+                        value="<?= e($governorate) ?>"
+                        <?= $currentGovernorate === $governorate ? 'selected' : '' ?>
+                    >
+                        <?= e($governorate) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
         </label>
 
         <label>

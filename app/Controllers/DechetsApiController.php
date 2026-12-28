@@ -20,7 +20,7 @@ class DechetsApiController extends GeneralController
         if ($user === null) {
             $this->send(false, null, 'Connectez-vous pour accéder aux déchets agricoles.', 401);
         }
-        if (($user['nom_role'] ?? '') !== 'agriculteur') {
+        if (!in_array($user['nom_role'] ?? '', ['agriculteur', 'administrateur'], true)) {
             $this->send(false, null, 'Accès interdit.', 403);
         }
         if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) !== 'POST') {
@@ -49,7 +49,7 @@ class DechetsApiController extends GeneralController
                     $this->wasteUpdate();
                     break;
                 case 'waste.delete':
-                    $this->deleteId(fn(int $id) => $this->model->deleteWaste($id, $this->userId()));
+                    $this->deleteId(fn(int $id) => $this->model->deleteWaste($id, $this->farmerScope()));
                     break;
                 case 'wastePlans.create':
                     $this->wastePlanCreate();
@@ -75,7 +75,7 @@ class DechetsApiController extends GeneralController
                     $this->auctionBid();
                     break;
                 case 'auctions.delete':
-                    $this->deleteId(fn(int $id) => $this->model->deleteAuction($id, $this->userId()));
+                    $this->deleteId(fn(int $id) => $this->model->deleteAuction($id, $this->farmerScope()));
                     break;
                 default:
                     $this->send(false, null, 'Action inconnue.', 404);
@@ -90,15 +90,14 @@ class DechetsApiController extends GeneralController
 
     private function state(): array
     {
-        $userId = $this->userId();
-
         return [
-            'waste' => $this->model->allWaste($userId),
+            'waste' => $this->model->allWaste(null),
             'customWasteTypes' => $this->model->types(),
-            'wastePlans' => $this->model->allPlans($userId),
-            'wastePlanStats' => $this->model->planStats($userId),
+            'wastePlans' => $this->model->allPlans($this->farmerScope()),
+            'wastePlanStats' => $this->model->planStats($this->farmerScope()),
             'wasteCompanies' => $this->model->allCompanies(),
             'auctions' => $this->model->allAuctions(),
+            'farmers' => $this->isAdministrator() ? $this->model->farmers() : [],
         ];
     }
 
@@ -108,6 +107,9 @@ class DechetsApiController extends GeneralController
         $quantity = $this->number('quantite');
         $date = $this->string('date');
         $status = $this->string('statut', 'En attente');
+        $farmerId = $this->isAdministrator()
+            ? $this->integer('farmerId')
+            : $this->userId();
         $allowedStatuses = ['En attente', 'Tri', 'Recyclage', 'Valorisation'];
 
         if ($type === '' || strlen($type) > 60 || $quantity <= 0 || !$this->validDate($date)) {
@@ -116,8 +118,11 @@ class DechetsApiController extends GeneralController
         if (!in_array($status, $allowedStatuses, true)) {
             throw new InvalidArgumentException('Statut de déchet invalide.');
         }
+        if ($farmerId <= 0 || !$this->model->isFarmer($farmerId)) {
+            throw new InvalidArgumentException('Sélectionnez un agriculteur valide pour ce déchet.');
+        }
 
-        $waste = new DechetModel($type, $quantity, $date, $status, $this->userId(), 'kg');
+        $waste = new DechetModel($type, $quantity, $date, $status, $farmerId, 'kg');
         $id = $this->model->createWaste($waste);
         $this->send(true, [
             'id' => $id,
@@ -125,6 +130,7 @@ class DechetsApiController extends GeneralController
             'quantite' => $quantity,
             'date' => $date,
             'statut' => $status,
+            'farmerId' => (string)$farmerId,
         ]);
     }
 
@@ -136,8 +142,8 @@ class DechetsApiController extends GeneralController
             throw new InvalidArgumentException('Statut de déchet invalide.');
         }
 
-        $waste = new DechetModel('', null, null, $status, $this->userId(), null, $id);
-        $this->model->updateWaste($waste);
+        $waste = new DechetModel('', null, null, $status, $this->farmerScope(), null, $id);
+        $this->model->updateWaste($waste, $this->farmerScope());
         $this->send(true, ['id' => (string)$id, 'statut' => $status]);
     }
 
@@ -157,7 +163,7 @@ class DechetsApiController extends GeneralController
             $collectedAt
         );
 
-        $id = $this->model->savePlan($plan, $this->userId());
+        $id = $this->model->savePlan($plan, $this->farmerScope(), $this->userId());
         $this->send(true, [
             'id' => $id,
             'wasteId' => (string)$wasteId,
@@ -174,7 +180,7 @@ class DechetsApiController extends GeneralController
         $plan->setId($id);
         $plan->setStatus($this->string('status'));
         $plan->setCollectedAt($this->string('collectedAt'));
-        $this->model->updatePlanStatus($plan, $this->userId());
+        $this->model->updatePlanStatus($plan, $this->farmerScope());
         $this->send(true, ['id' => (string)$id, 'status' => $plan->getStatus()]);
     }
 
@@ -210,8 +216,7 @@ class DechetsApiController extends GeneralController
             throw new InvalidArgumentException('Les données de l’enchère sont invalides.');
         }
 
-        $seller = (string)($this->user['nom'] ?? '');
-        $auction = $this->model->createAuction($wasteId, $startPrice, $this->userId(), $seller);
+        $auction = $this->model->createAuction($wasteId, $startPrice, $this->farmerScope());
         $this->send(true, $auction);
     }
 
@@ -228,12 +233,15 @@ class DechetsApiController extends GeneralController
 
         $auction->setId($id);
         $auction->setStatus('ended');
-        $this->model->updateAuctionStatus($auction, $this->userId());
+        $this->model->updateAuctionStatus($auction, $this->farmerScope());
         $this->send(true, ['id' => (string)$id, 'status' => 'ended']);
     }
 
     private function auctionBid(): void
     {
+        if ($this->isAdministrator()) {
+            $this->send(false, null, 'Les administrateurs peuvent consulter les enchères, mais seuls les agriculteurs peuvent enchérir.', 403);
+        }
         $id = $this->integer('id');
         $amount = $this->number('amount');
         if ($id <= 0 || $amount <= 0) {
@@ -258,6 +266,16 @@ class DechetsApiController extends GeneralController
     private function userId(): int
     {
         return (int)($this->user['id_user'] ?? 0);
+    }
+
+    private function isAdministrator(): bool
+    {
+        return ($this->user['nom_role'] ?? '') === 'administrateur';
+    }
+
+    private function farmerScope(): ?int
+    {
+        return $this->isAdministrator() ? null : $this->userId();
     }
 
     private function value(string $key, $default = '')
