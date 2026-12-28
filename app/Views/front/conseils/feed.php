@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/_publication.php';
+$feedUrl = !empty($isBackOfficeFeed) ? '/espace/conseils/fil' : '/conseils';
+$publishUrl = !empty($isBackOfficeFeed) ? '/espace/conseils/publier' : '/conseils/publier';
 
 $regions = array_count_values(array_filter(array_map(function ($p) { return trim($p['region']); }, $liste)));
 arsort($regions);
@@ -51,14 +53,14 @@ $moisConseils = [
 $mois = (int) date('n');
 ?>
 
-<section class="conseils-page feed-layout">
+<section class="conseils-page feed-layout" id="conseils-fil">
 
   
     <div class="fb-feed">
 
         <div class="hero-field">
             <div class="hero-sun" aria-hidden="true"></div>
-            <h1>Conseils &amp; alertes</h1>
+            <h2>Le fil de la communauté</h2>
             <p>Partagez et échangez avec la communauté.</p>
 
             <div class="hero-rows" aria-hidden="true">
@@ -77,11 +79,16 @@ $mois = (int) date('n');
             </div>
         </div>
 
+        <?php if (!empty($isBackOfficeFeed) && in_array($user['nom_role'] ?? '', ['conseiller', 'administrateur'], true)) { ?>
+            <div class="fb-card">
+                <a class="button small secondary" href="<?= e(url('/espace/conseils')) ?>">Gestion des publications</a>
+            </div>
+        <?php } ?>
 
        
         <div class="fb-card fb-composer<?= $user ? '' : ' is-guest'; ?>" id="composer">
             <?php if ($user) { ?>
-                <form method="post" action="<?= e(url('/conseils/publier')) ?>" onsubmit="return validerPublication()">
+                <form method="post" action="<?= e(url($publishUrl)) ?>" onsubmit="return validerPublication()">
                     <?= csrfField() ?>
 
                     <input type="hidden" id="date_publication" name="date_publication" value="<?= date('Y-m-d'); ?>">
@@ -126,7 +133,7 @@ $mois = (int) date('n');
             $onglets = ['tous' => 'Tous', 'conseil' => 'Conseils', 'alerte' => 'Alertes'];
             foreach ($onglets as $cle => $label) {
                 $classe = ($type === $cle) ? 'active' : '';
-                echo '<a class="' . $classe . '" href="' . e(url('/conseils')) . '?type=' . $cle . '">' . $label . '</a>';
+                echo '<a class="' . $classe . '" href="' . e(url($feedUrl)) . '?type=' . $cle . '">' . $label . '</a>';
             }
             ?>
         </div>
@@ -152,7 +159,7 @@ $mois = (int) date('n');
         <?php } else { ?>
             <div id="feed-list">
                 <?php foreach ($publications as $p) {
-                    afficherPublication($p, $rc->listeReponse($p['id_publication'], true), $user, $ac, false);
+                    afficherPublication($p, $rc->listeReponse($p['id_publication'], true), $user, $ac, false, !empty($isBackOfficeFeed));
                 } ?>
             </div>
             <div class="fb-card" id="no-result" hidden style="text-align:center">

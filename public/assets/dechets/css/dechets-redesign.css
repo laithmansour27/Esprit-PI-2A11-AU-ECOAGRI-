@@ -1,0 +1,992 @@
+/* Scoped adaptation of the supplied ECOAGRI waste-management design. */
+.dechets-module [hidden] {
+  display: none !important;
+}
+
+.dechets-module {
+      --bg-cream: #F7F6F0;
+      --bg-cream-2: #F1EFE6;
+      --bg-soft-green: #EBF0EA;
+      --white: #FFFFFF;
+
+      --green-dark: #1B3B2B;
+      --green-deep: #12291D;
+      --green-cta: #2E6B3E;
+      --green-cta-hover: #235430;
+      --green-sage: #A8BFA8;
+      --green-pale: #E3ECE1;
+      --green-paler: #F1F6EF;
+      --gold-soft: #EFE3BD;
+      --gold-text: #6E5718;
+      --danger: #8C3B2E;
+
+      --text-main: #1B3B2B;
+      --text-muted: #4A5D50;
+      --text-light: #7A8C7F;
+      --border-light: rgba(27, 59, 43, 0.10);
+      --border-green: rgba(46, 107, 62, 0.16);
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.dechets-module *,
+.dechets-module *::before,
+.dechets-module *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+.dechets-module {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+.dechets-module {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-cream);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+.dechets-module a { text-decoration: none; color: inherit; }
+.dechets-module ul { list-style: none; }
+.dechets-module svg { display: block; max-width: 100%; }
+.dechets-module button,
+.dechets-module input,
+.dechets-module select { font: inherit; }
+.dechets-module button { background: none; border: none; cursor: pointer; }
+.dechets-module ::selection {
+      background: var(--green-dark);
+      color: var(--bg-cream);
+    }
+.dechets-module #preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--green-deep);
+      color: var(--bg-cream);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.8s var(--ease-out), visibility 0.8s;
+    }
+.dechets-module #preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+.dechets-module .preloader-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+.dechets-module .preloader-logo svg {
+      width: 32px;
+      height: 32px;
+      color: var(--green-sage);
+      animation: dechetsLeafSpin 3s var(--ease-out) infinite;
+    }
+@keyframes dechetsLeafSpin {
+      0%, 100% { transform: rotate(-8deg) scale(1); }
+      50%      { transform: rotate(12deg) scale(1.08); }
+    }
+.dechets-module .preloader-bar {
+      width: 200px;
+      height: 2px;
+      background: rgba(247, 246, 240, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+.dechets-module .preloader-bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--green-sage);
+      transition: width 0.2s linear;
+    }
+.dechets-module .preloader-count {
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green-sage);
+      font-variant-numeric: tabular-nums;
+    }
+.dechets-module .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green-cta), var(--green-sage), var(--gold-soft));
+      z-index: 9998;
+    }
+.dechets-module .page-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 26px 26px 70px;
+    }
+.dechets-module .subnav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      background: var(--green-paler);
+      border: 1px solid var(--border-green);
+      border-radius: 14px;
+      margin-bottom: 20px;
+      animation: dechetsFadeUp 0.6s var(--ease-out) both;
+    }
+.dechets-module .subnav-btn {
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-out);
+    }
+.dechets-module .subnav-btn:hover {
+      color: var(--green-dark);
+      background: rgba(255, 255, 255, 0.6);
+    }
+.dechets-module .subnav-btn.active {
+      background: var(--green-cta);
+      color: var(--white);
+      box-shadow: 0 8px 18px rgba(46, 107, 62, 0.24);
+    }
+@keyframes dechetsFadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+.dechets-module .main-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      padding: 28px 30px 32px;
+      box-shadow: 0 8px 30px rgba(27, 59, 43, 0.035);
+      margin-bottom: 24px;
+    }
+.dechets-module .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+.dechets-module .card-title-row h1,
+.dechets-module .card-title-row h2 {
+      font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--green-dark);
+    }
+.dechets-module .leaf-badge {
+      color: var(--green-cta);
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+.dechets-module .info-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--green-pale);
+      border-left: 4px solid var(--green-cta);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0 24px;
+      font-size: 0.85rem;
+      color: var(--green-dark);
+    }
+.dechets-module .info-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+.dechets-module .info-banner strong {
+      font-weight: 700;
+    }
+.dechets-module .btn-green {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--green-cta);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 10px;
+      transition: transform 0.3s var(--ease-spring), background 0.25s ease, box-shadow 0.3s ease;
+      white-space: nowrap;
+    }
+.dechets-module .btn-green::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%);
+      transform: translateX(-120%);
+    }
+.dechets-module .btn-green:hover::before {
+      animation: dechetsShimmer 0.8s ease forwards;
+    }
+@keyframes dechetsShimmer {
+      to { transform: translateX(120%); }
+    }
+.dechets-module .btn-green:hover {
+      background: var(--green-cta-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(46, 107, 62, 0.26);
+    }
+.dechets-module .btn-pill-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-dark);
+      color: var(--bg-cream);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      transition: transform 0.3s var(--ease-spring), background 0.25s ease, box-shadow 0.3s ease;
+    }
+.dechets-module .btn-pill-dark:hover {
+      background: var(--green-cta);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(27, 59, 43, 0.2);
+    }
+.dechets-module .inner-box {
+      border: 1px solid var(--border-green);
+      border-radius: 16px;
+      padding: 22px 22px 24px;
+      background: var(--white);
+      margin-bottom: 22px;
+    }
+.dechets-module .inner-box h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 18px;
+    }
+.dechets-module .plus-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green-cta);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+.dechets-module .form-inline-4 {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 1.2fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+.dechets-module .form-inline-3 {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+.dechets-module .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+.dechets-module .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+.dechets-module .field input,
+.dechets-module .field select {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(27, 59, 43, 0.16);
+      background: #FCFCF9;
+      font-size: 0.84rem;
+      color: var(--green-dark);
+      outline: none;
+      width: 100%;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+.dechets-module .field input::placeholder { color: var(--text-light); }
+.dechets-module .field input:focus,
+.dechets-module .field select:focus {
+      border-color: var(--green-cta);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(46, 107, 62, 0.12);
+    }
+.dechets-module .field-hint {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+.dechets-module .accordion {
+      margin-top: 16px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: #FCFCF9;
+      overflow: hidden;
+    }
+.dechets-module .accordion-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+.dechets-module .accordion-btn .tri {
+      color: var(--green-cta);
+      transition: transform 0.3s ease;
+    }
+.dechets-module .accordion.open .tri { transform: rotate(90deg); }
+.dechets-module .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s var(--ease-out);
+      padding: 0 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+.dechets-module .accordion.open .accordion-content {
+      max-height: 180px;
+      padding: 0 14px 12px;
+    }
+.dechets-module .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+.dechets-module .stat-box {
+      background: var(--white);
+      border: 1px solid var(--border-green);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease, border-color 0.3s ease;
+    }
+.dechets-module .stat-box:hover {
+      transform: translateY(-4px);
+      border-color: var(--green-sage);
+      box-shadow: 0 14px 30px rgba(27, 59, 43, 0.07);
+    }
+.dechets-module .stat-box strong {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.1;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+.dechets-module .stat-box span {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+.dechets-module .green-table-head {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr;
+      gap: 10px;
+      background: var(--green-pale);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green-dark);
+      margin-bottom: 12px;
+    }
+.dechets-module .green-table-head.plan-cols {
+      grid-template-columns: 1.2fr 1fr 1fr 1.4fr 1fr 1.2fr;
+    }
+.dechets-module .dashed-empty {
+      border: 1.5px dashed rgba(27, 59, 43, 0.16);
+      border-radius: 14px;
+      background: #FCFCF9;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.82rem;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+.dechets-module .dashed-empty:hover {
+      border-color: var(--green-sage);
+      background: var(--white);
+    }
+.dechets-module .dashed-empty em {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+.dechets-module .dynamic-row {
+      display: grid;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(27, 59, 43, 0.08);
+      font-size: 0.82rem;
+      animation: dechetsFadeUp 0.4s var(--ease-out) both;
+    }
+.dechets-module .dynamic-row.waste-row { grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr; }
+.dechets-module .dynamic-row.plan-row { grid-template-columns: 1.2fr 1fr 1fr 1.4fr 1fr 1.2fr; }
+.dechets-module .pill-green {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--green-pale);
+      color: var(--green-cta);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+.dechets-module .pill-gold {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+.dechets-module .link-danger {
+      color: var(--danger);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+.dechets-module .planning-section {
+      background: var(--green-paler);
+      border: 1px solid var(--border-green);
+      border-radius: 20px;
+      padding: 26px 28px;
+      margin-bottom: 26px;
+    }
+.dechets-module .planning-section h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+.dechets-module .planning-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+.dechets-module .planning-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+.dechets-module .form-panel {
+      background: var(--white);
+      border: 1px solid var(--border-green);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 6px 24px rgba(27, 59, 43, 0.03);
+    }
+.dechets-module .form-panel h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 18px;
+    }
+.dechets-module .plan-form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+.dechets-module .plan-form-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+.dechets-module .soft-note {
+      background: var(--green-pale);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.75rem;
+      color: var(--green-dark);
+      font-weight: 500;
+    }
+.dechets-module .tracking-box {
+      background: var(--white);
+      border: 1px solid var(--border-green);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 6px 24px rgba(27, 59, 43, 0.03);
+    }
+.dechets-module .tracking-box h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 14px;
+    }
+.dechets-module .track-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(27, 59, 43, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+.dechets-module .track-row strong {
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+.dechets-module .track-highlight {
+      margin-top: 12px;
+      background: var(--green-pale);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+.dechets-module .rep-accordion {
+      border: 1px solid var(--border-green);
+      border-radius: 12px;
+      background: var(--white);
+      overflow: hidden;
+    }
+.dechets-module .rep-btn {
+      width: 100%;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--green-cta);
+      text-align: left;
+    }
+.dechets-module .rep-btn .tri {
+      color: var(--green-cta);
+      transition: transform 0.3s ease;
+    }
+.dechets-module .rep-accordion.open .rep-btn .tri { transform: rotate(90deg); }
+.dechets-module .rep-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s var(--ease-out);
+      padding: 0 18px;
+    }
+.dechets-module .rep-accordion.open .rep-body {
+      max-height: 220px;
+      padding: 0 18px 16px;
+    }
+.dechets-module .auction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+.dechets-module .auction-header h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+.dechets-module .auction-sub {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      text-align: right;
+    }
+.dechets-module .auction-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(300px, 390px));
+      gap: 20px;
+      margin-top: 16px;
+    }
+.dechets-module .auction-card {
+      background: var(--white);
+      border: 1px solid var(--border-green);
+      border-radius: 16px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 6px 22px rgba(27, 59, 43, 0.03);
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
+    }
+.dechets-module .auction-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(27, 59, 43, 0.08);
+    }
+.dechets-module .auction-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+.dechets-module .auction-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+.dechets-module .weight-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-pale);
+      color: var(--green-cta);
+    }
+.dechets-module .timer-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--green-pale);
+      color: var(--green-dark);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+.dechets-module .timer-bar.ended {
+      background: #E6E8E4;
+      color: var(--text-muted);
+    }
+.dechets-module .best-offer-box {
+      border: 1.5px dashed rgba(46, 107, 62, 0.25);
+      border-radius: 11px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      background: #FCFCF9;
+    }
+.dechets-module .best-offer-box small {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+.dechets-module .best-offer-box strong {
+      font-size: 1.08rem;
+      color: var(--green-dark);
+    }
+.dechets-module .offer-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+.dechets-module .offers-list-box {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #FCFCF9;
+      margin-bottom: 14px;
+      font-size: 0.76rem;
+    }
+.dechets-module .offers-list-box small {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+.dechets-module .offer-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+.dechets-module .bid-row {
+      display: flex;
+      gap: 8px;
+    }
+.dechets-module .bid-row input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(27, 59, 43, 0.16);
+      background: #FCFCF9;
+      font-size: 0.82rem;
+    }
+.dechets-module .bid-row button {
+      padding: 0 18px;
+      border-radius: 9px;
+      background: var(--green-cta);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.25s ease, transform 0.25s var(--ease-spring);
+    }
+.dechets-module .bid-row button:hover {
+      background: var(--green-cta-hover);
+      transform: translateY(-1px);
+    }
+.dechets-module .ended-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #E6E8E4;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+.dechets-module .site-footer {
+      border-top: 1px solid var(--border-light);
+      padding: 18px 26px;
+      font-size: 0.74rem;
+      color: var(--text-light);
+      background: var(--bg-cream);
+    }
+@media (max-width: 1080px) {
+.dechets-module .stats-row { grid-template-columns: repeat(3, 1fr); }
+.dechets-module .planning-grid { grid-template-columns: 1fr; }
+.dechets-module .form-inline-4 { grid-template-columns: repeat(2, 1fr); }
+.dechets-module .form-inline-3 { grid-template-columns: 1fr; }
+.dechets-module .auction-cards { grid-template-columns: 1fr; }
+.dechets-module .green-table-head.plan-cols { display: none; }
+}
+@media (max-width: 720px) {
+.dechets-module .page-wrap { padding: 18px 14px 60px; }
+.dechets-module .main-card,
+.dechets-module .planning-section { padding: 20px 16px; }
+.dechets-module .stats-row { grid-template-columns: repeat(2, 1fr); }
+.dechets-module .form-inline-4,
+.dechets-module .plan-form-2 { grid-template-columns: 1fr; }
+.dechets-module .green-table-head { grid-template-columns: 1fr 1fr; }
+.dechets-module .dynamic-row.waste-row { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+.dechets-module *,
+.dechets-module *::before,
+.dechets-module *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+}
+
+.dechets-module .waste-form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.dechets-module .green-table-head.waste-cols,
+.dechets-module .dynamic-row.waste-row {
+  grid-template-columns: 1.2fr 1fr 0.8fr 0.9fr 1fr 1.1fr;
+}
+
+.dechets-module .waste-list,
+.dechets-module .plan-table-card {
+  background: var(--white);
+  border: 1px solid var(--border-green);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.dechets-module .waste-list .green-table-head {
+  margin-bottom: 0;
+}
+
+.dechets-module .waste-list .dashed-empty,
+.dechets-module .plan-table-card .dashed-empty {
+  margin-top: 12px;
+}
+
+.dechets-module .waste-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dechets-module .waste-actions .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green-cta);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dechets-module .waste-actions .btn-icon:hover {
+  color: var(--green-dark);
+}
+
+.dechets-module .waste-actions .link-danger {
+  color: var(--danger);
+}
+
+.dechets-module .readonly-label {
+  color: var(--text-light);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.dechets-module details.accordion[open] .accordion-content {
+  max-height: 220px;
+  padding: 0 14px 12px;
+}
+
+.dechets-module details.accordion[open] .accordion-btn .tri,
+.dechets-module details.rep-accordion[open] .rep-btn .tri {
+  transform: rotate(90deg);
+}
+
+.dechets-module .planning-eyebrow {
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dechets-module .rep-accordion[open] .rep-body {
+  max-height: 700px;
+  padding: 0 18px 16px;
+}
+
+.dechets-module .rep-btn {
+  list-style: none;
+  cursor: pointer;
+}
+
+.dechets-module .rep-btn::-webkit-details-marker {
+  display: none;
+}
+
+.dechets-module #companySpecialties {
+  min-height: 116px;
+  height: auto;
+  padding: 8px 12px;
+}
+
+.dechets-module .plan-form-stack .btn-green:disabled,
+.dechets-module .waste-form-grid .btn-green:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.dechets-module .waste-plan-status-form {
+  display: grid;
+  gap: 6px;
+}
+
+.dechets-module .waste-plan-status-form select,
+.dechets-module .waste-plan-status-form button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-green);
+  border-radius: 8px;
+  background: #fcfcf9;
+  color: var(--green-dark);
+  font-size: 0.72rem;
+}
+
+.dechets-module .waste-plan-status-form button {
+  background: var(--green-cta);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.dechets-module .dynamic-row.plan-row {
+  grid-template-columns: 1.2fr 1fr 1fr 1.4fr 1fr 1.2fr;
+}
+
+@media (max-width: 1080px) {
+  .dechets-module .green-table-head.waste-cols {
+    display: none;
+  }
+
+  .dechets-module .dynamic-row > span::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-light);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+@media (max-width: 720px) {
+  .dechets-module .green-table-head.waste-cols {
+    display: none;
+  }
+
+  .dechets-module .dynamic-row.waste-row,
+  .dechets-module .dynamic-row.plan-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dechets-module .waste-list,
+  .dechets-module .plan-table-card {
+    padding: 12px;
+  }
+
+  .dechets-module .subnav {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .dechets-module .subnav-btn {
+    white-space: nowrap;
+  }
+}

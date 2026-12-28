@@ -1,0 +1,209 @@
+.module-overview {
+    --overview-green: #1b3b2b;
+    --overview-cta: #2e6b3e;
+    --overview-cream: #f7f6f0;
+    --overview-muted: #637368;
+    color: var(--overview-green);
+}
+
+.module-overview .container {
+    width: min(100% - 48px, 1160px);
+    margin-inline: auto;
+}
+
+.module-overview-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 148px 0 82px;
+    background:
+        radial-gradient(ellipse at 85% 20%, rgba(168, 191, 168, .32), transparent 36%),
+        linear-gradient(135deg, #f7f6f0 0%, #ebf0ea 100%);
+}
+
+.module-overview-hero::after {
+    position: absolute;
+    right: -110px;
+    bottom: -230px;
+    width: 520px;
+    height: 520px;
+    border: 1px solid rgba(27, 59, 43, .1);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.module-overview-hero-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.module-overview-eyebrow,
+.module-overview-section-label {
+    color: var(--overview-cta);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.module-overview-icon {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    margin: 24px 0 18px;
+    place-items: center;
+    border: 1px solid rgba(27, 59, 43, .12);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .7);
+    font-size: 1.7rem;
+}
+
+.module-overview-hero h1 {
+    max-width: 800px;
+    font-size: clamp(2.5rem, 6vw, 5.2rem);
+    letter-spacing: -.055em;
+    line-height: 1.02;
+}
+
+.module-overview-lead {
+    max-width: 690px;
+    margin-top: 22px;
+    color: var(--overview-muted);
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    line-height: 1.75;
+}
+
+.module-overview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.module-overview-button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 20px;
+    border: 1px solid var(--overview-cta);
+    border-radius: 999px;
+    background: var(--overview-cta);
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 700;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.module-overview-button:hover {
+    transform: translateY(-2px);
+    background: var(--overview-green);
+}
+
+.module-overview-button-light {
+    background: transparent;
+    color: var(--overview-green);
+}
+
+.module-overview-button-light:hover {
+    background: rgba(255, 255, 255, .7);
+}
+
+.module-overview-access-note {
+    color: var(--overview-muted);
+    font-size: .9rem;
+}
+
+.module-overview-features {
+    padding-block: 76px 96px;
+}
+
+.module-overview-section-label {
+    margin-bottom: 14px;
+}
+
+.module-overview-features h2 {
+    max-width: 760px;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    letter-spacing: -.045em;
+    line-height: 1.12;
+}
+
+.module-overview-features h2 em {
+    color: var(--overview-cta);
+    font-family: Georgia, serif;
+    font-weight: 500;
+}
+
+.module-overview-description {
+    max-width: 700px;
+    margin-top: 16px;
+    color: var(--overview-muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.module-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 18px;
+    margin-top: 34px;
+}
+
+.module-overview-card {
+    min-height: 205px;
+    padding: 26px;
+    border: 1px solid rgba(27, 59, 43, .12);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 14px 34px rgba(27, 59, 43, .045);
+}
+
+.module-overview-card-number {
+    color: #829788;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.module-overview-card h3 {
+    margin-top: 26px;
+    font-size: 1.12rem;
+}
+
+.module-overview-card p {
+    margin-top: 10px;
+    color: var(--overview-muted);
+    line-height: 1.65;
+}
+
+.module-overview-card .module-overview-button {
+    min-height: 40px;
+    margin-top: 20px;
+    padding-inline: 14px;
+    font-size: .85rem;
+}
+
+@media (max-width: 760px) {
+    .module-overview .container {
+        width: min(100% - 32px, 1160px);
+    }
+
+    .module-overview-hero {
+        padding: 128px 0 60px;
+    }
+
+    .module-overview-features {
+        padding-block: 56px 70px;
+    }
+
+    .module-overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .module-overview-card {
+        min-height: 0;
+    }
+}

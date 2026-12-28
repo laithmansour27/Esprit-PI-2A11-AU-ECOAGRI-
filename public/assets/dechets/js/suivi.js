@@ -14,6 +14,9 @@
   const tableBody = document.getElementById('wastePlanTableBody');
   const emptyState = document.getElementById('emptyWastePlans');
   const submitButton = document.getElementById('saveWastePlan');
+  const config = window.DECHETS_CONFIG || {};
+  const isAdmin = Boolean(config.isAdmin);
+  const currentUserId = String(config.userId || '');
 
   let wasteItems = [];
   let plans = [];
@@ -57,14 +60,18 @@
   function renderWasteOptions() {
     const selected = wasteSelect.value;
     wasteSelect.innerHTML = '<option value="">— Sélectionner un déchet enregistré —</option>';
-    wasteItems.forEach(waste => {
-      const option = document.createElement('option');
-      const existingPlan = plans.some(plan => plan.wasteId === waste.id);
-      option.value = waste.id;
-      option.textContent = `${waste.type} — ${Number(waste.quantite).toLocaleString('fr-FR')} kg${existingPlan ? ' — plan existant' : ''}`;
-      wasteSelect.appendChild(option);
-    });
-    if (wasteItems.some(waste => waste.id === selected)) wasteSelect.value = selected;
+    wasteItems
+      .filter(waste => isAdmin || String(waste.farmerId) === currentUserId)
+      .forEach(waste => {
+        const option = document.createElement('option');
+        const existingPlan = plans.some(plan => plan.wasteId === waste.id);
+        option.value = waste.id;
+        option.textContent = `${waste.type} — ${Number(waste.quantite).toLocaleString('fr-FR')} kg` +
+          (waste.farmer ? ` · ${waste.farmer}` : '') +
+          (existingPlan ? ' — plan existant' : '');
+        wasteSelect.appendChild(option);
+      });
+    if (Array.from(wasteSelect.options).some(option => option.value === selected)) wasteSelect.value = selected;
     updatePlanButton();
   }
 
@@ -105,7 +112,13 @@
       return !selectedTreatment || specialties.includes(selectedTreatment);
     });
 
-    companySelect.innerHTML = '<option value="">— Sélectionner une entreprise —</option>';
+    let placeholder = '— Sélectionner une entreprise —';
+    if (companies.length === 0) {
+      placeholder = 'Aucune entreprise active — ajoutez-en une ci-dessous';
+    } else if (availableCompanies.length === 0 && selectedTreatment) {
+      placeholder = 'Aucune entreprise ne propose cette filière';
+    }
+    companySelect.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>`;
     availableCompanies.forEach(company => {
       const option = document.createElement('option');
       option.value = company.id;
@@ -120,13 +133,13 @@
 
   function renderPlans() {
     tableBody.innerHTML = plans.map(plan => `
-      <tr>
-        <td><strong>${escapeHtml(plan.type)}</strong><small>${Number(plan.quantity).toLocaleString('fr-FR')} ${escapeHtml(plan.unit)}</small></td>
-        <td>${escapeHtml(plan.treatment)}</td>
-        <td>${escapeHtml(plan.deadline)}</td>
-        <td>${escapeHtml(plan.location || '—')}<small>${escapeHtml(plan.organization || 'Aucun organisme indiqué')}</small></td>
-        <td>${escapeHtml(plan.responsible)}</td>
-        <td>
+      <div class="dynamic-row plan-row">
+        <span data-label="Déchet"><strong>${escapeHtml(plan.type)}</strong><small>${Number(plan.quantity).toLocaleString('fr-FR')} ${escapeHtml(plan.unit)}</small></span>
+        <span data-label="Filière">${escapeHtml(plan.treatment)}</span>
+        <span data-label="Échéance">${escapeHtml(plan.deadline)}</span>
+        <span data-label="Stockage / entreprise">${escapeHtml(plan.location || '—')}<small>${escapeHtml(plan.organization || 'Aucun organisme indiqué')}</small></span>
+        <span data-label="Responsable">${escapeHtml(plan.responsible)}</span>
+        <span data-label="Statut et collecte">
           <form class="waste-plan-status-form" data-id="${escapeHtml(plan.id)}">
             <select class="waste-plan-status" aria-label="Statut du traitement">
               <option value="Planifié"${plan.status === 'Planifié' ? ' selected' : ''}>Planifié</option>
@@ -136,10 +149,10 @@
             ${plan.collectedAt ? `<small>${plan.status === 'Terminé' ? 'Collecté le' : 'Collecte prévue le'} ${escapeHtml(plan.collectedAt)}</small>` : ''}
             <button type="submit">Mettre à jour</button>
           </form>
-        </td>
-      </tr>
+        </span>
+      </div>
     `).join('');
-    emptyState.style.display = plans.length ? 'none' : 'block';
+    emptyState.style.display = plans.length ? 'none' : 'flex';
     renderStats();
     renderWasteOptions();
   }
@@ -190,6 +203,23 @@
       planStats = state.wastePlanStats || {};
       renderPlans();
       updateHazardWarning();
+      if (companies.length === 0) {
+        const companyDetails = companyForm ? companyForm.closest('details') : null;
+        if (companyDetails) companyDetails.open = true;
+      }
+      const missingRequirements = [];
+      if (wasteItems.length === 0) {
+        missingRequirements.push('Ajoutez d’abord un déchet dans « Gestion déchets ».');
+      }
+      if (companies.length === 0) {
+        missingRequirements.push('Ajoutez une entreprise de traitement dans le répertoire ouvert ci-dessous.');
+      }
+      if (missingRequirements.length > 0) {
+        showNotice(missingRequirements.join(' '), false);
+      } else {
+        notice.hidden = true;
+        notice.classList.remove('is-error');
+      }
       return true;
     } catch (error) {
       showNotice('Impossible de charger le suivi des déchets depuis la base de données.', true);
@@ -309,7 +339,7 @@
     });
   }
 
-  window.addEventListener('ecoagri:waste-type-added', loadData);
+  window.addEventListener('ecoagri:waste-updated', loadData);
   submitButton.disabled = true;
   loadData();
 })();

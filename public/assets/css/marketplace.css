@@ -54,6 +54,34 @@
     transform: translateY(-1px);
 }
 
+.site-header.marketplace-navigation nav {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.site-header.marketplace-navigation nav a {
+    padding: 6px 0;
+    border-radius: 0;
+    background: transparent;
+    color: #4a5d50;
+    transform: none;
+}
+
+.site-header.marketplace-navigation nav a:hover,
+.site-header.marketplace-navigation nav a.active {
+    background: transparent;
+    color: #1b3b2b;
+    border-bottom-color: transparent;
+}
+
+.site-header.marketplace-navigation nav a:hover {
+    transform: none;
+}
+
 .marketplace-body .navbar-auth-group {
     gap: 10px;
 }

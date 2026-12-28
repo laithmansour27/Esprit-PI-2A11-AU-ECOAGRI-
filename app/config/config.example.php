@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 return [
     'debug' => false,
+    'password_storage' => 'hash',
     'db' => [
         'host' => 'localhost',
         'name' => 'ecoagri',

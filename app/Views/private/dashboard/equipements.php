@@ -1,32 +1,35 @@
 
     <?php
-    $isAdmin = true;
+    $isAdmin = $isAdmin ?? false;
     ?>
 
-    <div class="eyebrow">
-        <?= $isAdmin ? 'ADMINISTRATION' : 'VOTRE EXPLOITATION' ?>
-    </div>
+    <div class="equipment-redesign-page">
+        <header class="equipment-page-heading">
+            <p class="equipment-page-eyebrow">
+                <?= $isAdmin ? 'ADMINISTRATION' : 'VOTRE EXPLOITATION' ?>
+            </p>
 
-    <h1>Équipements & maintenances</h1>
+            <h1 class="equipment-page-title">Équipements &amp; maintenances</h1>
 
-    <p class="intro">
-        <?= $isAdmin
-            ? 'Consultez et gérez les équipements et les opérations de maintenance des agriculteurs.'
-            : 'Enregistrez votre matériel agricole et gardez un historique de ses opérations de maintenance.'
-        ?>
-    </p>
+            <p class="equipment-page-subtitle">
+                <?= $isAdmin
+                    ? 'Consultez et gérez les équipements et les opérations de maintenance des agriculteurs.'
+                    : 'Enregistrez votre matériel agricole et gardez un historique de ses opérations de maintenance.'
+                ?>
+            </p>
+        </header>
 
-    <?php if (!empty($error)): ?>
-        <div class="equipment-alert">
-            <?= e($error) ?>
-        </div>
-    <?php endif; ?>
+        <?php if (!empty($error)): ?>
+            <div class="equipment-alert" role="alert">
+                <?= e($error) ?>
+            </div>
+        <?php endif; ?>
 
 
     <!-- AJOUT D'ÉQUIPEMENT : AGRICULTEUR UNIQUEMENT -->
 
     <?php if (!$isAdmin): ?>
-    <section class="panel equipment-panel equipment-card">
+    <section class="panel equipment-panel equipment-card equipment-add-panel">
         <div class="equipment-section-header">
             <div>
                 <span class="equipment-kicker">NOUVEAU MATÉRIEL</span>
@@ -76,7 +79,7 @@
 
     <!-- LISTE DES ÉQUIPEMENTS -->
 
-    <section class="panel equipment-panel equipment-card">
+    <section class="panel equipment-panel equipment-card equipment-list-panel">
 
         <div class="equipment-section-header">
             <div>
@@ -105,101 +108,69 @@
 
         <?php else: ?>
 
-            <div class="table-scroll">
-                <table class="equipment-table">
-                    <thead>
-                        <tr>
-                            <th>Nom</th>
-                            <th>Type</th>
+            <div class="equipment-items-grid">
+                <?php foreach ($equipements as $eq): ?>
+                    <article class="equipment-entry-card">
+                        <div class="equipment-entry-top">
+                            <span class="equipment-entry-tag"><?= e($eq['type'] ?: 'Matériel') ?></span>
+                            <?php if ($isAdmin): ?>
+                                <span class="equipment-entry-owner"><?= e($eq['agriculteur_nom']) ?></span>
+                            <?php endif; ?>
+                        </div>
+
+                        <form method="post"
+                            action="<?= e(url('/espace/equipements/modifier')) ?>"
+                            class="equipment-edit-form equipment-entry-form change-tracked-form">
+
+                            <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="id_equipement" value="<?= (int) $eq['id_equipement'] ?>">
+
+                            <label>
+                                Nom *
+                                <input name="nom" maxlength="100" required value="<?= e($eq['nom']) ?>">
+                            </label>
+
+                            <label>
+                                Type
+                                <input name="type" maxlength="60" value="<?= e($eq['type'] ?? '') ?>">
+                            </label>
+
+                            <label>
+                                Date d’achat
+                                <input type="date" name="date_achat" value="<?= e($eq['date_achat'] ?? '') ?>">
+                            </label>
+
+                            <label>
+                                État
+                                <input name="etat" maxlength="40" value="<?= e($eq['etat'] ?? '') ?>">
+                            </label>
 
                             <?php if ($isAdmin): ?>
-                                <th>Agriculteur</th>
+                                <div class="equipment-entry-owner-details">
+                                    <span>Agriculteur</span>
+                                    <strong><?= e($eq['agriculteur_nom']) ?></strong>
+                                    <small><?= e($eq['agriculteur_email']) ?></small>
+                                </div>
                             <?php endif; ?>
 
-                            <th>Date d’achat</th>
-                            <th>État</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+                            <div class="equipment-entry-actions">
+                                <button class="button small equipment-save-button change-save-button"
+                                        type="submit" disabled>
+                                    Enregistrer
+                                </button>
+                            </div>
+                        </form>
 
-                    <tbody>
-                        <?php foreach ($equipements as $eq): ?>
-                            <tr>
-                                <td colspan="<?= $isAdmin ? 6 : 5 ?>">
-
-                                    <div class="equipment-record">
-
-                                        <form method="post"
-                                            action="<?= e(url('/espace/equipements/modifier')) ?>"
-                                            class="equipment-edit-form change-tracked-form">
-
-                                            <input type="hidden" name="csrf"
-                                                value="<?= e($csrfToken) ?>">
-
-                                            <input type="hidden" name="id_equipement"
-                                                value="<?= (int) $eq['id_equipement'] ?>">
-
-                                            <label class="sr-only">
-                                                Nom
-                                                <input name="nom" maxlength="100" required
-                                                    value="<?= e($eq['nom']) ?>">
-                                            </label>
-
-                                            <label class="sr-only">
-                                                Type
-                                                <input name="type" maxlength="60"
-                                                    value="<?= e($eq['type'] ?? '') ?>">
-                                            </label>
-
-                                            <?php if ($isAdmin): ?>
-                                                <div class="equipment-owner">
-                                                    <strong><?= e($eq['agriculteur_nom']) ?></strong>
-                                                    <span><?= e($eq['agriculteur_email']) ?></span>
-                                                </div>
-                                            <?php endif; ?>
-
-                                            <label class="sr-only">
-                                                Date d’achat
-                                                <input type="date" name="date_achat"
-                                                    value="<?= e($eq['date_achat'] ?? '') ?>">
-                                            </label>
-
-                                            <label class="sr-only">
-                                                État
-                                                <input name="etat" maxlength="40"
-                                                    value="<?= e($eq['etat'] ?? '') ?>">
-                                            </label>
-
-                                            <button class="button small equipment-save-button change-save-button"
-                                                    type="submit" disabled>
-                                                Enregistrer
-                                            </button>
-                                        </form>
-
-                                        <form method="post"
-                                            action="<?= e(url('/espace/equipements/supprimer')) ?>"
-                                            data-confirm="Supprimer cet équipement et tout son historique de maintenance ?"
-                                            class="equipment-delete-form">
-
-                                            <input type="hidden" name="csrf"
-                                                value="<?= e($csrfToken) ?>">
-
-                                            <input type="hidden" name="id_equipement"
-                                                value="<?= (int) $eq['id_equipement'] ?>">
-
-                                            <button class="button small equipment-delete-button"
-                                                    type="submit">
-                                                Supprimer
-                                            </button>
-                                        </form>
-
-                                    </div>
-
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        <form method="post"
+                            action="<?= e(url('/espace/equipements/supprimer')) ?>"
+                            data-confirm="Supprimer cet équipement et tout son historique de maintenance ?"
+                            class="equipment-delete-form">
+                            <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="id_equipement" value="<?= (int) $eq['id_equipement'] ?>">
+                            <button class="button small equipment-delete-button" type="submit">Supprimer</button>
+                        </form>
+                    </article>
+                <?php endforeach; ?>
             </div>
 
         <?php endif; ?>
@@ -209,7 +180,7 @@
 
     <!-- CRÉATION D'UNE MAINTENANCE -->
 
-    <section class="panel equipment-panel equipment-card">
+    <section class="panel equipment-panel equipment-card equipment-maintenance-panel">
 
         <div class="equipment-section-header">
             <div>
@@ -292,7 +263,7 @@
 
     <!-- HISTORIQUE DES MAINTENANCES -->
 
-    <section class="panel equipment-panel equipment-card">
+    <section class="panel equipment-panel equipment-card equipment-history-panel">
 
         <div class="equipment-section-header">
             <div>
@@ -449,3 +420,4 @@
         <?php endif; ?>
 
     </section>
+    </div>

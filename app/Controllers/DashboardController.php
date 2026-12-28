@@ -8,55 +8,89 @@ class DashboardController extends GeneralController
         $user = GeneralController::requireUser();
         $modules = GeneralController::availableModules($user);
         $counts = [];
+        $rowsByModule = [];
         $error = null;
 
         try {
             foreach ($modules as $key => $module) {
-                $counts[$key] = count($this->moduleRows($key, $user));
+                $rowsByModule[$key] = $this->moduleRows($key, $user);
+                $counts[$key] = count($rowsByModule[$key]);
             }
         } catch (PDOException $exception) {
             error_log($exception->getMessage());
             $error = 'Les données sont temporairement indisponibles. Vérifiez MySQL et la configuration.';
         }
 
-            $area = ($user['nom_role'] ?? '') === 'agriculteur'
-                ? 'front'
-                : 'private';
+        $metricKeys = ['utilisateurs', 'equipements', 'conseils'];
+        foreach (array_keys($modules) as $key) {
+            if (!in_array($key, $metricKeys, true)) {
+                $metricKeys[] = $key;
+            }
+        }
 
-            $this->render(
-                'dashboard/index',
-                compact('user', 'modules', 'counts', 'error') + [
-                    'title' => 'Vue d’ensemble',
-                    'currentPage' => 'dashboard',
-                ],
-                $area
+        $dashboardMetrics = [];
+        foreach ($metricKeys as $key) {
+            if (!isset($modules[$key]) || !array_key_exists($key, $counts)) {
+                continue;
+            }
 
+            $count = $counts[$key];
+            $dashboardMetrics[] = [
+                'key' => $key,
+                'name' => $modules[$key]['name'],
+                'count' => $count,
+                'displayCount' => $count >= 200 ? $count . '+' : (string) $count,
+                'percent' => min(100, (int) round($count / 200 * 100)),
+            ];
+
+            if (count($dashboardMetrics) === 3) {
+                break;
+            }
+        }
+
+        $visibleRows = array_sum($counts);
+        $hasCappedModule = in_array(200, $counts, true);
+
+        $this->render(
+            'dashboard/index',
+            compact(
+                'user',
+                'modules',
+                'counts',
+                'rowsByModule',
+                'dashboardMetrics',
+                'visibleRows',
+                'hasCappedModule',
+                'error'
+            ) + [
+                'title' => 'Vue d’ensemble',
+                'currentPage' => 'dashboard',
+                'extraCss' => ['css/dashboard-redesign.css'],
+                'extraJs' => ['js/dashboard-redesign.js'],
+            ],
+            'private'
         );
     }
 
     public function module(): void
     {
-        $user = GeneralController::requireUser();
-        $modules = GeneralController::availableModules($user);
-
         $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
 
-        // Le module Équipements possède sa propre page de gestion.
-        if ($key === 'equipements' && isset($modules['equipements'])) {
-            redirect('/espace/equipements');
+        // Marketplace is a public storefront, not a private dashboard module.
+        if ($key === 'marketplace') {
+            redirect('/marketplace/catalogue');
         }
+
+        $user = GeneralController::requireUser();
+        $modules = GeneralController::availableModules($user);
 
         if ($key === 'irrigation' && isset($modules['irrigation'])) {
             redirect('/espace/irrigation');
         }
 
-        // Le module Conseils & alertes a ses propres pages (voir ConseilController).
+        // Toute consultation depuis le back-office reste dans son layout ; la gestion dédiée reste séparée.
         if ($key === 'conseils' && isset($modules['conseils'])) {
-            redirect(
-                in_array($user['nom_role'] ?? '', ['conseiller', 'administrateur'], true)
-                    ? '/espace/conseils'
-                    : '/conseils'
-            );
+            redirect('/espace/conseils/fil');
         }
 
         // Le module Parcelles & cultures a ses propres pages ; le conseiller garde la consultation.
@@ -68,19 +102,7 @@ class DashboardController extends GeneralController
             redirect('/espace/dechets');
         }
 
-        if ($key === 'marketplace' && isset($modules['marketplace'])) {
-            redirect('/marketplace');
-        }
-
         if (!isset($modules[$key])) {
-            if (($user['nom_role'] ?? '') === 'agriculteur') {
-                GeneralController::flash(
-                    'error',
-                    'Ce module n’est pas accessible avec votre compte.'
-                );
-
-                redirect('/espace/dashboard');
-            }
             http_response_code(403);
 
             $this->render(
@@ -124,7 +146,6 @@ class DashboardController extends GeneralController
     {
         $role = $user['nom_role'] ?? '';
         $isFarmer = $role === 'agriculteur';
-
         // Vérification des permissions.
         if (!isset(GeneralController::availableModules($user)[$key])) {
             throw new LogicException('Accès interdit au module.');
@@ -164,19 +185,6 @@ class DashboardController extends GeneralController
                     ON s.id_source = i.id_source'
                     . ($isFarmer ? ' WHERE e.id_agriculteur = ?' : '')
                     . ' ORDER BY i.date_irrigation DESC',
-                $isFarmer ? [$user['id_user']] : [],
-            ],
-
-            'marketplace' => [
-                "SELECT
-                    nom AS Produit,
-                    categorie AS Catégorie,
-                    prix AS `Prix (DT)`,
-                    stock AS Stock,
-                    unite AS Unité,
-                    statut AS Statut
-                 FROM produits"
-                    . ($isFarmer ? " WHERE (statut = 'valide' OR id_agriculteur = ?)" : ''),
                 $isFarmer ? [$user['id_user']] : [],
             ],
 
@@ -224,7 +232,7 @@ class DashboardController extends GeneralController
                 [$user['id_user']],
             ],
 
-                       'conseils' => [
+            'conseils' => [
                 'SELECT
                     titre AS Titre,
                     type AS Type,

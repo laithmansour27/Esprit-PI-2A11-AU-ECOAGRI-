@@ -8,6 +8,8 @@
   const csrfToken = app.dataset.csrfToken;
   const canManageSources = app.dataset.canManageSources === '1';
   const canManageIrrigation = app.dataset.canManageIrrigation === '1';
+  const isAdmin = app.dataset.isAdmin === '1';
+  const currentUserId = String(app.dataset.userId || '');
   const sourceForm = document.getElementById('sourceForm');
   const irrigationForm = document.getElementById('irrigationForm');
   const sourceList = document.getElementById('sourceList');
@@ -129,7 +131,7 @@
     if (state.irrigations.length === 0) {
       const row = element('tr');
       const cell = element('td', 'empty-msg', 'Aucune opération d’irrigation enregistrée.');
-      cell.colSpan = canManageIrrigation ? 7 : 6;
+      cell.colSpan = canManageIrrigation ? 8 : 7;
       row.appendChild(cell);
       tableBody.appendChild(row);
       return;
@@ -139,6 +141,7 @@
       const row = document.createElement('tr');
       [
         formatDate(irrigation.date),
+        irrigation.agriculteur || '—',
         irrigation.parcelle,
         irrigation.sourceNom,
         irrigation.methode || '—',
@@ -150,12 +153,17 @@
 
       if (canManageIrrigation) {
         const actionCell = document.createElement('td');
-        const remove = element('button', 'btn-delete', 'Supprimer');
-        remove.type = 'button';
-        remove.addEventListener('click', function () {
-          deleteRecord('irrigations', irrigation.id, 'Supprimer cette opération d’irrigation ?');
-        });
-        actionCell.appendChild(remove);
+        const canDelete = isAdmin || String(irrigation.farmerId) === currentUserId;
+        if (canDelete) {
+          const remove = element('button', 'btn-delete', 'Supprimer');
+          remove.type = 'button';
+          remove.addEventListener('click', function () {
+            deleteRecord('irrigations', irrigation.id, 'Supprimer cette opération d’irrigation ?');
+          });
+          actionCell.appendChild(remove);
+        } else {
+          actionCell.appendChild(element('span', 'muted', 'Consultation'));
+        }
         row.appendChild(actionCell);
       }
 
